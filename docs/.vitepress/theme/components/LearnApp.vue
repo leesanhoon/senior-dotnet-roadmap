@@ -128,10 +128,19 @@ onMounted(() => {
   // thưởng 1 đá mỗi 7 ngày liên tiếp (tối đa 2)
   ready.value = true
   window.addEventListener('keydown', onKey)
+  window.addEventListener('scroll', onScroll, { passive: true })
   nextTick(() => setTimeout(scrollToCurrent, 200))
 })
-onUnmounted(() => window.removeEventListener('keydown', onKey))
+onUnmounted(() => { window.removeEventListener('keydown', onKey); window.removeEventListener('scroll', onScroll) })
 
+const weekDone = (w: LWeek) => w.days.filter(isDone).length
+const viewUnit = ref(0)
+function onScroll() {
+  let v = 0
+  for (const w of props.weeks) { const el = document.getElementById('unit-' + w.week); if (el && el.getBoundingClientRect().top < innerHeight * 0.4) v = w.week }
+  viewUnit.value = v
+}
+function goUnit(n: number) { document.getElementById('unit-' + n)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
 const nodeOffset = (i: number) => [0, 44, 66, 44, 0, -44, -66][i % 7]
 const pct = computed(() => total.value ? Math.round(finished.value / total.value * 100) : 0)
 const goalPct = computed(() => Math.min(100, Math.round(todayXp.value / s.value.goal * 100)))
@@ -139,17 +148,27 @@ const goalPct = computed(() => Math.min(100, Math.round(todayXp.value / s.value.
 
 <template>
   <div class="lq" :class="'m-' + mode">
-    <!-- ======== THANH TRẠNG THÁI ======== -->
-    <div v-if="mode === 'path'" class="stats">
+    <!-- ======== CON ĐƯỜNG ======== -->
+    <div v-if="mode === 'path'" class="pathgrid">
+      <!-- cột trái (desktop): mục lục tuần -->
+      <nav class="leftnav" aria-label="Các tuần">
+        <p class="navtitle">Lộ trình</p>
+        <button v-for="w in weeks" :key="w.week" class="wk" :class="['u' + w.week, { active: (viewUnit || current?.week) === w.week }]" @click="goUnit(w.week)">
+          <span class="dot">{{ w.week }}</span>
+          <span class="wt"><b>{{ w.title }}</b><small>{{ weekDone(w) }}/{{ w.days.length }} chặng</small>
+            <i class="wbar"><i :style="{ width: (w.days.length ? weekDone(w) / w.days.length * 100 : 0) + '%' }" /></i></span>
+        </button>
+      </nav>
+
+      <!-- cột phải (desktop) / đầu trang (mobile): thống kê + mục tiêu -->
+      <aside class="side">
+    <div class="stats">
       <div class="stat" title="Chuỗi ngày học liên tiếp"><span class="ic">🔥</span><b>{{ ready ? streakN : 0 }}</b><small>ngày</small></div>
       <div class="stat" title="Tổng điểm kinh nghiệm"><span class="ic">⚡</span><b>{{ s.xp }}</b><small>XP</small></div>
       <div class="stat" title="Đá giữ chuỗi: tự dùng khi bạn lỡ nghỉ 1 ngày"><span class="ic">🧊</span><b>{{ s.freeze }}</b><small>đá</small></div>
       <div class="stat" title="Số chặng đã xong"><span class="ic">🏁</span><b>{{ doneCount }}/{{ allDays.length }}</b><small>chặng</small></div>
     </div>
 
-    <!-- ======== CON ĐƯỜNG ======== -->
-    <div v-if="mode === 'path'" class="pathwrap">
-      <p v-if="frozeMsg" class="note">{{ frozeMsg }}</p>
 
       <div class="goal card">
         <div class="goal-top">
@@ -170,8 +189,20 @@ const goalPct = computed(() => Math.min(100, Math.round(todayXp.value / s.value.
         </div>
         <p v-if="!Object.keys(s.q).length" class="hint">Mục <b>Ôn tập</b> mở sau khi bạn học chặng đầu tiên. Câu nào sai sẽ được hỏi lại sớm, câu nhớ tốt sẽ giãn dần (1 → 3 → 7 → 16 → 35 ngày).</p>
       </div>
+      <div class="card tips">
+        <p class="navtitle">Cách học</p>
+        <ul>
+          <li>Mỗi chặng: đọc thẻ ngắn → 10 câu hỏi (5–10 phút).</li>
+          <li>Câu sai được hỏi lại cuối bài và trong mục <b>Ôn tập</b>.</li>
+          <li>Phím tắt: <kbd>1</kbd>–<kbd>4</kbd> chọn đáp án, <kbd>Enter</kbd> kiểm tra / tiếp tục, <kbd>←</kbd> <kbd>→</kbd> lật thẻ.</li>
+        </ul>
+      </div>
+      </aside>
 
-      <section v-for="w in weeks" :key="w.week" class="unit">
+      <main class="center">
+      <p v-if="frozeMsg" class="note">{{ frozeMsg }}</p>
+
+      <section v-for="w in weeks" :id="'unit-' + w.week" :key="w.week" class="unit">
         <div class="unit-head" :class="'u' + w.week">
           <div><small>TUẦN {{ w.week }}</small><h2>{{ w.title }}</h2></div>
           <a v-if="w.week <= 7" :href="withBase(`/weeks/week-${w.week}`)" class="read">📖 Đọc bài đầy đủ</a>
@@ -192,6 +223,7 @@ const goalPct = computed(() => Math.min(100, Math.round(todayXp.value / s.value.
         </div>
       </section>
       <p class="hint center">Tiến độ lưu trên trình duyệt này. Sao lưu / chuyển máy ở trang <a :href="withBase('/progress')">Tiến độ</a>.</p>
+      </main>
     </div>
 
     <!-- ======== THẺ LÝ THUYẾT ======== -->
@@ -266,6 +298,45 @@ const goalPct = computed(() => Math.min(100, Math.round(todayXp.value / s.value.
 
 <style scoped>
 .lq { --ok: #58a700; --okbg: #d7ffb8; --bad: #ea2b2b; --badbg: #ffdfe0; --gold: #ffc800; max-width: 640px; margin: 0 auto; padding: 8px 0 40px; }
+.lq.m-path { max-width: 1440px; }
+.lq.m-cards, .lq.m-quiz, .lq.m-end { max-width: 860px; }
+
+/* bố cục con đường: mobile 1 cột, desktop 3 cột */
+.pathgrid { display: grid; grid-template-columns: minmax(0, 1fr); }
+.side { display: contents; }
+.side .stats { order: -2; } .side .goal { order: -1; }
+.leftnav, .tips { display: none; }
+.center { min-width: 0; }
+@media (min-width: 1024px) {
+  .pathgrid { grid-template-columns: 260px minmax(0, 1fr) 340px; gap: 40px; align-items: start; padding: 0 24px; }
+  .leftnav { display: flex; flex-direction: column; gap: 6px; position: sticky; top: calc(var(--vp-nav-height, 64px) + 16px); grid-column: 1; grid-row: 1; }
+  .center { grid-column: 2; grid-row: 1; }
+  .side { display: flex; flex-direction: column; gap: 16px; position: sticky; top: calc(var(--vp-nav-height, 64px) + 16px); grid-column: 3; grid-row: 1; max-height: calc(100vh - var(--vp-nav-height, 64px) - 32px); overflow: auto; }
+  .side .stats { position: static; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border: 2px solid var(--vp-c-divider); border-radius: 16px; padding: 14px; margin: 0; }
+  .side .stat { justify-content: flex-start; }
+  .side .goal { margin: 0; }
+  .tips { display: block; font-size: 14px; }
+  .tips ul { margin: 0; padding-left: 18px; line-height: 1.7; }
+  .center .unit:first-of-type { margin-top: 0; }
+  .nodewrap { width: 300px; }
+  .node { width: 84px; height: 76px; font-size: 30px; }
+  .nlabel { font-size: 14px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .pathgrid { grid-template-columns: minmax(0, 1fr) 300px; padding: 0 16px; }
+  .leftnav { display: none; }
+  .center { grid-column: 1; } .side { grid-column: 2; }
+}
+.navtitle { font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; opacity: .6; margin: 0 0 6px; }
+.wk { display: flex; gap: 10px; align-items: center; text-align: left; padding: 8px 10px; border-radius: 12px; border: 2px solid transparent; }
+.wk:hover { background: var(--vp-c-bg-soft); }
+.wk.active { border-color: var(--u); background: color-mix(in srgb, var(--u) 10%, transparent); }
+.wk .dot { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--u); color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 14px; }
+.wt { display: flex; flex-direction: column; flex: 1; min-width: 0; font-size: 13px; line-height: 1.3; }
+.wt small { opacity: .6; font-size: 12px; }
+.wbar { display: block; height: 6px; border-radius: 3px; background: var(--vp-c-bg-soft); margin-top: 4px; overflow: hidden; }
+.wbar i { display: block; height: 100%; background: var(--u); }
+kbd { border: 1px solid var(--vp-c-divider); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; font-size: 12px; }
 .dark .lq { --okbg: #1f3a10; --badbg: #4a1c1c; }
 .card { border: 2px solid var(--vp-c-divider); border-radius: 16px; padding: 14px 16px; background: var(--vp-c-bg); }
 .btn { min-height: 48px; padding: 0 22px; border-radius: 14px; font-weight: 800; font-size: 15px; letter-spacing: .3px; border: 2px solid var(--vp-c-divider); border-bottom-width: 4px; background: var(--vp-c-bg); transition: transform .05s; }
@@ -298,7 +369,7 @@ const goalPct = computed(() => Math.min(100, Math.round(todayXp.value / s.value.
 .cta .btn { width: 100%; }
 
 /* units & nodes */
-.unit { margin: 26px 0 10px; }
+.unit { margin: 26px 0 10px; scroll-margin-top: calc(var(--vp-nav-height, 64px) + 16px); }
 .unit-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; color: #fff; border-radius: 16px; padding: 12px 16px; border-bottom: 4px solid rgba(0,0,0,.18); }
 .unit-head h2 { margin: 2px 0 0; padding: 0; border: 0; font-size: 19px; line-height: 1.3; color: #fff; }
 .unit-head small { font-weight: 800; opacity: .85; letter-spacing: 1px; font-size: 12px; }
@@ -367,6 +438,17 @@ const goalPct = computed(() => Math.min(100, Math.round(todayXp.value / s.value.
 .tile.acc { border-color: #58cc02; } .tile.acc small { background: #58cc02; }
 .tile.st { border-color: #ff9600; } .tile.st small { background: #ff9600; }
 .end .sfoot { justify-content: center; margin-top: 20px; }
+@media (min-width: 1024px) {
+  .qtext { font-size: 24px; margin-top: 24px; }
+  .opt { min-height: 72px; font-size: 17px; }
+  .session { padding-top: 16px; }
+  .lcard { padding: 24px 28px; }
+  .lcard .body :deep(p), .lcard .body :deep(li) { font-size: 17px; }
+  .opts:not(.tf) { grid-template-columns: 1fr 1fr; }
+  .fb-in { max-width: 860px; flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .fb-in .fb-title, .fb-in .fb-ex { flex-basis: 100%; }
+  .fb-in .btn { width: auto; min-width: 200px; margin-left: auto; }
+}
 @media (max-width: 480px) {
   .nodewrap { width: 200px; }
   .qtext { font-size: 18px; }
