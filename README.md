@@ -1,6 +1,6 @@
-# Senior .NET – Lộ trình 8 tuần
+# .NET Knowledge Base – Tài liệu kiến thức .NET
 
-Website tự ôn tập phỏng vấn Senior .NET Developer: **https://senior.tanninh.id.vn**
+Tài liệu kiến thức .NET (C#, ASP.NET Core, EF Core, SQL Server, kiến trúc, system design): **https://senior.tanninh.id.vn**
 
 Dựng bằng [VitePress](https://vitepress.dev/), deploy tự động lên GitHub Pages mỗi khi push `main`.
 

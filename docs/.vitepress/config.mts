@@ -15,8 +15,8 @@ const days: Record<string, string[]> = {"1": ["CLR & kiểu dữ liệu", "Bộ 
 
 export default defineConfig({
   lang: 'vi-VN',
-  title: 'Senior .NET',
-  description: 'Lộ trình tự ôn tập kiến thức Senior .NET Developer',
+  title: '.NET Knowledge Base',
+  description: 'Tài liệu kiến thức .NET: C#, ASP.NET Core, EF Core, SQL Server, kiến trúc và system design',
   cleanUrls: true,
   lastUpdated: true,
   head: [
@@ -34,7 +34,7 @@ export default defineConfig({
     sidebar: [
       { text: 'Bắt đầu', items: [
         { text: '🦉 Học kiểu Duolingo', link: '/' },
-        { text: 'Tổng quan lộ trình', link: '/roadmap' },
+        { text: 'Tổng quan tài liệu', link: '/roadmap' },
         { text: 'Tiến độ của tôi', link: '/progress' },
         { text: 'Flashcard ôn ngắt quãng', link: '/flashcards' },
       ]},
@@ -55,6 +55,6 @@ export default defineConfig({
     darkModeSwitchLabel: 'Giao diện',
     returnToTopLabel: 'Lên đầu trang',
     sidebarMenuLabel: 'Menu',
-    footer: { message: 'Tự ôn tập – Senior .NET', copyright: 'senior.tanninh.id.vn' },
+    footer: { message: 'Tài liệu kiến thức .NET', copyright: 'senior.tanninh.id.vn' },
   },
 })
