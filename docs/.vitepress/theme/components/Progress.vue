@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { loadTasks } from '../store'
+import { loadTasks, STORE_KEYS } from '../store'
 import { taskCounts } from '../../data/tasks'
 
 const tasks = ref<Record<string, boolean>>({})
@@ -16,19 +16,25 @@ const total = computed(() => weeks.value.reduce((s, x) => s + x.total, 0))
 const done = computed(() => weeks.value.reduce((s, x) => s + x.done, 0))
 
 function exportData() {
-  const blob = new Blob([JSON.stringify({ tasks: loadTasks(), cards: JSON.parse(localStorage.getItem('senior-net:cards') || '{}') }, null, 2)], { type: 'application/json' })
+  const data: Record<string, unknown> = {}
+  for (const k of STORE_KEYS) data[k] = JSON.parse(localStorage.getItem(k) || 'null')
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'senior-net-progress.json'; a.click()
 }
 function importData(e: Event) {
   const f = (e.target as HTMLInputElement).files?.[0]; if (!f) return
   f.text().then(t => {
     const d = JSON.parse(t)
-    localStorage.setItem('senior-net:tasks', JSON.stringify(d.tasks || {}))
-    localStorage.setItem('senior-net:cards', JSON.stringify(d.cards || {}))
+    if (d.tasks) { d['senior-net:tasks'] = d.tasks; d['senior-net:cards'] = d.cards } // định dạng file cũ
+    for (const k of STORE_KEYS) if (d[k] != null) localStorage.setItem(k, JSON.stringify(d[k]))
     refresh(); alert('Đã nhập tiến độ.')
   })
 }
-function reset() { if (confirm('Xoá toàn bộ tiến độ checklist?')) { localStorage.removeItem('senior-net:tasks'); refresh() } }
+function reset() {
+  if (!confirm('Xoá toàn bộ tiến độ (checklist + thời gian đọc)?')) return
+  for (const k of STORE_KEYS) if (k !== 'senior-net:cards') localStorage.removeItem(k)
+  refresh()
+}
 </script>
 
 <template>
@@ -58,6 +64,6 @@ function reset() { if (confirm('Xoá toàn bộ tiến độ checklist?')) { loc
 .row { display: grid; grid-template-columns: 70px 1fr 50px; gap: 12px; align-items: center; }
 .bar.small { height: 8px; margin: 6px 0; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
-button, .btn { border: 1px solid var(--vp-c-divider); border-radius: 6px; padding: 4px 12px; font-size: 14px; cursor: pointer; background: var(--vp-c-bg-soft); }
+button, .btn { min-height: 40px; border: 1px solid var(--vp-c-divider); border-radius: 6px; padding: 4px 12px; font-size: 14px; cursor: pointer; background: var(--vp-c-bg-soft); }
 .note { font-size: 13px; opacity: .7; margin: 10px 0 0; }
 </style>
