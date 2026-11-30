@@ -146,7 +146,7 @@ ENTRYPOINT ["dotnet", "Api.dll"]
 - **Injection**: luôn tham số hoá (EF Core/Dapper đã làm; cẩn thận `FromSqlRaw` + nối chuỗi).
 - **SSRF**: API nhận URL rồi server đi tải → chặn IP nội bộ, whitelist domain.
 
-## Câu hỏi phỏng vấn
+## Câu hỏi ôn tập
 
 Tự trả lời thành tiếng trước (1–2 phút/câu), rồi mới mở đáp án.
 

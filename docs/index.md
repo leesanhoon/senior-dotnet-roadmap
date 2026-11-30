@@ -2,8 +2,8 @@
 layout: home
 hero:
   name: Senior .NET
-  text: Lộ trình 8 tuần
-  tagline: Tự ôn tập phỏng vấn Senior .NET Developer — lý thuyết cốt lõi, câu hỏi phỏng vấn kèm đáp án, bài thực hành và flashcard.
+  text: Lộ trình ôn tập
+  tagline: Tự ôn tập kiến thức Senior .NET — bài học ngắn gọn, câu hỏi tự kiểm tra kèm đáp án, bài thực hành và flashcard.
   actions:
     - theme: brand
       text: Bắt đầu học – Tuần 1, Ngày 1
@@ -43,8 +43,4 @@ features:
     title: Testing & DevOps
     details: Integration test, Docker, Kubernetes, CI/CD, OWASP.
     link: /weeks/week-7
-  - icon: 🎯
-    title: Phỏng vấn thử
-    details: Kỹ năng Senior, STAR, mock interview, hoàn thiện portfolio.
-    link: /weeks/week-8
 ---

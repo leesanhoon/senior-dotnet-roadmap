@@ -27,7 +27,7 @@ Ngày tổng hợp Tuần 6 – System Design & Hiệu năng. Trọng tâm là *
 
 ### 1.2. Chọn đề
 
-Chọn **một đề bạn chưa làm** trong danh sách ở trang [System Design](/interview/system-design) — ưu tiên đề có liên quan tới công ty mục tiêu:
+Chọn **một đề bạn chưa làm** trong danh sách đề ở bài Ngày 3 và Ngày 4 — ưu tiên đề có liên quan tới công ty mục tiêu:
 
 | Đề | Gợi ý phần khó để đi sâu |
 |---|---|

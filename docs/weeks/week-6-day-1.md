@@ -6,7 +6,7 @@ Vòng system design không chấm "đáp án đúng" mà chấm **cách bạn su
 
 ## Checklist hôm nay
 
-<Task id="w6-1">Học khung 6 bước (xem trang [System Design](/interview/system-design))</Task>
+<Task id="w6-1">Học khung 6 bước</Task>
 
 <Task id="w6-2">Ước lượng nhanh: QPS, dung lượng, băng thông (back-of-the-envelope)</Task>
 
@@ -70,7 +70,7 @@ Câu hỏi mẫu: "Bao nhiêu người dùng hoạt động mỗi ngày? Tỷ l�
 
 ### 1.4. Checklist tự chấm sau mỗi lần luyện
 
-Dùng checklist ở trang [System Design](/interview/system-design): hỏi yêu cầu, có con số, stateless, cache + invalidation, chọn DB và cách scale, xử lý lỗi, giám sát, đánh đổi. Mỗi mục thiếu là một điểm cần luyện.
+Dùng checklist tự chấm: hỏi yêu cầu, có con số, stateless, cache + invalidation, chọn DB và cách scale, xử lý lỗi, giám sát, đánh đổi. Mỗi mục thiếu là một điểm cần luyện.
 
 ## 2. Ước lượng nhanh (back-of-the-envelope)
 

@@ -124,7 +124,7 @@ async Task<User?> GetAsync(int id, CancellationToken ct) =>
 - `Span<T>` là `ref struct` trỏ vào vùng nhớ liên tục (mảng, stack, unmanaged) — cắt lát **không cấp phát**. Chỉ sống trên stack, không dùng trong `async`.
 - `Memory<T>` là bản dùng được trên heap/async.
 
-## Câu hỏi phỏng vấn
+## Câu hỏi ôn tập
 
 Tự trả lời thành tiếng trước (1–2 phút/câu), rồi mới mở đáp án.
 

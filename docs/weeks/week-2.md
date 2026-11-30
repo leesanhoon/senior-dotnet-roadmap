@@ -127,7 +127,7 @@ Sai thứ tự (vd `UseAuthorization` trước `UseAuthentication`) → user lu�
 ### HttpClient
 `new HttpClient()` mỗi lần → **socket exhaustion** (TIME_WAIT). Một `HttpClient` static → không nhận thay đổi DNS. Giải pháp: `IHttpClientFactory` (tái sử dụng handler, xoay vòng theo `HandlerLifetime`) hoặc `SocketsHttpHandler` với `PooledConnectionLifetime`.
 
-## Câu hỏi phỏng vấn
+## Câu hỏi ôn tập
 
 Tự trả lời thành tiếng trước (1–2 phút/câu), rồi mới mở đáp án.
 

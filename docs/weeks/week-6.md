@@ -13,7 +13,7 @@ Mỗi ngày có một **bài học đầy đủ ngay trên web** — bấm "Vào
 👉 [**Vào học bài Ngày 1**](/weeks/week-6-day-1)
 
 
-<Task id="w6-1">Học khung 6 bước (xem trang [System Design](/interview/system-design))</Task>
+<Task id="w6-1">Học khung 6 bước</Task>
 
 <Task id="w6-2">Ước lượng nhanh: QPS, dung lượng, băng thông (back-of-the-envelope)</Task>
 
@@ -117,7 +117,7 @@ dotnet-counters monitor -n MyApi --counters System.Runtime,Microsoft.AspNetCore.
 dotnet-trace collect -n MyApi --profile cpu-sampling --duration 00:00:30
 ```
 
-## Câu hỏi phỏng vấn
+## Câu hỏi ôn tập
 
 Tự trả lời thành tiếng trước (1–2 phút/câu), rồi mới mở đáp án.
 
@@ -171,7 +171,7 @@ Khi cần khởi động nhanh, bộ nhớ thấp, image nhỏ: serverless, CLI,
 
 ## Bài thực hành
 
-1. Viết tài liệu thiết kế 1–2 trang cho **URL shortener** và **notification system** (sơ đồ bằng Mermaid hoặc Excalidraw) — đưa lên mục [System Design](/interview/system-design).
+1. Viết tài liệu thiết kế 1–2 trang cho **URL shortener** và **notification system** (sơ đồ bằng Mermaid hoặc Excalidraw).
 2. Load test API capstone bằng **k6** (50 → 500 VU), ghi p95/p99.
 3. Cố ý chèn `.Result` vào một endpoint, chạy load test, quan sát starvation bằng `dotnet-counters`, rồi sửa và đo lại.
 

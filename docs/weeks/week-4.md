@@ -139,7 +139,7 @@ public sealed class Order : AggregateRoot
 ### Khi nào microservices?
 Chỉ khi có **lý do tổ chức/scale rõ ràng**: nhiều team độc lập, phần hệ thống cần scale/deploy riêng, ranh giới domain đã ổn định. Nếu không, bắt đầu bằng **modular monolith** — tách sau dễ hơn gộp lại.
 
-## Câu hỏi phỏng vấn
+## Câu hỏi ôn tập
 
 Tự trả lời thành tiếng trước (1–2 phút/câu), rồi mới mở đáp án.
 
@@ -193,7 +193,7 @@ Exception cho tình huống **bất thường** (mất kết nối DB, bug). L�
 
 ## Bài thực hành
 
-1. Khởi tạo **dự án capstone** theo Clean Architecture (xem trang [Dự án thực hành](/interview/capstone)): solution 4 project + test project.
+1. Khởi tạo **dự án capstone** theo Clean Architecture: solution 4 project + test project.
 2. Mô hình hoá aggregate `Order` với invariant, domain event `OrderSubmitted`, value object `Money`.
 3. Thêm MediatR + pipeline behavior validation & logging.
 4. Viết **ADR-001**: vì sao chọn modular monolith.

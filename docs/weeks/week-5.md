@@ -118,7 +118,7 @@ builder.Services.AddHttpClient<PaymentClient>()
 ### CAP & nhất quán
 Khi có phân vùng mạng (P), phải chọn **Consistency** hoặc **Availability**. Hầu hết hệ thống nghiệp vụ chọn **eventual consistency** giữa service + strong consistency bên trong 1 service.
 
-## Câu hỏi phỏng vấn
+## Câu hỏi ôn tập
 
 Tự trả lời thành tiếng trước (1–2 phút/câu), rồi mới mở đáp án.
 

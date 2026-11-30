@@ -131,7 +131,7 @@ var rows = await db.Orders
 - Khó nhất là **invalidation**: TTL ngắn + xoá key khi ghi.
 - **Stampede**: key hết hạn, nghìn request cùng đập DB → dùng lock/single-flight (`HybridCache` có sẵn), TTL ngẫu nhiên (jitter).
 
-## Câu hỏi phỏng vấn
+## Câu hỏi ôn tập
 
 Tự trả lời thành tiếng trước (1–2 phút/câu), rồi mới mở đáp án.
 

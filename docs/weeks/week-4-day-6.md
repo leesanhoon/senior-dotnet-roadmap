@@ -330,7 +330,7 @@ Chúng tôi chọn ... vì ...
 
 ### 3.3 Hướng dẫn từng bước
 
-1. Trong repo capstone (Order & Payment Platform — xem trang [Dự án thực hành](/interview/capstone)), tạo thư mục `docs/adr/`.
+1. Trong repo capstone (Order & Payment Platform), tạo thư mục `docs/adr/`.
 2. Tạo file `docs/adr/0001-modular-monolith.md` theo mẫu.
 3. Viết **bối cảnh có số liệu** (dù là giả định hợp lý): số người trong team, tải dự kiến, thời hạn.
 4. Liệt kê **ít nhất 3 lựa chọn** và đánh đổi thật của từng cái — đừng dựng "người rơm" để lựa chọn của mình thắng dễ.
