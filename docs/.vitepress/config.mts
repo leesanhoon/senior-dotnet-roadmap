@@ -17,7 +17,11 @@ export default defineConfig({
   description: 'Lộ trình 8 tuần ôn tập phỏng vấn Senior .NET Developer',
   cleanUrls: true,
   lastUpdated: true,
-  head: [['meta', { name: 'theme-color', content: '#512bd4' }]],
+  head: [
+    ['meta', { name: 'theme-color', content: '#512bd4' }],
+    // Cloudflare chưa bật "Always Use HTTPS" cho zone → tự chuyển http sang https
+    ['script', {}, "if(location.protocol==='http:'&&location.hostname==='senior.tanninh.id.vn')location.replace('https://'+location.host+location.pathname+location.search+location.hash)"],
+  ],
   themeConfig: {
     nav: [
       { text: 'Lộ trình', link: '/roadmap' },
