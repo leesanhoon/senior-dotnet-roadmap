@@ -45,7 +45,8 @@
       "Field phải đánh dấu `[ThreadStatic]`"
      ],
      "answer": 2,
-     "explain": "xUnit khởi tạo **class test mới** cho từng test, nên constructor đóng vai trò setup. Muốn chia sẻ đồ đắt giữa các test thì dùng `IClassFixture`/`ICollectionFixture`."
+     "explain": "xUnit khởi tạo **class test mới** cho từng test, nên constructor đóng vai trò setup. Muốn chia sẻ đồ đắt giữa các test thì dùng `IClassFixture`/`ICollectionFixture`.",
+     "card": 1
     },
     {
      "type": "mcq",
@@ -57,7 +58,8 @@
       "Dummy"
      ],
      "answer": 0,
-     "explain": "Assertion nằm trên đối tượng giả để kiểm một tương tác ra ngoài → đó là **mock**. Stub chỉ cấp dữ liệu qua `.Returns(...)` và không bị verify."
+     "explain": "Assertion nằm trên đối tượng giả để kiểm một tương tác ra ngoài → đó là **mock**. Stub chỉ cấp dữ liệu qua `.Returns(...)` và không bị verify.",
+     "card": 2
     },
     {
      "type": "mcq",
@@ -69,7 +71,8 @@
       "Test bám cài đặt: mock quá nhiều, verify lời gọi nội bộ"
      ],
      "answer": 3,
-     "explain": "Test gắn với cấu trúc code bên trong sẽ đỏ khi code đổi dù hành vi đúng. Hãy test output, state, side effect ra ngoài; chỉ mock ở **ranh giới I/O**."
+     "explain": "Test gắn với cấu trúc code bên trong sẽ đỏ khi code đổi dù hành vi đúng. Hãy test output, state, side effect ra ngoài; chỉ mock ở **ranh giới I/O**.",
+     "card": 4
     },
     {
      "type": "mcq",
@@ -81,19 +84,22 @@
       "Đánh dấu test `[Fact(Skip)]`"
      ],
      "answer": 1,
-     "explain": "**`TimeProvider`** (.NET 8) cho phép thay đồng hồ; **`FakeTimeProvider`** đặt giờ cố định và tua bằng `Advance`, test chạy tức thì và lặp lại được."
+     "explain": "**`TimeProvider`** (.NET 8) cho phép thay đồng hồ; **`FakeTimeProvider`** đặt giờ cố định và tua bằng `Advance`, test chạy tức thì và lặp lại được.",
+     "card": 5
     },
     {
      "type": "tf",
      "q": "Coverage 100% đảm bảo code không có bug.",
      "answer": false,
-     "explain": "Coverage chỉ cho biết dòng nào đã chạy; test không có assertion vẫn tăng coverage. Dùng coverage để tìm vùng chưa test, dùng **mutation testing** (Stryker.NET) để đo chất lượng test."
+     "explain": "Coverage chỉ cho biết dòng nào đã chạy; test không có assertion vẫn tăng coverage. Dùng coverage để tìm vùng chưa test, dùng **mutation testing** (Stryker.NET) để đo chất lượng test.",
+     "card": 4
     },
     {
      "type": "tf",
      "q": "Muốn test một private method phức tạp, cách tốt thường là tách nó thành class/hàm riêng có public API.",
      "answer": true,
-     "explain": "Private method là **chi tiết cài đặt**. Nếu nó đủ phức tạp để muốn test riêng, đó là tín hiệu nên tách ra thành đơn vị có public API của riêng nó."
+     "explain": "Private method là **chi tiết cài đặt**. Nếu nó đủ phức tạp để muốn test riêng, đó là tín hiệu nên tách ra thành đơn vị có public API của riêng nó.",
+     "card": 4
     },
     {
      "type": "fill",
@@ -106,7 +112,8 @@
       "DataRow"
      ],
      "answer": 0,
-     "explain": "**`[Theory]`** + `[InlineData]` là cách của xUnit. `[TestCase]` thuộc NUnit, `[DataRow]` thuộc MSTest, `[Fact]` không nhận tham số."
+     "explain": "**`[Theory]`** + `[InlineData]` là cách của xUnit. `[TestCase]` thuộc NUnit, `[DataRow]` thuộc MSTest, `[Fact]` không nhận tham số.",
+     "card": 1
     },
     {
      "type": "fill",
@@ -119,7 +126,8 @@
       "Returns"
      ],
      "answer": 3,
-     "explain": "NSubstitute dùng **`.Returns(x)`** để stub. `Received` là verify; `Setup`/`Verify` là cú pháp của Moq."
+     "explain": "NSubstitute dùng **`.Returns(x)`** để stub. `Received` là verify; `Setup`/`Verify` là cú pháp của Moq.",
+     "card": 2
     },
     {
      "type": "output",
@@ -132,7 +140,8 @@
       "Phụ thuộc giờ máy chạy"
      ],
      "answer": 1,
-     "explain": "**Đồng hồ giả** luôn trả 23:30 ngày 01/01; cộng 45 phút sang 00:15 ngày 02/01. Kết quả xác định vì không phụ thuộc `DateTime.UtcNow`."
+     "explain": "**Đồng hồ giả** luôn trả 23:30 ngày 01/01; cộng 45 phút sang 00:15 ngày 02/01. Kết quả xác định vì không phụ thuộc `DateTime.UtcNow`.",
+     "card": 5
     },
     {
      "type": "output",
@@ -145,7 +154,67 @@
       "0,0,0"
      ],
      "answer": 2,
-     "explain": "Mỗi lần tạo **instance mới** nên `_items` luôn bắt đầu rỗng, mỗi test thêm đúng 1 phần tử. Đây là lý do xUnit không rò trạng thái qua field."
+     "explain": "Mỗi lần tạo **instance mới** nên `_items` luôn bắt đầu rỗng, mỗi test thêm đúng 1 phần tử. Đây là lý do xUnit không rò trạng thái qua field.",
+     "card": 1
+    },
+    {
+     "type": "match",
+     "card": 0,
+     "q": "Nối công cụ test với vai trò",
+     "pairs": [
+      [
+       "xUnit",
+       "Framework chạy test"
+      ],
+      [
+       "Shouldly",
+       "Thư viện assertion dễ đọc, giấy phép MIT"
+      ],
+      [
+       "NSubstitute",
+       "Tạo test double: stub, mock"
+      ],
+      [
+       "Stryker.NET",
+       "Mutation testing để đo chất lượng test"
+      ],
+      [
+       "FakeTimeProvider",
+       "Đồng hồ giả, tua thời gian bằng Advance"
+      ]
+     ],
+     "explain": "**xUnit** chạy test, **Shouldly** viết assertion, NSubstitute tạo stub/mock. Coverage không đo chất lượng test, mutation testing (Stryker.NET) mới đo."
+    },
+    {
+     "type": "order",
+     "card": 3,
+     "q": "Sắp xếp các phần của một unit test theo mẫu AAA",
+     "items": [
+      "Arrange: dựng order bằng OrderBuilder với một dòng hàng",
+      "Act: gọi order.Submit() đúng một lần",
+      "Assert: kiểm order.Status là Submitted"
+     ],
+     "explain": "**Arrange – Act – Assert**: chuẩn bị, gọi **một** hành động, rồi kiểm kết quả. Nhiều Act trong một test thì khó biết cái gì sai."
+    },
+    {
+     "type": "build",
+     "card": 5,
+     "q": "Ghép câu lệnh tua đồng hồ giả thêm 30 phút trong test",
+     "answer": [
+      "clock",
+      ".Advance",
+      "(TimeSpan",
+      ".FromMinutes",
+      "(30)",
+      ")",
+      ";"
+     ],
+     "distractors": [
+      ".AddMinutes",
+      "Thread.Sleep",
+      "(DateTime"
+     ],
+     "explain": "`FakeTimeProvider` tua thời gian bằng **`Advance(TimeSpan)`**, không cần `Thread.Sleep`. Code dưới test đọc giờ qua **`TimeProvider`** inject vào."
     }
    ]
   },
@@ -193,7 +262,8 @@
       "`WebApplicationFactory` không hỗ trợ thay service"
      ],
      "answer": 0,
-     "explain": "Dùng **`ConfigureTestServices`** vì nó chạy sau khi `Program.cs` đăng ký service, nên bản đăng ký của test thắng."
+     "explain": "Dùng **`ConfigureTestServices`** vì nó chạy sau khi `Program.cs` đăng ký service, nên bản đăng ký của test thắng.",
+     "card": 1
     },
     {
      "type": "mcq",
@@ -205,7 +275,8 @@
       "Không có SQL, constraint, transaction thật nên test có thể xanh giả"
      ],
      "answer": 3,
-     "explain": "InMemory chạy LINQ-to-Objects, bỏ qua unique/FK, transaction và việc dịch SQL. **Testcontainers** với đúng engine production cho kết quả đáng tin."
+     "explain": "InMemory chạy LINQ-to-Objects, bỏ qua unique/FK, transaction và việc dịch SQL. **Testcontainers** với đúng engine production cho kết quả đáng tin.",
+     "card": 3
     },
     {
      "type": "mcq",
@@ -217,7 +288,8 @@
       "Tạo container mới cho mỗi test"
      ],
      "answer": 1,
-     "explain": "Respawn tính **đồ thị FK** để xoá đúng thứ tự, bỏ qua bảng chỉ định (vd `__EFMigrationsHistory`). Nhanh tới mức gọi được trước mỗi test."
+     "explain": "Respawn tính **đồ thị FK** để xoá đúng thứ tự, bỏ qua bảng chỉ định (vd `__EFMigrationsHistory`). Nhanh tới mức gọi được trước mỗi test.",
+     "card": 4
     },
     {
      "type": "mcq",
@@ -229,19 +301,22 @@
       "Thêm `Thread.Sleep` để container ổn định"
      ],
      "answer": 2,
-     "explain": "Khởi động container tốn giây. Chia sẻ theo **`ICollectionFixture`**, khởi động bằng `Task.WhenAll`, reset bằng Respawn; ghim tag và cache image trên runner."
+     "explain": "Khởi động container tốn giây. Chia sẻ theo **`ICollectionFixture`**, khởi động bằng `Task.WhenAll`, reset bằng Respawn; ghim tag và cache image trên runner.",
+     "card": 3
     },
     {
      "type": "tf",
      "q": "Để test project dùng được `WebApplicationFactory<Program>` với top-level statements, thường cần thêm `public partial class Program;`.",
      "answer": true,
-     "explain": "Với top-level statements, class `Program` do compiler sinh ra là **internal**; khai báo partial public giúp test project tham chiếu được."
+     "explain": "Với top-level statements, class `Program` do compiler sinh ra là **internal**; khai báo partial public giúp test project tham chiếu được.",
+     "card": 0
     },
     {
      "type": "tf",
      "q": "Contract test (Pact) thay thế hoàn toàn integration test của provider.",
      "answer": false,
-     "explain": "Contract test chỉ kiểm **hợp đồng giao tiếp** giữa consumer và provider. Provider vẫn cần integration test cho logic, DB, auth của chính mình."
+     "explain": "Contract test chỉ kiểm **hợp đồng giao tiếp** giữa consumer và provider. Provider vẫn cần integration test cho logic, DB, auth của chính mình.",
+     "card": 5
     },
     {
      "type": "fill",
@@ -254,7 +329,8 @@
       "DbContext"
      ],
      "answer": 0,
-     "explain": "`AddDbContext` đăng ký **`DbContextOptions<T>`**; nếu không xoá, cấu hình gốc (connection string thật) vẫn được dùng."
+     "explain": "`AddDbContext` đăng ký **`DbContextOptions<T>`**; nếu không xoá, cấu hình gốc (connection string thật) vẫn được dùng.",
+     "card": 1
     },
     {
      "type": "fill",
@@ -267,7 +343,8 @@
       "IAsyncDisposable"
      ],
      "answer": 2,
-     "explain": "**`IAsyncLifetime`** cho xUnit gọi `InitializeAsync` trước và `DisposeAsync` sau mỗi test — chỗ lý tưởng để gọi Respawn."
+     "explain": "**`IAsyncLifetime`** cho xUnit gọi `InitializeAsync` trước và `DisposeAsync` sau mỗi test — chỗ lý tưởng để gọi Respawn.",
+     "card": 4
     },
     {
      "type": "output",
@@ -280,7 +357,8 @@
       "Fake\n2"
      ],
      "answer": 3,
-     "explain": "Resolve một service lấy đăng ký **cuối cùng** nên ra Fake, nhưng cả hai vẫn nằm trong container (2). Vì vậy nên `RemoveAll` để tránh service nhận `IEnumerable<T>` thấy cả bản thật."
+     "explain": "Resolve một service lấy đăng ký **cuối cùng** nên ra Fake, nhưng cả hai vẫn nằm trong container (2). Vì vậy nên `RemoveAll` để tránh service nhận `IEnumerable<T>` thấy cả bản thật.",
+     "card": 1
     },
     {
      "type": "output",
@@ -293,7 +371,65 @@
       "Không in gì"
      ],
      "answer": 1,
-     "explain": "**`TryAddSingleton`** chỉ thêm khi chưa có đăng ký cho service đó, nên bản fake bị bỏ qua. Muốn thay thì **`RemoveAll`** rồi `Add`, hoặc dùng `Replace`."
+     "explain": "**`TryAddSingleton`** chỉ thêm khi chưa có đăng ký cho service đó, nên bản fake bị bỏ qua. Muốn thay thì **`RemoveAll`** rồi `Add`, hoặc dùng `Replace`.",
+     "card": 1
+    },
+    {
+     "type": "match",
+     "card": 2,
+     "q": "Nối tình huống với kết quả mong đợi khi test auth",
+     "pairs": [
+      [
+       "Không gửi X-Test-User",
+       "401: chưa xác thực"
+      ],
+      [
+       "User thường gọi API admin",
+       "403: đã xác thực nhưng không đủ quyền"
+      ],
+      [
+       "User A đọc đơn của user B",
+       "404/403: chặn IDOR"
+      ],
+      [
+       "AuthenticationHandler test",
+       "Đọc header để chọn user giả trong test"
+      ]
+     ],
+     "explain": "Một **`AuthenticationHandler`** dành cho test giúp chọn user qua header, nhờ đó test được **401/403** và quan trọng nhất là IDOR."
+    },
+    {
+     "type": "order",
+     "card": 5,
+     "q": "Sắp xếp các bước của contract test (Pact)",
+     "items": [
+      "Consumer test với mock server của Pact, sinh file hợp đồng",
+      "Đẩy file hợp đồng lên Pact Broker",
+      "Provider phát lại request vào API thật để verify",
+      "Pipeline hỏi can-i-deploy trước khi release"
+     ],
+     "explain": "Consumer ghi kỳ vọng, **provider verify** trong pipeline của mình, **`can-i-deploy`** chặn breaking change mà không cần E2E toàn hệ thống."
+    },
+    {
+     "type": "build",
+     "card": 1,
+     "q": "Ghép câu lệnh gỡ đăng ký thật của `IPaymentGateway` trong factory test (chạy sau Program.cs)",
+     "answer": [
+      "builder",
+      ".ConfigureTestServices",
+      "(s =>",
+      "s.RemoveAll",
+      "<IPaymentGateway>",
+      "()",
+      ")",
+      ";"
+     ],
+     "distractors": [
+      ".ConfigureServices",
+      "s.Replace",
+      "<FakePaymentGateway>"
+     ],
+     "explain": "**`ConfigureTestServices`** chạy sau `Program.cs` nên đăng ký của test có hiệu lực; `ConfigureServices` chạy trước và bị app ghi đè. **`RemoveAll`** gỡ bản thật trước khi thêm fake."
     }
    ]
   },
@@ -341,7 +477,8 @@
       "Để chạy được với user non-root"
      ],
      "answer": 1,
-     "explain": "Mỗi lệnh tạo **layer cache**; layer đổi thì các layer sau build lại. Package ít đổi hơn code nên tách restore ra trước giúp tiết kiệm thời gian tải NuGet."
+     "explain": "Mỗi lệnh tạo **layer cache**; layer đổi thì các layer sau build lại. Package ít đổi hơn code nên tách restore ra trước giúp tiết kiệm thời gian tải NuGet.",
+     "card": 1
     },
     {
      "type": "mcq",
@@ -353,7 +490,8 @@
       "5000"
      ],
      "answer": 0,
-     "explain": "Image chạy **non-root** nên không bind được port < 1024; Microsoft đổi mặc định sang **8080** qua `ASPNETCORE_HTTP_PORTS`."
+     "explain": "Image chạy **non-root** nên không bind được port < 1024; Microsoft đổi mặc định sang **8080** qua `ASPNETCORE_HTTP_PORTS`.",
+     "card": 3
     },
     {
      "type": "mcq",
@@ -365,7 +503,8 @@
       "Có sẵn `apt` để cài thêm gói"
      ],
      "answer": 3,
-     "explain": "Chiseled không có **package manager** nên không cài thêm được; cần gói OS thì dùng Dockerfile với base khác hoặc biến thể `-extra` (có ICU)."
+     "explain": "Chiseled không có **package manager** nên không cài thêm được; cần gói OS thì dùng Dockerfile với base khác hoặc biến thể `-extra` (có ICU).",
+     "card": 2
     },
     {
      "type": "mcq",
@@ -377,19 +516,22 @@
       "`COPY` rồi `RUN rm` file secret ở lệnh sau"
      ],
      "answer": 2,
-     "explain": "Mọi thứ `COPY`/`ENV` vào image nằm **vĩnh viễn trong layer**, xoá ở lệnh sau vẫn đọc được từ layer cũ. Secret lúc build dùng **`RUN --mount=type=secret`**."
+     "explain": "Mọi thứ `COPY`/`ENV` vào image nằm **vĩnh viễn trong layer**, xoá ở lệnh sau vẫn đọc được từ layer cũ. Secret lúc build dùng **`RUN --mount=type=secret`**.",
+     "card": 6
     },
     {
      "type": "tf",
      "q": "`depends_on` trong docker compose (không kèm condition) đảm bảo database đã sẵn sàng nhận kết nối trước khi API khởi động.",
      "answer": false,
-     "explain": "Nó chỉ đảm bảo thứ tự khởi động container. Cần **`healthcheck`** cho DB và `condition: service_healthy`, đồng thời app nên retry kết nối."
+     "explain": "Nó chỉ đảm bảo thứ tự khởi động container. Cần **`healthcheck`** cho DB và `condition: service_healthy`, đồng thời app nên retry kết nối.",
+     "card": 5
     },
     {
      "type": "tf",
      "q": "`dotnet publish /t:PublishContainer` có thể build image mà không cần Dockerfile.",
      "answer": true,
-     "explain": ".NET SDK tự tạo image từ output publish, cấu hình bằng các property **`Container*`**. Hợp với service không cần cài thêm gói OS."
+     "explain": ".NET SDK tự tạo image từ output publish, cấu hình bằng các property **`Container*`**. Hợp với service không cần cài thêm gói OS.",
+     "card": 4
     },
     {
      "type": "fill",
@@ -402,7 +544,8 @@
       "nanoserver:9.0"
      ],
      "answer": 0,
-     "explain": "Stage cuối chỉ cần runtime ASP.NET Core; bản **`noble-chiseled`** là Ubuntu tối giản, không shell. Dùng `sdk` ở stage cuối làm image to và nhiều CVE."
+     "explain": "Stage cuối chỉ cần runtime ASP.NET Core; bản **`noble-chiseled`** là Ubuntu tối giản, không shell. Dùng `sdk` ở stage cuối làm image to và nhiều CVE.",
+     "card": 2
     },
     {
      "type": "fill",
@@ -415,7 +558,8 @@
       "service_completed_successfully"
      ],
      "answer": 1,
-     "explain": "**`service_healthy`** chờ healthcheck của `db` báo khoẻ. `service_started` là hành vi mặc định — chỉ chờ container khởi động."
+     "explain": "**`service_healthy`** chờ healthcheck của `db` báo khoẻ. `service_started` là hành vi mặc định — chỉ chờ container khởi động.",
+     "card": 5
     },
     {
      "type": "output",
@@ -428,7 +572,8 @@
       "Lỗi: key chứa `__`"
      ],
      "answer": 2,
-     "explain": "**Provider thêm sau thắng**; `ConnectionStrings__Db` được đổi thành `ConnectionStrings:Db`. Đây là cách compose/K8s truyền cấu hình cho container .NET."
+     "explain": "**Provider thêm sau thắng**; `ConnectionStrings__Db` được đổi thành `ConnectionStrings:Db`. Đây là cách compose/K8s truyền cấu hình cho container .NET.",
+     "card": 5
     },
     {
      "type": "output",
@@ -441,7 +586,68 @@
       "CCCBB"
      ],
      "answer": 3,
-     "explain": "Ba layer đầu (FROM, COPY csproj, restore) không đổi nên dùng cache; từ `COPY . .` trở đi build lại. **Restore** — bước chậm nhất — được giữ nguyên."
+     "explain": "Ba layer đầu (FROM, COPY csproj, restore) không đổi nên dùng cache; từ `COPY . .` trở đi build lại. **Restore** — bước chậm nhất — được giữ nguyên.",
+     "card": 0
+    },
+    {
+     "type": "match",
+     "card": 6,
+     "q": "Nối khái niệm Docker với ý nghĩa",
+     "pairs": [
+      [
+       "Image sdk",
+       "Có compiler, dùng ở stage build"
+      ],
+      [
+       "Image aspnet chiseled",
+       "Chỉ runtime, không shell, chạy non-root"
+      ],
+      [
+       "ASPNETCORE_HTTP_PORTS",
+       "Biến đặt port lắng nghe, mặc định 8080"
+      ],
+      [
+       ".dockerignore",
+       "Loại bin/obj/.git khỏi build context"
+      ],
+      [
+       "kubectl debug",
+       "Debug container không có shell"
+      ]
+     ],
+     "explain": "**Multi-stage**: `sdk` để build, `aspnet` chiseled để chạy. Chiseled không có shell nên debug bằng **`kubectl debug`**."
+    },
+    {
+     "type": "order",
+     "card": 1,
+     "q": "Sắp xếp các dòng Dockerfile multi-stage để tận dụng cache layer",
+     "items": [
+      "FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build",
+      "COPY *.csproj ./",
+      "RUN dotnet restore",
+      "COPY . .",
+      "RUN dotnet publish -c Release -o /app",
+      "FROM mcr.microsoft.com/dotnet/aspnet:9.0-noble-chiseled AS final"
+     ],
+     "explain": "Copy `.csproj` + **restore trước** source nên sửa `.cs` không làm mất cache NuGet. Stage cuối chỉ chứa **runtime** và output publish."
+    },
+    {
+     "type": "build",
+     "card": 5,
+     "q": "Ghép thành câu đúng về `depends_on` trong docker compose",
+     "answer": [
+      "depends_on mặc định",
+      "chỉ đảm bảo",
+      "thứ tự khởi động",
+      ", muốn chờ DB",
+      "phải có healthcheck"
+     ],
+     "distractors": [
+      "DB đã sẵn sàng",
+      "không cần healthcheck",
+      "condition: service_started"
+     ],
+     "explain": "Không kèm condition, `depends_on` chỉ lo **thứ tự khởi động**. Muốn chờ DB thật sự sẵn sàng: **`healthcheck`** + `condition: service_healthy`, và app vẫn nên retry."
     }
    ]
   },
@@ -489,7 +695,8 @@
       "Không có gì vì liveness chỉ chạy lúc khởi động"
      ],
      "answer": 0,
-     "explain": "Liveness fail → restart; restart không chữa được DB mà còn mất capacity, tạo bão kết nối khi DB hồi. Dependency thuộc về **readiness**."
+     "explain": "Liveness fail → restart; restart không chữa được DB mà còn mất capacity, tạo bão kết nối khi DB hồi. Dependency thuộc về **readiness**.",
+     "card": 2
     },
     {
      "type": "mcq",
@@ -501,7 +708,8 @@
       "Đánh dấu node hỏng"
      ],
      "answer": 1,
-     "explain": "**Readiness** quyết định pod có nhận traffic không; khi pass lại pod được thêm lại vào Service. Restart là việc của liveness."
+     "explain": "**Readiness** quyết định pod có nhận traffic không; khi pass lại pod được thêm lại vào Service. Restart là việc của liveness.",
+     "card": 2
     },
     {
      "type": "mcq",
@@ -513,7 +721,8 @@
       "Pod chuyển sang node khác có nhiều RAM hơn"
      ],
      "answer": 2,
-     "explain": "Memory không \"throttle\" được nên kernel kill process (**OOMKilled**). Vượt CPU limit mới là bị throttle."
+     "explain": "Memory không \"throttle\" được nên kernel kill process (**OOMKilled**). Vượt CPU limit mới là bị throttle.",
+     "card": 4
     },
     {
      "type": "mcq",
@@ -525,19 +734,22 @@
       "Canary với tiêu chí lỗi/latency và rollback tự động"
      ],
      "answer": 3,
-     "explain": "**Canary** giới hạn số người dùng bị ảnh hưởng và đánh giá bằng metric thật. Chưa có routing/metric tốt thì **blue-green** để rollback tức thì."
+     "explain": "**Canary** giới hạn số người dùng bị ảnh hưởng và đánh giá bằng metric thật. Chưa có routing/metric tốt thì **blue-green** để rollback tức thì.",
+     "card": 5
     },
     {
      "type": "tf",
      "q": "Kubernetes Secret mặc định được mã hoá mạnh nên có thể commit manifest Secret vào git.",
      "answer": false,
-     "explain": "Secret chỉ **base64**, ai đọc được manifest/etcd là đọc được. Không commit; dùng External Secrets/CSI lấy từ Key Vault, bật encryption at rest và RBAC."
+     "explain": "Secret chỉ **base64**, ai đọc được manifest/etcd là đọc được. Không commit; dùng External Secrets/CSI lấy từ Key Vault, bật encryption at rest và RBAC.",
+     "card": 1
     },
     {
      "type": "tf",
      "q": "Để HPA scale theo % CPU, container cần khai báo `resources.requests.cpu`.",
      "answer": true,
-     "explain": "`averageUtilization` được tính theo % so với **`requests.cpu`**; thiếu requests thì HPA không tính được."
+     "explain": "`averageUtilization` được tính theo % so với **`requests.cpu`**; thiếu requests thì HPA không tính được.",
+     "card": 4
     },
     {
      "type": "fill",
@@ -550,7 +762,8 @@
       "progressDeadlineSeconds"
      ],
      "answer": 2,
-     "explain": "**`maxUnavailable: 0`** buộc K8s tạo pod mới ready trước rồi mới tắt pod cũ; `maxSurge: 1` cho phép thêm 1 pod vượt số replicas."
+     "explain": "**`maxUnavailable: 0`** buộc K8s tạo pod mới ready trước rồi mới tắt pod cũ; `maxSurge: 1` cho phép thêm 1 pod vượt số replicas.",
+     "card": 5
     },
     {
      "type": "fill",
@@ -563,7 +776,8 @@
       "preStop"
      ],
      "answer": 1,
-     "explain": "**Startup probe** cho app tối đa `failureThreshold × periodSeconds` (60 giây) để khởi động; liveness chỉ bắt đầu sau khi startup thành công."
+     "explain": "**Startup probe** cho app tối đa `failureThreshold × periodSeconds` (60 giây) để khởi động; liveness chỉ bắt đầu sau khi startup thành công.",
+     "card": 2
     },
     {
      "type": "output",
@@ -576,7 +790,8 @@
       "7"
      ],
      "answer": 0,
-     "explain": "4 × 90 / 60 = 6.0, `Ceiling` vẫn là 6. HPA còn bị giới hạn bởi **`minReplicas`/`maxReplicas`** và hành vi scale."
+     "explain": "4 × 90 / 60 = 6.0, `Ceiling` vẫn là 6. HPA còn bị giới hạn bởi **`minReplicas`/`maxReplicas`** và hành vi scale.",
+     "card": 4
     },
     {
      "type": "output",
@@ -589,7 +804,67 @@
       "self | sql,redis"
      ],
      "answer": 3,
-     "explain": "Endpoint liveness chỉ chạy check tag `live` (process), readiness chạy các check `ready` (dependency). Đúng nguyên tắc: **liveness không kiểm DB**."
+     "explain": "Endpoint liveness chỉ chạy check tag `live` (process), readiness chạy các check `ready` (dependency). Đúng nguyên tắc: **liveness không kiểm DB**.",
+     "card": 2
+    },
+    {
+     "type": "match",
+     "card": 0,
+     "q": "Nối đối tượng/cơ chế Kubernetes với vai trò",
+     "pairs": [
+      [
+       "Reconciliation loop",
+       "Kéo trạng thái thực tế về khớp trạng thái mong muốn"
+      ],
+      [
+       "ReplicaSet",
+       "Thấy thiếu pod thì tạo pod mới"
+      ],
+      [
+       "Service",
+       "DNS + virtual IP ổn định trỏ tới các pod ready"
+      ],
+      [
+       "Ingress",
+       "Định tuyến HTTP từ ngoài vào Service"
+      ],
+      [
+       "Secret",
+       "Chỉ base64, không phải mã hoá"
+      ]
+     ],
+     "explain": "Kubernetes là **declarative**: bạn khai báo trạng thái mong muốn, controller chạy **reconciliation loop**. Luôn gọi qua Service vì IP pod thay đổi."
+    },
+    {
+     "type": "order",
+     "card": 3,
+     "q": "Sắp xếp diễn biến graceful shutdown của một pod khi rolling update",
+     "items": [
+      "Pod chuyển Terminating, bắt đầu được gỡ khỏi endpoint của Service",
+      "preStop sleep vài giây để Ingress/kube-proxy kịp cập nhật",
+      "Container nhận SIGTERM, app ngừng nhận kết nối mới",
+      "App xử lý xong request đang chạy rồi thoát",
+      "Quá terminationGracePeriodSeconds thì pod bị kill cưỡng bức"
+     ],
+     "explain": "Gỡ endpoint và tắt pod **không đồng bộ**; **`preStop`** chạy trước khi SIGTERM được gửi, cho hạ tầng mạng kịp cập nhật. `ShutdownTimeout` phải nhỏ hơn **`terminationGracePeriodSeconds`**."
+    },
+    {
+     "type": "build",
+     "card": 4,
+     "q": "Ghép công thức HPA tính số pod mong muốn",
+     "answer": [
+      "double desired =",
+      "Math.Ceiling",
+      "(replicas * currentCpu",
+      "/ targetCpu)",
+      ";"
+     ],
+     "distractors": [
+      "Math.Floor",
+      "Math.Round",
+      "(replicas * targetCpu"
+     ],
+     "explain": "**HPA**: `desired = ceil(hiện tại × metric hiện tại / mục tiêu)` — làm **tròn lên** để đủ capacity. % CPU tính theo `requests.cpu`."
     }
    ]
   },
@@ -637,7 +912,8 @@
       "Dùng một pipeline cho mọi repo"
      ],
      "answer": 2,
-     "explain": "Thứ được test phải **chính là thứ được deploy**; khác biệt giữa môi trường đến từ cấu hình chứ không phải build lại."
+     "explain": "Thứ được test phải **chính là thứ được deploy**; khác biệt giữa môi trường đến từ cấu hình chứ không phải build lại.",
+     "card": 1
     },
     {
      "type": "mcq",
@@ -649,7 +925,8 @@
       "Nhiều pod cùng migrate gây tranh chấp và app phải có quyền DDL"
      ],
      "answer": 3,
-     "explain": "Hãy chạy migration như **bước riêng** trong pipeline, một lần, với identity có quyền DDL; app chỉ cần quyền đọc/ghi dữ liệu."
+     "explain": "Hãy chạy migration như **bước riêng** trong pipeline, một lần, với identity có quyền DDL; app chỉ cần quyền đọc/ghi dữ liệu.",
+     "card": 2
     },
     {
      "type": "mcq",
@@ -661,7 +938,8 @@
       "Cho phép bỏ qua approvals"
      ],
      "answer": 0,
-     "explain": "**Federated credential** đổi JWT của CI lấy token cloud sống khoảng một giờ. Không còn gì để lộ hay phải rotate định kỳ."
+     "explain": "**Federated credential** đổi JWT của CI lấy token cloud sống khoảng một giờ. Không còn gì để lộ hay phải rotate định kỳ.",
+     "card": 5
     },
     {
      "type": "mcq",
@@ -673,19 +951,22 @@
       "Chờ xem có ai dùng không"
      ],
      "answer": 1,
-     "explain": "Coi như đã lộ: lịch sử có thể đã bị clone/cache. **Rotate trước**, kiểm log truy cập, sau đó mới dọn lịch sử bằng git filter-repo."
+     "explain": "Coi như đã lộ: lịch sử có thể đã bị clone/cache. **Rotate trước**, kiểm log truy cập, sau đó mới dọn lịch sử bằng git filter-repo.",
+     "card": 5
     },
     {
      "type": "tf",
      "q": "`dotnet list package --vulnerable` tự trả exit code khác 0 khi tìm thấy lỗ hổng nên pipeline tự fail.",
      "answer": false,
-     "explain": "Lệnh chỉ in kết quả; phải tự bắt chuỗi (vd grep \"has the following vulnerable packages\") hoặc dùng **NuGet Audit** + warn-as-error."
+     "explain": "Lệnh chỉ in kết quả; phải tự bắt chuỗi (vd grep \"has the following vulnerable packages\") hoặc dùng **NuGet Audit** + warn-as-error.",
+     "card": 4
     },
     {
      "type": "tf",
      "q": "Trong Azure DevOps, biến secret không tự xuất hiện làm biến môi trường trong script; phải map tường minh qua `env`.",
      "answer": true,
-     "explain": "Đây là cơ chế **bảo vệ** của Azure DevOps để secret không vô tình lộ cho mọi step."
+     "explain": "Đây là cơ chế **bảo vệ** của Azure DevOps để secret không vô tình lộ cho mọi step.",
+     "card": 3
     },
     {
      "type": "fill",
@@ -698,7 +979,8 @@
       "deployments"
      ],
      "answer": 1,
-     "explain": "**`id-token: write`** cho phép job xin JWT từ GitHub OIDC provider để `azure/login` đổi lấy token Azure; `client-id`, `tenant-id` không phải secret nên để ở `vars`."
+     "explain": "**`id-token: write`** cho phép job xin JWT từ GitHub OIDC provider để `azure/login` đổi lấy token Azure; `client-id`, `tenant-id` không phải secret nên để ở `vars`.",
+     "card": 5
     },
     {
      "type": "fill",
@@ -711,7 +993,8 @@
       "--include-prerelease"
      ],
      "answer": 2,
-     "explain": "Lỗ hổng hay nằm ở package gián tiếp; thiếu **`--include-transitive`** sẽ bỏ sót. Đoạn `grep` + `exit 1` biến kết quả thành fail build."
+     "explain": "Lỗ hổng hay nằm ở package gián tiếp; thiếu **`--include-transitive`** sẽ bỏ sót. Đoạn `grep` + `exit 1` biến kết quả thành fail build.",
+     "card": 4
     },
     {
      "type": "output",
@@ -724,7 +1007,8 @@
       "ghcr.io/shop/ordering:9f3c2a"
      ],
      "answer": 0,
-     "explain": "`sha[..7]` lấy 7 ký tự đầu (chỉ số 0..6). Tag theo SHA là **bất biến**, truy vết được; tránh dùng `latest` để deploy."
+     "explain": "`sha[..7]` lấy 7 ký tự đầu (chỉ số 0..6). Tag theo SHA là **bất biến**, truy vết được; tránh dùng `latest` để deploy.",
+     "card": 1
     },
     {
      "type": "output",
@@ -737,7 +1021,66 @@
       "4,5"
      ],
      "answer": 3,
-     "explain": "Nhóm theo nhánh: main có 1,3,5 → giữ 5; feat có 2,4 → giữ 4; sắp xếp tăng ra 4,5. **Huỷ run cũ** giúp tiết kiệm runner."
+     "explain": "Nhóm theo nhánh: main có 1,3,5 → giữ 5; feat có 2,4 → giữ 4; sắp xếp tăng ra 4,5. **Huỷ run cũ** giúp tiết kiệm runner.",
+     "card": 3
+    },
+    {
+     "type": "match",
+     "card": 3,
+     "q": "Nối thiết lập GitHub Actions với tác dụng",
+     "pairs": [
+      [
+       "permissions",
+       "Cấp quyền tối thiểu cho token của job"
+      ],
+      [
+       "concurrency",
+       "Huỷ run cũ đang chạy cùng nhóm"
+      ],
+      [
+       "environment",
+       "Cổng deploy có required reviewers"
+      ],
+      [
+       "id-token: write",
+       "Cho phép job xin JWT OIDC"
+      ],
+      [
+       "Ghim action theo SHA",
+       "Tránh action marketplace bị đổi mã ngầm"
+      ]
+     ],
+     "explain": "Pipeline là code nên cần **quyền tối thiểu**, `environment` có người duyệt và **OIDC** thay secret lâu dài."
+    },
+    {
+     "type": "order",
+     "card": 0,
+     "q": "Sắp xếp các bước của pipeline CI/CD điển hình",
+     "items": [
+      "Build",
+      "Test",
+      "Scan lỗ hổng",
+      "Publish image",
+      "Deploy"
+     ],
+     "explain": "**Fail fast**: bước rẻ chạy trước, lỗi dừng sớm. Image được **build một lần** rồi promote qua các môi trường."
+    },
+    {
+     "type": "build",
+     "card": 5,
+     "q": "Ghép thành quy trình đúng khi secret lỡ bị commit",
+     "answer": [
+      "Secret lỡ commit:",
+      "rotate ngay",
+      ", kiểm log truy cập",
+      ", rồi mới",
+      "dọn lịch sử git"
+     ],
+     "distractors": [
+      "force push trước",
+      "đổi repo sang private"
+     ],
+     "explain": "Lịch sử có thể đã bị clone nên coi như **đã lộ**: **rotate trước**, kiểm log truy cập, sau đó mới dọn lịch sử."
     }
    ]
   },
@@ -785,7 +1128,8 @@
       "Chỉ chống được khi dùng GUID v7"
      ],
      "answer": 0,
-     "explain": "GUID chỉ giảm khả năng dò; Id vẫn có thể lộ qua URL, log, response khác. Phải lọc theo owner/tenant hoặc dùng **resource-based authorization**."
+     "explain": "GUID chỉ giảm khả năng dò; Id vẫn có thể lộ qua URL, log, response khác. Phải lọc theo owner/tenant hoặc dùng **resource-based authorization**.",
+     "card": 0
     },
     {
      "type": "mcq",
@@ -797,7 +1141,8 @@
       "Về cơ bản không, vì trình duyệt không tự đính header này"
      ],
      "answer": 3,
-     "explain": "CSRF lợi dụng **cookie** được trình duyệt tự gửi. Nếu chuyển JWT vào cookie thì lại cần SameSite + anti-forgery."
+     "explain": "CSRF lợi dụng **cookie** được trình duyệt tự gửi. Nếu chuyển JWT vào cookie thì lại cần SameSite + anti-forgery.",
+     "card": 2
     },
     {
      "type": "mcq",
@@ -809,7 +1154,8 @@
       "Salt làm hash không còn duy nhất"
      ],
      "answer": 1,
-     "explain": "Salt chống rainbow table nhưng không làm chậm brute-force từng tài khoản. Cần **hàm chậm** có tham số chi phí như Argon2id, bcrypt, PBKDF2."
+     "explain": "Salt chống rainbow table nhưng không làm chậm brute-force từng tài khoản. Cần **hàm chậm** có tham số chi phí như Argon2id, bcrypt, PBKDF2.",
+     "card": 4
     },
     {
      "type": "mcq",
@@ -821,19 +1167,22 @@
       "CORS chặn cookie"
      ],
      "answer": 2,
-     "explain": "Cookie mã hoá bằng khoá của pod A không giải được ở pod B. Lưu **key ring dùng chung** và mã hoá bằng Key Vault; sticky session chỉ che triệu chứng."
+     "explain": "Cookie mã hoá bằng khoá của pod A không giải được ở pod B. Lưu **key ring dùng chung** và mã hoá bằng Key Vault; sticky session chỉ che triệu chứng.",
+     "card": 5
     },
     {
      "type": "tf",
      "q": "Cấu hình CORS chặt chẽ giúp bảo vệ API khỏi bị gọi trái phép từ script hoặc Postman.",
      "answer": false,
-     "explain": "CORS chỉ do **trình duyệt thực thi**; công cụ ngoài trình duyệt bỏ qua. API vẫn cần authentication, authorization và rate limiting."
+     "explain": "CORS chỉ do **trình duyệt thực thi**; công cụ ngoài trình duyệt bỏ qua. API vẫn cần authentication, authorization và rate limiting.",
+     "card": 5
     },
     {
      "type": "tf",
      "q": "Trong EF Core, `FromSql($\"SELECT * FROM Orders WHERE Id = {id}\")` sinh SQL có tham số nên an toàn với injection.",
      "answer": true,
-     "explain": "`FromSql` nhận `FormattableString`, mỗi giá trị nội suy thành tham số `@p0`. Nguy hiểm là **`FromSqlRaw`** với chuỗi tự nối."
+     "explain": "`FromSql` nhận `FormattableString`, mỗi giá trị nội suy thành tham số `@p0`. Nguy hiểm là **`FromSqlRaw`** với chuỗi tự nối.",
+     "card": 1
     },
     {
      "type": "fill",
@@ -846,7 +1195,8 @@
       "FixedTimeEquals"
      ],
      "answer": 3,
-     "explain": "`FixedTimeEquals` luôn so hết mảng nên thời gian không phụ thuộc vị trí byte khác đầu tiên. `SequenceEqual` dừng sớm → có thể bị **timing attack**."
+     "explain": "`FixedTimeEquals` luôn so hết mảng nên thời gian không phụ thuộc vị trí byte khác đầu tiên. `SequenceEqual` dừng sớm → có thể bị **timing attack**.",
+     "card": 4
     },
     {
      "type": "fill",
@@ -859,7 +1209,8 @@
       "strict"
      ],
      "answer": 1,
-     "explain": "**`nosniff`** buộc trình duyệt tôn trọng `Content-Type`. Chống clickjacking dùng CSP **`frame-ancestors`** hoặc `X-Frame-Options: DENY`."
+     "explain": "**`nosniff`** buộc trình duyệt tôn trọng `Content-Type`. Chống clickjacking dùng CSP **`frame-ancestors`** hoặc `X-Frame-Options: DENY`.",
+     "card": 6
     },
     {
      "type": "output",
@@ -872,7 +1223,8 @@
       "SELECT * FROM Orders WHERE Id = @p0\n1"
      ],
      "answer": 2,
-     "explain": "**`FormattableString`** giữ format có chỗ trống `{0}` và giá trị tách riêng (1 argument). EF thay `{0}` bằng tham số `@p0` thay vì nối chuỗi."
+     "explain": "**`FormattableString`** giữ format có chỗ trống `{0}` và giá trị tách riêng (1 argument). EF thay `{0}` bằng tham số `@p0` thay vì nối chuỗi.",
+     "card": 1
     },
     {
      "type": "output",
@@ -885,7 +1237,68 @@
       "True False 256"
      ],
      "answer": 0,
-     "explain": "Cùng mật khẩu + cùng salt → cùng hash; khác salt → khác hash. Độ dài là 32 byte như tham số yêu cầu. **Salt ngẫu nhiên** khiến hai user cùng mật khẩu có hash khác nhau."
+     "explain": "Cùng mật khẩu + cùng salt → cùng hash; khác salt → khác hash. Độ dài là 32 byte như tham số yêu cầu. **Salt ngẫu nhiên** khiến hai user cùng mật khẩu có hash khác nhau.",
+     "card": 4
+    },
+    {
+     "type": "match",
+     "card": 6,
+     "q": "Nối lỗ hổng với cách phòng chính",
+     "pairs": [
+      [
+       "IDOR",
+       "Kiểm quyền trên đối tượng, trả 404"
+      ],
+      [
+       "SQL injection",
+       "Tham số hoá, FromSql thay vì FromSqlRaw nối chuỗi"
+      ],
+      [
+       "XSS",
+       "Encode đầu ra, đặt CSP"
+      ],
+      [
+       "CSRF",
+       "Anti-forgery token + SameSite khi auth bằng cookie"
+      ],
+      [
+       "SSRF",
+       "Whitelist domain, chặn IP nội bộ"
+      ]
+     ],
+     "explain": "Mỗi lỗ hổng có lớp phòng riêng; **kiểm quyền trên đối tượng** và **tham số hoá** là hai việc không thể thiếu."
+    },
+    {
+     "type": "order",
+     "card": 3,
+     "q": "Sắp xếp các bước kiểm tra khi server phải gọi URL do người dùng cung cấp (chống SSRF)",
+     "items": [
+      "Kiểm domain có trong whitelist",
+      "Resolve DNS ra địa chỉ IP",
+      "Chặn nếu IP nội bộ: loopback, 10/8, 169.254/16…",
+      "Kiểm lại IP ngay lúc kết nối (chống DNS rebinding)"
+     ],
+     "explain": "**Whitelist** trước, resolve rồi **chặn IP nội bộ**; kiểm lại tại thời điểm kết nối và sau mỗi redirect để tránh DNS rebinding."
+    },
+    {
+     "type": "build",
+     "card": 1,
+     "q": "Ghép câu truy vấn EF Core an toàn với injection",
+     "answer": [
+      "var orders = await",
+      "db.Orders",
+      ".FromSql",
+      "($\"SELECT * FROM Orders",
+      "WHERE Id = {id}\")",
+      ".ToListAsync()",
+      ";"
+     ],
+     "distractors": [
+      ".FromSqlRaw",
+      "WHERE Id = \" + id)",
+      ".ToList()"
+     ],
+     "explain": "**`FromSql`** nhận `FormattableString` nên `{id}` thành tham số. **`FromSqlRaw`** với chuỗi nội suy/nối chuỗi là injection."
     }
    ]
   },
@@ -933,7 +1346,8 @@
       "Tăng timeout của toàn bộ pipeline"
      ],
      "answer": 2,
-     "explain": "Retry chỉ che giấu lỗi và có thể che cả bug thật. Chạy lặp test, bật log, cô lập để **tìm gốc** rồi sửa."
+     "explain": "Retry chỉ che giấu lỗi và có thể che cả bug thật. Chạy lặp test, bật log, cô lập để **tìm gốc** rồi sửa.",
+     "card": 2
     },
     {
      "type": "mcq",
@@ -945,7 +1359,8 @@
       "Đổi chiến lược sang blue-green"
      ],
      "answer": 1,
-     "explain": "OOMKilled nghĩa là vượt **memory limit**. Kiểm limit có hợp lý không và dùng `dotnet-counters`/`gcdump` để tìm rò bộ nhớ."
+     "explain": "OOMKilled nghĩa là vượt **memory limit**. Kiểm limit có hợp lý không và dùng `dotnet-counters`/`gcdump` để tìm rò bộ nhớ.",
+     "card": 3
     },
     {
      "type": "mcq",
@@ -957,7 +1372,8 @@
       "Tắt hết pod rồi migrate"
      ],
      "answer": 0,
-     "explain": "Bản cũ và bản mới chạy song song nên schema phải **tương thích cả hai**. Đổi tên trực tiếp làm bản cũ lỗi ngay."
+     "explain": "Bản cũ và bản mới chạy song song nên schema phải **tương thích cả hai**. Đổi tên trực tiếp làm bản cũ lỗi ngay.",
+     "card": 4
     },
     {
      "type": "mcq",
@@ -969,7 +1385,8 @@
       "Chạy SQL thật, có constraint/transaction thật và đi qua toàn bộ pipeline HTTP"
      ],
      "answer": 3,
-     "explain": "Mock `DbContext` chỉ chạy LINQ-to-Objects; **DB thật** bắt được query không dịch được, vi phạm unique/FK, sai mapping, lỗi auth và serialization."
+     "explain": "Mock `DbContext` chỉ chạy LINQ-to-Objects; **DB thật** bắt được query không dịch được, vi phạm unique/FK, sai mapping, lỗi auth và serialization.",
+     "card": 1
     },
     {
      "type": "mcq",
@@ -981,19 +1398,22 @@
       "Chuyển sang OIDC/Key Vault"
      ],
      "answer": 1,
-     "explain": "Secret đã xuất hiện ở nơi không kiểm soát được thì **coi như lộ**: rotate, kiểm audit, giới hạn quyền xem log, tìm nguyên nhân, chuyển sang **OIDC**."
+     "explain": "Secret đã xuất hiện ở nơi không kiểm soát được thì **coi như lộ**: rotate, kiểm audit, giới hạn quyền xem log, tìm nguyên nhân, chuyển sang **OIDC**.",
+     "card": 5
     },
     {
      "type": "tf",
      "q": "Image chiseled an toàn hơn một phần vì không có shell và package manager, nên kẻ tấn công khó khai thác tiếp sau khi có RCE.",
      "answer": true,
-     "explain": "Ngoài ra ít package → ít CVE, và chạy **non-root** sẵn. Đánh đổi là khó debug trực tiếp."
+     "explain": "Ngoài ra ít package → ít CVE, và chạy **non-root** sẵn. Đánh đổi là khó debug trực tiếp.",
+     "card": 6
     },
     {
      "type": "tf",
      "q": "Startup probe nên trỏ tới endpoint kiểm tra cả DB để chắc app khởi động đầy đủ.",
      "answer": false,
-     "explain": "Startup probe thường trỏ `/health/live` (chỉ process). Kiểm dependency thuộc về **readiness**; nếu không, DB chậm sẽ làm pod bị giết khi đang khởi động."
+     "explain": "Startup probe thường trỏ `/health/live` (chỉ process). Kiểm dependency thuộc về **readiness**; nếu không, DB chậm sẽ làm pod bị giết khi đang khởi động.",
+     "card": 6
     },
     {
      "type": "fill",
@@ -1006,7 +1426,8 @@
       "--all-containers"
      ],
      "answer": 0,
-     "explain": "Container đã restart thì log hiện tại là của lần chạy mới; **`--previous`** cho log của container vừa crash (thường chứa exception lúc khởi động)."
+     "explain": "Container đã restart thì log hiện tại là của lần chạy mới; **`--previous`** cho log của container vừa crash (thường chứa exception lúc khởi động).",
+     "card": 3
     },
     {
      "type": "output",
@@ -1019,7 +1440,8 @@
       "5 4"
      ],
      "answer": 3,
-     "explain": "**`maxSurge: 1`** cho phép tối đa 5 pod; `maxUnavailable: 0` giữ ít nhất 4 pod ready — không giảm capacity khi cập nhật."
+     "explain": "**`maxSurge: 1`** cho phép tối đa 5 pod; `maxUnavailable: 0` giữ ít nhất 4 pod ready — không giảm capacity khi cập nhật.",
+     "card": 6
     },
     {
      "type": "output",
@@ -1032,7 +1454,63 @@
       "0"
      ],
      "answer": 2,
-     "explain": "`Submit(0)` bị chặn bởi điều kiện `qty <= 0`, nên chỉ 2 email. Fake ghi lại tương tác ra ngoài để assert — đúng chỗ dùng **test double**."
+     "explain": "`Submit(0)` bị chặn bởi điều kiện `qty <= 0`, nên chỉ 2 email. Fake ghi lại tương tác ra ngoài để assert — đúng chỗ dùng **test double**.",
+     "card": 1
+    },
+    {
+     "type": "match",
+     "card": 3,
+     "q": "Nối dấu hiệu pod restart với hướng xử lý",
+     "pairs": [
+      [
+       "OOMKilled",
+       "Vượt memory limit: xem limit, tìm rò bộ nhớ"
+      ],
+      [
+       "Liveness fail",
+       "Probe kiểm dependency hoặc thiếu startup probe"
+      ],
+      [
+       "CrashLoopBackOff",
+       "Lỗi lúc khởi động: xem kubectl logs --previous"
+      ],
+      [
+       "CPU limit quá thấp",
+       "Khởi động chậm, fail probe"
+      ]
+     ],
+     "explain": "`kubectl describe pod` cho Events và **Last State**; mỗi dấu hiệu chỉ về một nhóm nguyên nhân, như **OOMKilled** là bộ nhớ."
+    },
+    {
+     "type": "order",
+     "card": 4,
+     "q": "Sắp xếp các bước đổi tên cột không downtime (expand–contract)",
+     "items": [
+      "Thêm cột mới, code ghi cả hai, đọc cột cũ",
+      "Backfill dữ liệu theo lô",
+      "Code đọc cột mới",
+      "Ngừng ghi cột cũ",
+      "Xoá cột cũ ở bản sau"
+     ],
+     "explain": "**Expand–contract** chia thành nhiều lần deploy; mỗi bước phải **tương thích** với phiên bản app đang chạy song song khi rolling update."
+    },
+    {
+     "type": "build",
+     "card": 0,
+     "q": "Ghép dòng chảy từ commit đến production của tuần 7",
+     "answer": [
+      "Code",
+      "→ unit test",
+      "→ integration test",
+      "→ Docker image",
+      "→ CI/CD",
+      "→ Kubernetes"
+     ],
+     "distractors": [
+      "→ InMemory DB",
+      "→ deploy tay"
+     ],
+     "explain": "Một đường duy nhất: **unit** cho domain, **integration** với DB thật, image multi-stage, pipeline tự động, rồi Kubernetes với probe và rolling/canary."
     }
    ]
   }
