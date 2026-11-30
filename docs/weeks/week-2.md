@@ -6,9 +6,12 @@ Nắm vững pipeline xử lý request, DI, cấu hình, bảo mật API — đ�
 
 ## Lịch học & checklist
 
-Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến độ](/progress).
+Mỗi ngày có một **bài học đầy đủ ngay trên web** — bấm "Vào học bài" của ngày đó. Tích vào từng việc khi xong (tích ở đây hay trong bài học đều được), tiến độ hiện ở trang [Tiến độ](/progress).
 
 ### Ngày 1 – Hosting & Pipeline
+
+👉 [**Vào học bài Ngày 1**](/weeks/week-2-day-1)
+
 
 <Task id="w2-1">Đọc: <code>WebApplication</code>, Generic Host, Kestrel, reverse proxy</Task>
 
@@ -19,6 +22,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 ### Ngày 2 – Dependency Injection
 
+👉 [**Vào học bài Ngày 2**](/weeks/week-2-day-2)
+
+
 <Task id="w2-4">Vòng đời Singleton/Scoped/Transient, captive dependency</Task>
 
 <Task id="w2-5"><code>IServiceScopeFactory</code> trong background service, keyed services (.NET 8)</Task>
@@ -27,6 +33,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 
 ### Ngày 3 – Controllers & Minimal API
+
+👉 [**Vào học bài Ngày 3**](/weeks/week-2-day-3)
+
 
 <Task id="w2-7">Model binding, validation, FluentValidation, filters (action/exception/result)</Task>
 
@@ -37,6 +46,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 ### Ngày 4 – Bảo mật
 
+👉 [**Vào học bài Ngày 4**](/weeks/week-2-day-4)
+
+
 <Task id="w2-10">Authentication vs Authorization; JWT bearer, refresh token</Task>
 
 <Task id="w2-11">OAuth2 / OpenID Connect flows (Authorization Code + PKCE, Client Credentials)</Task>
@@ -45,6 +57,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 
 ### Ngày 5 – API chất lượng production
+
+👉 [**Vào học bài Ngày 5**](/weeks/week-2-day-5)
+
 
 <Task id="w2-13">Versioning, pagination, idempotency key, ETag/concurrency</Task>
 
@@ -55,6 +70,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 ### Ngày 6 – Logging & HttpClient
 
+👉 [**Vào học bài Ngày 6**](/weeks/week-2-day-6)
+
+
 <Task id="w2-16">Structured logging với Serilog, log level, scope</Task>
 
 <Task id="w2-17"><code>IHttpClientFactory</code>, typed client, vấn đề socket exhaustion & DNS</Task>
@@ -63,6 +81,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 
 ### Ngày 7 – Ôn tập
+
+👉 [**Vào học bài Ngày 7**](/weeks/week-2-day-7)
+
 
 <Task id="w2-19">Trả lời thành tiếng câu hỏi tuần 2</Task>
 
@@ -164,7 +185,10 @@ Khi nhận SIGTERM, host ngừng nhận request mới, chờ request đang chạ
 2. Thêm **JWT auth** + policy `CanEditTask` (chỉ owner hoặc role Admin) bằng resource-based authorization.
 3. Thêm **rate limiting** (fixed window theo user), **health check** (`/health/live`, `/health/ready` kiểm DB) và middleware correlation id ghi vào log Serilog.
 
-## Tài liệu tham khảo
+## Đọc thêm (không bắt buộc)
+
+Toàn bộ kiến thức cần thiết đã có trong các bài học từng ngày. Các link dưới chỉ dành cho khi bạn muốn đào sâu hơn.
+
 
 - [ASP.NET Core Middleware](https://learn.microsoft.com/aspnet/core/fundamentals/middleware/)
 - [Dependency injection guidelines](https://learn.microsoft.com/dotnet/core/extensions/dependency-injection-guidelines)

@@ -6,9 +6,12 @@ Nói được lý do chọn kiến trúc, đánh đổi giữa các lựa chọn
 
 ## Lịch học & checklist
 
-Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến độ](/progress).
+Mỗi ngày có một **bài học đầy đủ ngay trên web** — bấm "Vào học bài" của ngày đó. Tích vào từng việc khi xong (tích ở đây hay trong bài học đều được), tiến độ hiện ở trang [Tiến độ](/progress).
 
 ### Ngày 1 – SOLID
+
+👉 [**Vào học bài Ngày 1**](/weeks/week-4-day-1)
+
 
 <Task id="w4-1">Ôn 5 nguyên tắc SOLID, có ví dụ vi phạm & cách sửa bằng C#</Task>
 
@@ -19,6 +22,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 ### Ngày 2 – Design patterns
 
+👉 [**Vào học bài Ngày 2**](/weeks/week-4-day-2)
+
+
 <Task id="w4-4">Creational: Factory, Builder, Singleton (và vì sao DI thay thế)</Task>
 
 <Task id="w4-5">Structural: Adapter, Decorator, Facade, Proxy</Task>
@@ -27,6 +33,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 
 ### Ngày 3 – Clean Architecture
+
+👉 [**Vào học bài Ngày 3**](/weeks/week-4-day-3)
+
 
 <Task id="w4-7">Layers: Domain, Application, Infrastructure, Presentation; dependency rule</Task>
 
@@ -37,6 +46,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 ### Ngày 4 – DDD
 
+👉 [**Vào học bài Ngày 4**](/weeks/week-4-day-4)
+
+
 <Task id="w4-10">Ubiquitous language, bounded context, context map</Task>
 
 <Task id="w4-11">Entity, Value Object, Aggregate & aggregate root, invariant</Task>
@@ -45,6 +57,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 
 ### Ngày 5 – CQRS & MediatR
+
+👉 [**Vào học bài Ngày 5**](/weeks/week-4-day-5)
+
 
 <Task id="w4-13">CQRS: tách command/query, mức độ (cùng DB → tách DB)</Task>
 
@@ -55,6 +70,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 ### Ngày 6 – Monolith vs Microservices
 
+👉 [**Vào học bài Ngày 6**](/weeks/week-4-day-6)
+
+
 <Task id="w4-16">Modular monolith: ranh giới module, giao tiếp nội bộ</Task>
 
 <Task id="w4-17">Microservices: lợi ích, chi phí, khi nào KHÔNG nên dùng</Task>
@@ -63,6 +81,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 
 ### Ngày 7 – Ôn tập
+
+👉 [**Vào học bài Ngày 7**](/weeks/week-4-day-7)
+
 
 <Task id="w4-19">Trả lời thành tiếng câu hỏi tuần 4</Task>
 
@@ -177,7 +198,10 @@ Exception cho tình huống **bất thường** (mất kết nối DB, bug). L�
 3. Thêm MediatR + pipeline behavior validation & logging.
 4. Viết **ADR-001**: vì sao chọn modular monolith.
 
-## Tài liệu tham khảo
+## Đọc thêm (không bắt buộc)
+
+Toàn bộ kiến thức cần thiết đã có trong các bài học từng ngày. Các link dưới chỉ dành cho khi bạn muốn đào sâu hơn.
+
 
 - [Microsoft – .NET Microservices Architecture eBook](https://learn.microsoft.com/dotnet/architecture/microservices/)
 - [Jason Taylor – Clean Architecture template](https://github.com/jasontaylordev/CleanArchitecture)

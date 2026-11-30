@@ -6,9 +6,12 @@ Hiểu .NET chạy thế nào bên dưới: bộ nhớ, GC, async/await, threadi
 
 ## Lịch học & checklist
 
-Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến độ](/progress).
+Mỗi ngày có một **bài học đầy đủ ngay trên web** — bấm "Vào học bài" của ngày đó. Tích vào từng việc khi xong (tích ở đây hay trong bài học đều được), tiến độ hiện ở trang [Tiến độ](/progress).
 
 ### Ngày 1 – CLR & kiểu dữ liệu
+
+👉 [**Vào học bài Ngày 1**](/weeks/week-1-day-1)
+
 
 <Task id="w1-1">Đọc: CLR, JIT, IL, Tiered compilation, ReadyToRun/Native AOT</Task>
 
@@ -19,6 +22,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 ### Ngày 2 – Bộ nhớ & GC
 
+👉 [**Vào học bài Ngày 2**](/weeks/week-1-day-2)
+
+
 <Task id="w1-4">Đọc: GC generations (0/1/2), LOH, POH, Workstation vs Server GC</Task>
 
 <Task id="w1-5"><code>IDisposable</code>, <code>using</code>, finalizer, Dispose pattern, <code>SafeHandle</code></Task>
@@ -27,6 +33,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 
 ### Ngày 3 – Span & hiệu năng
+
+👉 [**Vào học bài Ngày 3**](/weeks/week-1-day-3)
+
 
 <Task id="w1-7"><code>Span&lt;T&gt;</code>, <code>Memory&lt;T&gt;</code>, <code>stackalloc</code>, <code>ArrayPool&lt;T&gt;</code></Task>
 
@@ -37,6 +46,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 ### Ngày 4 – async/await
 
+👉 [**Vào học bài Ngày 4**](/weeks/week-1-day-4)
+
+
 <Task id="w1-10">Đọc: state machine của async/await, SynchronizationContext, <code>ConfigureAwait(false)</code></Task>
 
 <Task id="w1-11"><code>Task</code> vs <code>ValueTask</code>, <code>async void</code>, deadlock do <code>.Result</code>/<code>.Wait()</code></Task>
@@ -45,6 +57,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 
 ### Ngày 5 – Threading
+
+👉 [**Vào học bài Ngày 5**](/weeks/week-1-day-5)
+
 
 <Task id="w1-13"><code>lock</code>/<code>Monitor</code>, <code>SemaphoreSlim</code>, <code>Interlocked</code>, <code>volatile</code></Task>
 
@@ -55,6 +70,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 ### Ngày 6 – C# hiện đại & LINQ
 
+👉 [**Vào học bài Ngày 6**](/weeks/week-1-day-6)
+
+
 <Task id="w1-16">LINQ deferred execution, <code>IEnumerable</code> vs <code>IQueryable</code></Task>
 
 <Task id="w1-17">Pattern matching, nullable reference types, generics + constraints, covariance/contravariance</Task>
@@ -63,6 +81,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 
 ### Ngày 7 – Ôn tập
+
+👉 [**Vào học bài Ngày 7**](/weeks/week-1-day-7)
+
 
 <Task id="w1-19">Trả lời thành tiếng toàn bộ câu hỏi phỏng vấn tuần 1</Task>
 
@@ -166,7 +187,10 @@ Nguyên nhân: đăng ký event mà không huỷ, static collection phình to, c
 2. **Producer/Consumer**: dùng `Channel<T>` dựng 1 producer + 3 consumer xử lý 10.000 job, hỗ trợ `CancellationToken`, tắt êm (graceful shutdown).
 3. **Tái hiện deadlock**: tạo app console giả lập SynchronizationContext, gọi `.Result` để thấy deadlock, rồi sửa.
 
-## Tài liệu tham khảo
+## Đọc thêm (không bắt buộc)
+
+Toàn bộ kiến thức cần thiết đã có trong các bài học từng ngày. Các link dưới chỉ dành cho khi bạn muốn đào sâu hơn.
+
 
 - [Microsoft Learn – Fundamentals of garbage collection](https://learn.microsoft.com/dotnet/standard/garbage-collection/fundamentals)
 - [Stephen Toub – How async/await really works](https://devblogs.microsoft.com/dotnet/how-async-await-really-works/)

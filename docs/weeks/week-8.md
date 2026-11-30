@@ -6,9 +6,12 @@ Tổng duyệt: luyện trả lời có cấu trúc, chuẩn bị câu chuyện 
 
 ## Lịch học & checklist
 
-Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến độ](/progress).
+Mỗi ngày có một **bài học đầy đủ ngay trên web** — bấm "Vào học bài" của ngày đó. Tích vào từng việc khi xong (tích ở đây hay trong bài học đều được), tiến độ hiện ở trang [Tiến độ](/progress).
 
 ### Ngày 1 – Kỹ năng Senior
+
+👉 [**Vào học bài Ngày 1**](/weeks/week-8-day-1)
+
 
 <Task id="w8-1">Chuẩn bị 6 câu chuyện STAR (xem trang [Behavioral](/interview/behavioral))</Task>
 
@@ -19,6 +22,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 ### Ngày 2 – Mock interview kỹ thuật 1
 
+👉 [**Vào học bài Ngày 2**](/weeks/week-8-day-2)
+
+
 <Task id="w8-4">Bấm giờ 60 phút: 30 phút câu hỏi C#/ASP.NET Core ngẫu nhiên từ tuần 1–2</Task>
 
 <Task id="w8-5">Ghi âm, nghe lại, đánh dấu câu trả lời yếu</Task>
@@ -27,6 +33,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 
 ### Ngày 3 – Mock interview kỹ thuật 2
+
+👉 [**Vào học bài Ngày 3**](/weeks/week-8-day-3)
+
 
 <Task id="w8-7">Bấm giờ: câu hỏi Dữ liệu + Kiến trúc từ tuần 3–4</Task>
 
@@ -37,6 +46,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 ### Ngày 4 – Mock system design
 
+👉 [**Vào học bài Ngày 4**](/weeks/week-8-day-4)
+
+
 <Task id="w8-10">Bấm giờ 45 phút: 1 đề mới (vd: hệ thống đặt vé / chat / news feed)</Task>
 
 <Task id="w8-11">Tự chấm theo checklist ở trang System Design</Task>
@@ -45,6 +57,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 
 ### Ngày 5 – Hoàn thiện capstone
+
+👉 [**Vào học bài Ngày 5**](/weeks/week-8-day-5)
+
 
 <Task id="w8-13">README: kiến trúc, sơ đồ, quyết định (ADR), cách chạy</Task>
 
@@ -55,6 +70,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 ### Ngày 6 – Hồ sơ & câu hỏi ngược
 
+👉 [**Vào học bài Ngày 6**](/weeks/week-8-day-6)
+
+
 <Task id="w8-16">Cập nhật CV theo kết quả đo được (số liệu, tác động)</Task>
 
 <Task id="w8-17">Chuẩn bị câu hỏi hỏi lại nhà tuyển dụng</Task>
@@ -63,6 +81,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 
 ### Ngày 7 – Tổng ôn
+
+👉 [**Vào học bài Ngày 7**](/weeks/week-8-day-7)
+
 
 <Task id="w8-19">Ôn toàn bộ flashcard còn ở hộp thấp</Task>
 
@@ -139,7 +160,10 @@ Luôn có 3–5 câu: Team đang gặp thách thức kỹ thuật lớn nhất l
 2. Hoàn thiện **capstone**: README + sơ đồ + ADR + CI xanh + link demo.
 3. Viết **6 câu chuyện STAR** vào trang Behavioral (mỗi câu ≤ 2 phút nói).
 
-## Tài liệu tham khảo
+## Đọc thêm (không bắt buộc)
+
+Toàn bộ kiến thức cần thiết đã có trong các bài học từng ngày. Các link dưới chỉ dành cho khi bạn muốn đào sâu hơn.
+
 
 - [Tech Interview Handbook – Behavioral](https://www.techinterviewhandbook.org/behavioral-interview/)
 - [StaffEng – Guides](https://staffeng.com/guides/)

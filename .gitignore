@@ -1,3 +1,5 @@
 node_modules
 docs/.vitepress/dist
 docs/.vitepress/cache
+LESSON_GUIDE.md
+.lesson-spec.json

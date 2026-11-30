@@ -6,8 +6,8 @@ hero:
   tagline: Tự ôn tập phỏng vấn Senior .NET Developer — lý thuyết cốt lõi, câu hỏi phỏng vấn kèm đáp án, bài thực hành và flashcard.
   actions:
     - theme: brand
-      text: Bắt đầu tuần 1
-      link: /weeks/week-1
+      text: Bắt đầu học – Tuần 1, Ngày 1
+      link: /weeks/week-1-day-1
     - theme: alt
       text: Xem lộ trình
       link: /roadmap

@@ -6,9 +6,12 @@ Xử lý được những vấn đề chỉ xuất hiện khi có nhiều servic
 
 ## Lịch học & checklist
 
-Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến độ](/progress).
+Mỗi ngày có một **bài học đầy đủ ngay trên web** — bấm "Vào học bài" của ngày đó. Tích vào từng việc khi xong (tích ở đây hay trong bài học đều được), tiến độ hiện ở trang [Tiến độ](/progress).
 
 ### Ngày 1 – Messaging
+
+👉 [**Vào học bài Ngày 1**](/weeks/week-5-day-1)
+
 
 <Task id="w5-1">Queue vs pub/sub; RabbitMQ (exchange, routing) vs Kafka (partition, offset, consumer group)</Task>
 
@@ -19,6 +22,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 ### Ngày 2 – Outbox & Inbox
 
+👉 [**Vào học bài Ngày 2**](/weeks/week-5-day-2)
+
+
 <Task id="w5-4">Vấn đề dual write (ghi DB + publish message)</Task>
 
 <Task id="w5-5">Transactional Outbox, Inbox/idempotent consumer</Task>
@@ -27,6 +33,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 
 ### Ngày 3 – Saga
+
+👉 [**Vào học bài Ngày 3**](/weeks/week-5-day-3)
+
 
 <Task id="w5-7">Saga choreography vs orchestration</Task>
 
@@ -37,6 +46,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 ### Ngày 4 – Resilience
 
+👉 [**Vào học bài Ngày 4**](/weeks/week-5-day-4)
+
+
 <Task id="w5-10">Retry + exponential backoff + jitter, timeout, circuit breaker, bulkhead, fallback</Task>
 
 <Task id="w5-11">Polly v8 / <code>Microsoft.Extensions.Resilience</code></Task>
@@ -45,6 +57,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 
 ### Ngày 5 – Giao tiếp giữa service
+
+👉 [**Vào học bài Ngày 5**](/weeks/week-5-day-5)
+
 
 <Task id="w5-13">REST vs gRPC vs messaging — khi nào dùng gì</Task>
 
@@ -55,6 +70,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 ### Ngày 6 – Observability
 
+👉 [**Vào học bài Ngày 6**](/weeks/week-5-day-6)
+
+
 <Task id="w5-16">3 trụ cột: logs, metrics, traces; OpenTelemetry trong .NET</Task>
 
 <Task id="w5-17">Distributed tracing, <code>Activity</code>, trace context propagation</Task>
@@ -63,6 +81,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 
 ### Ngày 7 – Ôn tập
+
+👉 [**Vào học bài Ngày 7**](/weeks/week-5-day-7)
+
 
 <Task id="w5-19">Trả lời thành tiếng câu hỏi tuần 5</Task>
 
@@ -156,7 +177,10 @@ Timeout ngắn + circuit breaker + bulkhead (giới hạn số request đồng t
 3. Gọi một "payment service" giả lập lỗi ngẫu nhiên, gắn `AddStandardResilienceHandler`, quan sát retry/circuit breaker qua log.
 4. Bật OpenTelemetry + Jaeger (docker) và xem trace xuyên API → queue → consumer.
 
-## Tài liệu tham khảo
+## Đọc thêm (không bắt buộc)
+
+Toàn bộ kiến thức cần thiết đã có trong các bài học từng ngày. Các link dưới chỉ dành cho khi bạn muốn đào sâu hơn.
+
 
 - [microservices.io – Transactional Outbox, Saga](https://microservices.io/patterns/)
 - [MassTransit docs](https://masstransit.io/documentation/concepts)

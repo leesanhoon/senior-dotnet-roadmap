@@ -6,9 +6,12 @@
 
 ## Lịch học & checklist
 
-Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến độ](/progress).
+Mỗi ngày có một **bài học đầy đủ ngay trên web** — bấm "Vào học bài" của ngày đó. Tích vào từng việc khi xong (tích ở đây hay trong bài học đều được), tiến độ hiện ở trang [Tiến độ](/progress).
 
 ### Ngày 1 – Unit test
+
+👉 [**Vào học bài Ngày 1**](/weeks/week-7-day-1)
+
 
 <Task id="w7-1">xUnit, FluentAssertions/Shouldly, NSubstitute/Moq</Task>
 
@@ -19,6 +22,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 ### Ngày 2 – Integration test
 
+👉 [**Vào học bài Ngày 2**](/weeks/week-7-day-2)
+
+
 <Task id="w7-4"><code>WebApplicationFactory&lt;T&gt;</code>, thay thế service khi test</Task>
 
 <Task id="w7-5">Testcontainers cho SQL Server/PostgreSQL/Redis/RabbitMQ</Task>
@@ -27,6 +33,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 
 ### Ngày 3 – Docker
+
+👉 [**Vào học bài Ngày 3**](/weeks/week-7-day-3)
+
 
 <Task id="w7-7">Dockerfile multi-stage cho ASP.NET Core, image chiseled/non-root</Task>
 
@@ -37,6 +46,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 ### Ngày 4 – Kubernetes cơ bản
 
+👉 [**Vào học bài Ngày 4**](/weeks/week-7-day-4)
+
+
 <Task id="w7-10">Pod, Deployment, Service, Ingress, ConfigMap, Secret</Task>
 
 <Task id="w7-11">Liveness/readiness/startup probe, resource requests/limits, HPA</Task>
@@ -45,6 +57,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 
 ### Ngày 5 – CI/CD
+
+👉 [**Vào học bài Ngày 5**](/weeks/week-7-day-5)
+
 
 <Task id="w7-13">Pipeline: build → test → scan → publish image → deploy</Task>
 
@@ -55,6 +70,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 ### Ngày 6 – Bảo mật
 
+👉 [**Vào học bài Ngày 6**](/weeks/week-7-day-6)
+
+
 <Task id="w7-16">OWASP Top 10: injection, broken access control (IDOR), XSS, CSRF, SSRF</Task>
 
 <Task id="w7-17">Lưu mật khẩu (hash + salt: PBKDF2/Argon2), Data Protection API</Task>
@@ -63,6 +81,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 
 ### Ngày 7 – Ôn tập
+
+👉 [**Vào học bài Ngày 7**](/weeks/week-7-day-7)
+
 
 <Task id="w7-19">Trả lời thành tiếng câu hỏi tuần 7</Task>
 
@@ -184,7 +205,10 @@ Multi-stage build (SDK chỉ ở stage build), base image runtime nhỏ (`aspnet
 3. Dựng **GitHub Actions**: build + test + build image + push GHCR khi merge `main`.
 4. Rà soát capstone theo OWASP: thêm kiểm tra IDOR, security headers, `dotnet list package --vulnerable` trong CI.
 
-## Tài liệu tham khảo
+## Đọc thêm (không bắt buộc)
+
+Toàn bộ kiến thức cần thiết đã có trong các bài học từng ngày. Các link dưới chỉ dành cho khi bạn muốn đào sâu hơn.
+
 
 - [Integration tests in ASP.NET Core](https://learn.microsoft.com/aspnet/core/test/integration-tests)
 - [Testcontainers for .NET](https://dotnet.testcontainers.org/)

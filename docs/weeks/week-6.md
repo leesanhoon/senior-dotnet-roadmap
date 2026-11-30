@@ -6,9 +6,12 @@ Trình bày được một bài system design có cấu trúc trong 45 phút và
 
 ## Lịch học & checklist
 
-Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến độ](/progress).
+Mỗi ngày có một **bài học đầy đủ ngay trên web** — bấm "Vào học bài" của ngày đó. Tích vào từng việc khi xong (tích ở đây hay trong bài học đều được), tiến độ hiện ở trang [Tiến độ](/progress).
 
 ### Ngày 1 – Khung trả lời system design
+
+👉 [**Vào học bài Ngày 1**](/weeks/week-6-day-1)
+
 
 <Task id="w6-1">Học khung 6 bước (xem trang [System Design](/interview/system-design))</Task>
 
@@ -19,6 +22,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 ### Ngày 2 – Các khối xây dựng
 
+👉 [**Vào học bài Ngày 2**](/weeks/week-6-day-2)
+
+
 <Task id="w6-4">Cache nhiều tầng, CDN</Task>
 
 <Task id="w6-5">Sharding, replication, read replica, consistent hashing</Task>
@@ -27,6 +33,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 
 ### Ngày 3 – Luyện đề 1 & 2
+
+👉 [**Vào học bài Ngày 3**](/weeks/week-6-day-3)
+
 
 <Task id="w6-7">Đề: URL shortener (vẽ sơ đồ + nói 45 phút)</Task>
 
@@ -37,6 +46,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 ### Ngày 4 – Luyện đề 3 & 4
 
+👉 [**Vào học bài Ngày 4**](/weeks/week-6-day-4)
+
+
 <Task id="w6-10">Đề: Hệ thống thông báo (email/SMS/push)</Task>
 
 <Task id="w6-11">Đề: Hệ thống thanh toán / ví điện tử (idempotency, ledger, đối soát)</Task>
@@ -45,6 +57,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 
 ### Ngày 5 – Đo hiệu năng .NET
+
+👉 [**Vào học bài Ngày 5**](/weeks/week-6-day-5)
+
 
 <Task id="w6-13"><code>dotnet-counters</code>, <code>dotnet-trace</code>, <code>dotnet-dump</code>, <code>dotnet-gcdump</code></Task>
 
@@ -55,6 +70,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 ### Ngày 6 – Tối ưu
 
+👉 [**Vào học bài Ngày 6**](/weeks/week-6-day-6)
+
+
 <Task id="w6-16">Giảm cấp phát: pooling, <code>Span</code>, tránh LINQ trên hot path</Task>
 
 <Task id="w6-17">Async I/O, connection pool, batch, pagination keyset</Task>
@@ -63,6 +81,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 
 ### Ngày 7 – Ôn tập
+
+👉 [**Vào học bài Ngày 7**](/weeks/week-6-day-7)
+
 
 <Task id="w6-19">Luyện lại 1 đề system design có bấm giờ</Task>
 
@@ -154,7 +175,10 @@ Khi cần khởi động nhanh, bộ nhớ thấp, image nhỏ: serverless, CLI,
 2. Load test API capstone bằng **k6** (50 → 500 VU), ghi p95/p99.
 3. Cố ý chèn `.Result` vào một endpoint, chạy load test, quan sát starvation bằng `dotnet-counters`, rồi sửa và đo lại.
 
-## Tài liệu tham khảo
+## Đọc thêm (không bắt buộc)
+
+Toàn bộ kiến thức cần thiết đã có trong các bài học từng ngày. Các link dưới chỉ dành cho khi bạn muốn đào sâu hơn.
+
 
 - [System Design Primer](https://github.com/donnemartin/system-design-primer)
 - [ByteByteGo](https://bytebytego.com/) — *System Design Interview* Vol 1 & 2 (Alex Xu)

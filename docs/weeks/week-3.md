@@ -6,9 +6,12 @@ Viết truy vấn nhanh và đúng: hiểu EF Core sinh SQL gì, index hoạt đ
 
 ## Lịch học & checklist
 
-Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến độ](/progress).
+Mỗi ngày có một **bài học đầy đủ ngay trên web** — bấm "Vào học bài" của ngày đó. Tích vào từng việc khi xong (tích ở đây hay trong bài học đều được), tiến độ hiện ở trang [Tiến độ](/progress).
 
 ### Ngày 1 – EF Core cơ bản sâu
+
+👉 [**Vào học bài Ngày 1**](/weeks/week-3-day-1)
+
 
 <Task id="w3-1">Change tracking, <code>AsNoTracking</code>, <code>AsNoTrackingWithIdentityResolution</code></Task>
 
@@ -19,6 +22,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 ### Ngày 2 – Hiệu năng EF Core
 
+👉 [**Vào học bài Ngày 2**](/weeks/week-3-day-2)
+
+
 <Task id="w3-4">Lỗi N+1, <code>Include</code> vs projection <code>Select</code>, split query</Task>
 
 <Task id="w3-5">Compiled query, <code>ExecuteUpdate</code>/<code>ExecuteDelete</code>, bulk operations</Task>
@@ -27,6 +33,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 
 ### Ngày 3 – SQL Server: index
+
+👉 [**Vào học bài Ngày 3**](/weeks/week-3-day-3)
+
 
 <Task id="w3-7">Clustered vs non-clustered, covering index (<code>INCLUDE</code>), composite index & thứ tự cột</Task>
 
@@ -37,6 +46,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 ### Ngày 4 – Transaction
 
+👉 [**Vào học bài Ngày 4**](/weeks/week-3-day-4)
+
+
 <Task id="w3-10">ACID, isolation level: Read Uncommitted → Serializable, Snapshot/RCSI</Task>
 
 <Task id="w3-11">Dirty/non-repeatable/phantom read, deadlock và cách giảm</Task>
@@ -45,6 +57,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 
 ### Ngày 5 – Dapper & thiết kế DB
+
+👉 [**Vào học bài Ngày 5**](/weeks/week-3-day-5)
+
 
 <Task id="w3-13">Dapper: khi nào chọn thay EF Core, multi-mapping</Task>
 
@@ -55,6 +70,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 ### Ngày 6 – Cache
 
+👉 [**Vào học bài Ngày 6**](/weeks/week-3-day-6)
+
+
 <Task id="w3-16">Cache-aside, write-through, write-behind; TTL & invalidation</Task>
 
 <Task id="w3-17"><code>IMemoryCache</code>, <code>IDistributedCache</code>/Redis, <code>HybridCache</code> (.NET 9)</Task>
@@ -63,6 +81,9 @@ Tích vào từng việc khi xong — tiến độ hiện ở trang [Tiến đ�
 
 
 ### Ngày 7 – Ôn tập
+
+👉 [**Vào học bài Ngày 7**](/weeks/week-3-day-7)
+
 
 <Task id="w3-19">Trả lời thành tiếng câu hỏi tuần 3</Task>
 
@@ -169,7 +190,10 @@ Key nóng hết hạn → nhiều request đồng thời miss và cùng truy v�
 3. Thêm `RowVersion` cho `Order`, viết test mô phỏng 2 người sửa cùng lúc → trả 409.
 4. Thêm Redis cache-aside cho API lấy sản phẩm, có invalidation khi cập nhật.
 
-## Tài liệu tham khảo
+## Đọc thêm (không bắt buộc)
+
+Toàn bộ kiến thức cần thiết đã có trong các bài học từng ngày. Các link dưới chỉ dành cho khi bạn muốn đào sâu hơn.
+
 
 - [EF Core – Performance](https://learn.microsoft.com/ef/core/performance/)
 - [Use The Index, Luke](https://use-the-index-luke.com/)
