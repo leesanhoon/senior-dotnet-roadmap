@@ -424,7 +424,7 @@ public class PollWorker : BackgroundService
 }
 ```
 
-### 3.5. Các thủ phạm khác cần kể khi phỏng vấn
+### 3.5. Các thủ phạm khác cần biết
 
 - **Captive dependency**: singleton giữ scoped service (học kỹ Tuần 2).
 - `HttpClient` tạo mới liên tục → không phải leak bộ nhớ mà là cạn socket.

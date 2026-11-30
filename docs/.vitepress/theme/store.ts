@@ -33,4 +33,4 @@ export interface LastLesson { path: string; title: string; scroll: number; at: n
 export function loadLast(): LastLesson | null { return get<LastLesson | null>(LAST, null) }
 export function saveLast(l: LastLesson) { set(LAST, l) }
 
-export const STORE_KEYS = [KEY, MANUAL_OFF, READ, LAST, 'senior-net:cards']
+export const STORE_KEYS = [KEY, MANUAL_OFF, READ, LAST, 'senior-net:cards', 'senior-net:learn']

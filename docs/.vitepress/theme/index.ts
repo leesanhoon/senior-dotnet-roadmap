@@ -6,12 +6,12 @@ import Progress from './components/Progress.vue'
 import Flashcards from './components/Flashcards.vue'
 import LessonTracker from './components/LessonTracker.vue'
 import ContinueLearning from './components/ContinueLearning.vue'
+import LearnApp from './components/LearnApp.vue'
 import './custom.css'
 
 export default {
   extends: DefaultTheme,
   Layout: () => h(DefaultTheme.Layout, null, {
-    'home-hero-actions-after': () => h(ContinueLearning),
     'layout-bottom': () => h(LessonTracker),
   }),
   enhanceApp({ app }) {
@@ -19,5 +19,6 @@ export default {
     app.component('Progress', Progress)
     app.component('Flashcards', Flashcards)
     app.component('ContinueLearning', ContinueLearning)
+    app.component('LearnApp', LearnApp)
   },
 } satisfies Theme

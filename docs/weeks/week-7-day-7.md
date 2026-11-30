@@ -48,7 +48,7 @@ Mọi chủ đề tuần này nằm trên một dòng chảy duy nhất: **từ 
 
 Mẹo: với câu DevOps, interviewer thích nghe **sự cố thật** ("Từng có lần liveness probe kiểm DB khiến cả cluster restart..."). Nếu chưa gặp, nói "rủi ro tôi phòng tránh là..." — đừng bịa câu chuyện.
 
-### 1.4. 10 câu hỏi phỏng vấn tổng hợp
+### 1.4. 10 câu hỏi ôn tập tổng hợp
 
 <details class="qa"><summary>1. Bạn sẽ thiết kế chiến lược test cho một Web API mới như thế nào?</summary>
 
@@ -140,7 +140,7 @@ Tự làm thêm thẻ trong đầu (hoặc ghi giấy) cho các ý chưa có tro
 
 ## 3. Nhật ký tuần
 
-Tạo file `docs/journal/week-7.md` theo mẫu chung và thêm link vào trang [Nhật ký](/journal/). Dưới đây là mẫu đã điền gợi ý — sửa theo trải nghiệm thật của bạn:
+Ghi vào sổ tay riêng. Dưới đây là mẫu đã điền gợi ý — sửa theo trải nghiệm thật của bạn:
 
 ```md
 # Nhật ký tuần 7 (dd/mm – dd/mm)

@@ -26,13 +26,14 @@ export default defineConfig({
   ],
   themeConfig: {
     nav: [
-      { text: 'Lộ trình', link: '/roadmap' },
-      { text: 'Tiến độ', link: '/progress' },
+      { text: 'Học', link: '/' },
+      { text: 'Bài đọc', link: '/roadmap' },
       { text: 'Flashcard', link: '/flashcards' },
-      { text: 'Nhật ký', link: '/journal/' },
+      { text: 'Tiến độ', link: '/progress' },
     ],
     sidebar: [
       { text: 'Bắt đầu', items: [
+        { text: '🦉 Học kiểu Duolingo', link: '/' },
         { text: 'Tổng quan lộ trình', link: '/roadmap' },
         { text: 'Tiến độ của tôi', link: '/progress' },
         { text: 'Flashcard ôn ngắt quãng', link: '/flashcards' },
@@ -45,7 +46,6 @@ export default defineConfig({
           ...days[n].map((d, i) => ({ text: `Ngày ${i + 1} – ${d}`, link: `/weeks/week-${n}-day-${i + 1}` })),
         ],
       })),
-      { text: 'Nhật ký học', link: '/journal/' },
     ],
     search: { provider: 'local' },
     outline: { level: [2, 3], label: 'Trên trang này' },

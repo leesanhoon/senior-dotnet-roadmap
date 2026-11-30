@@ -129,7 +129,7 @@ Các câu tự luyện nhanh (không có trong flashcard, nhẩm trong 30 giây 
 
 ## 3. Nhật ký tuần
 
-Ghi vào trang [Nhật ký](/journal/). Mẫu điền sẵn ví dụ — thay bằng nội dung thật của bạn:
+Ghi vào sổ tay riêng. Mẫu điền sẵn ví dụ — thay bằng nội dung thật của bạn:
 
 ```md
 ## Nhật ký Tuần 6 – System Design & Hiệu năng (ngày ...)

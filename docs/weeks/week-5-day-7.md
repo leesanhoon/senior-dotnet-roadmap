@@ -118,7 +118,7 @@ Vào trang [Flashcard](/flashcards), chọn chủ đề **Phân tán**:
 
 ## 3. Nhật ký tuần
 
-Ghi nhật ký vào trang [Nhật ký](/journal/) (hoặc file riêng của bạn). Mẫu dưới đây điền sẵn ví dụ — hãy thay bằng nội dung thật của bạn:
+Ghi nhật ký vào sổ tay riêng của bạn. Mẫu dưới đây điền sẵn ví dụ — hãy thay bằng nội dung thật của bạn:
 
 ```md
 ## Nhật ký Tuần 5 – Hệ thống phân tán (ngày ...)

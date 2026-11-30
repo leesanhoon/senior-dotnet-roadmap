@@ -1,0 +1,1034 @@
+{
+ "week": 1,
+ "days": [
+  {
+   "day": 1,
+   "title": "CLR & kiểu dữ liệu",
+   "cards": [
+    {
+     "title": "Từ .cs đến mã máy",
+     "body": "Roslyn biên dịch C# thành **IL** + metadata (độc lập CPU). Lúc chạy, CLR nạp assembly và **JIT** (RyuJIT) dịch từng method sang mã máy ở **lần gọi đầu tiên**.\n\nVì sao không biên dịch thẳng ra mã máy? Một assembly chạy được mọi nền tảng, và JIT tận dụng CPU thật (AVX…) cùng dữ liệu lúc chạy (Dynamic PGO). Cái giá: tốn thời gian khởi động."
+    },
+    {
+     "title": "Tiered compilation",
+     "body": "- **Tier 0**: JIT nhanh, ít tối ưu → khởi động nhanh.\n- Method gọi đủ nhiều (~30 lần) → JIT lại ở nền lên **Tier 1**, tối ưu đầy đủ + PGO.\n- Vòng lặp dài dùng **OSR** để nhảy sang bản tối ưu giữa chừng.\n\nHệ quả khi đo hiệu năng: phải **warmup**, nếu không bạn đang đo code Tier 0. BenchmarkDotNet tự lo việc này."
+    },
+    {
+     "title": "ReadyToRun vs Native AOT",
+     "body": "- **ReadyToRun**: đóng gói sẵn mã máy *kèm* IL → khởi động nhanh, method nóng vẫn được JIT lại cho tối ưu hơn.\n- **Native AOT**: không JIT, không cần cài runtime, khởi động cực nhanh, ít RAM. Đổi lại: không reflection động, không `Reflection.Emit`, cần thư viện trim-safe và source generator.\n\nAOT hợp serverless, CLI, scale-to-zero; service chạy dài thì JIT + PGO có thể cho throughput tốt hơn."
+    },
+    {
+     "title": "Value type vs reference type",
+     "body": "Khác biệt cốt lõi là **ngữ nghĩa sao chép**, không phải vị trí bộ nhớ.\n\n- Value type (`int`, `struct`): gán là sao chép toàn bộ giá trị. Nằm *ở nơi chứa nó*: biến cục bộ → stack/register; field của class, phần tử mảng → inline trên heap; bị lambda/async capture → lên heap.\n- Reference type: gán là sao chép tham chiếu; object nằm trên heap, có header + method table (~16 byte overhead trên 64-bit)."
+    },
+    {
+     "title": "Boxing/unboxing",
+     "body": "**Boxing** = bọc value type vào object mới trên heap khi chuyển sang `object` hoặc interface. Mỗi lần là một lần cấp phát → áp lực GC.\n\nChỗ boxing ẩn: `ArrayList`, gán struct vào biến interface, tham số kiểu `object` (`string.Format`), struct làm key dictionary mà không có `IEquatable<T>`.\n\nTránh bằng generics + constraint, `IEquatable<T>`, `record struct`."
+    },
+    {
+     "title": "record, record struct, readonly struct, ref struct",
+     "body": "- `record`: reference type, so sánh **theo giá trị**, có `with`.\n- `record struct` (C# 10): value type có Equals/ToString sinh sẵn.\n- `readonly struct`: mọi field bất biến → truyền bằng `in` không bị *defensive copy*.\n- `ref struct` (`Span<T>`): chỉ sống trên stack — không làm field class, không boxing, không bị lambda capture, không vắt qua `await`."
+    },
+    {
+     "title": "Nhớ nhanh",
+     "body": "- C# → IL → JIT lúc gọi lần đầu; Tier 0 → Tier 1 + PGO.\n- R2R = mã máy dựng sẵn + IL; Native AOT = không JIT, không reflection động.\n- Value type nằm *nơi chứa nó*; khác biệt là sao chép giá trị.\n- Boxing = cấp phát heap ẩn.\n- `ref struct` không bao giờ lên heap."
+    }
+   ],
+   "questions": [
+    {
+     "type": "mcq",
+     "q": "Vì sao benchmark một method mà không warmup thường cho kết quả chậm hơn thực tế?",
+     "options": [
+      "Method đang chạy bản Tier 0 ít tối ưu",
+      "IL chưa được Roslyn biên dịch",
+      "GC chưa được khởi tạo",
+      "Assembly chưa được ký"
+     ],
+     "answer": 0,
+     "explain": "Lần gọi đầu JIT ở Tier 0 cho nhanh; chỉ khi method đủ nóng mới được JIT lại ở Tier 1 với tối ưu + PGO. Không warmup là đang đo code Tier 0."
+    },
+    {
+     "type": "tf",
+     "q": "\"Value type luôn nằm trên stack.\"",
+     "answer": false,
+     "explain": "Sai. Value type nằm ở nơi chứa nó: field của class hay phần tử mảng thì nằm inline trên heap; bị boxing hoặc bị lambda/async capture cũng lên heap."
+    },
+    {
+     "type": "mcq",
+     "q": "Ứng dụng nào **kém** phù hợp với Native AOT nhất?",
+     "options": [
+      "CLI tool cần khởi động tức thì",
+      "App nạp plugin động bằng reflection lúc chạy",
+      "Function serverless scale-to-zero",
+      "Sidecar nhỏ trong container"
+     ],
+     "answer": 1,
+     "explain": "Native AOT không có JIT nên không hỗ trợ nạp/sinh code động, reflection không xác định trước bị trim mất. Ba lựa chọn còn lại chính là đất dụng võ của AOT."
+    },
+    {
+     "type": "mcq",
+     "q": "Dòng nào gây **boxing**?",
+     "options": [
+      "`int x = 5; object o = x;`",
+      "`Span<int> s = stackalloc int[4];`",
+      "`var p = new Point(1, 2);` (Point là struct)",
+      "`List<int> l = new(); l.Add(1);`"
+     ],
+     "answer": 0,
+     "explain": "Gán `int` vào `object` buộc runtime cấp phát một object trên heap để bọc giá trị. `List<int>` là generic nên lưu `int` trực tiếp, không boxing."
+    },
+    {
+     "type": "output",
+     "q": "Đoạn code sau in ra gì?",
+     "code": "var a = new Point { X = 1 };\nvar b = a;\nb.X = 5;\nConsole.WriteLine($\"{a.X} {b.X}\");\n\nstruct Point { public int X; }",
+     "options": [
+      "1 1",
+      "5 5",
+      "Lỗi biên dịch",
+      "1 5"
+     ],
+     "answer": 3,
+     "explain": "`Point` là struct nên `var b = a` sao chép giá trị. Sửa `b.X` không ảnh hưởng `a`. Nếu `Point` là class thì kết quả mới là `5 5`."
+    },
+    {
+     "type": "output",
+     "q": "Đoạn code sau in ra gì?",
+     "code": "var p1 = new Person(\"An\");\nvar p2 = new Person(\"An\");\nvar p3 = p1 with { Name = \"Bình\" };\nConsole.WriteLine($\"{p1 == p2} {ReferenceEquals(p1, p2)} {p1.Name}\");\n\nrecord Person(string Name);",
+     "options": [
+      "True False An",
+      "True True An",
+      "True False Bình",
+      "False False An"
+     ],
+     "answer": 0,
+     "explain": "Record so sánh theo giá trị nên `p1 == p2` là True, nhưng đây là hai object khác nhau nên `ReferenceEquals` là False. `with` tạo bản sao mới, `p1` không đổi."
+    },
+    {
+     "type": "fill",
+     "q": "Chọn từ khoá để struct bất biến, truyền bằng `in` không bị defensive copy:",
+     "code": "public ___ struct Money\n{\n    public decimal Amount { get; }\n    public Money(decimal amount) => Amount = amount;\n}",
+     "options": [
+      "readonly",
+      "record",
+      "static",
+      "ref"
+     ],
+     "answer": 0,
+     "explain": "`readonly struct` đảm bảo mọi field không đổi, nên compiler không cần tạo bản sao phòng thủ khi gọi member qua tham số `in`."
+    },
+    {
+     "type": "fill",
+     "q": "Chọn từ khoá để kiểu này **chỉ được sống trên stack** (như `Span<T>`):",
+     "code": "public ___ struct Parser\n{\n    private ReadOnlySpan<char> _input;\n}",
+     "options": [
+      "unsafe",
+      "readonly",
+      "fixed",
+      "ref"
+     ],
+     "answer": 3,
+     "explain": "Chỉ `ref struct` mới được chứa field kiểu `Span`/`ReadOnlySpan`. Compiler cấm nó làm field class, boxing hay đi qua `await`."
+    },
+    {
+     "type": "tf",
+     "q": "ReadyToRun vẫn giữ IL trong assembly và method nóng vẫn có thể được JIT lại ở Tier 1.",
+     "answer": true,
+     "explain": "Đúng. R2R chỉ đóng gói sẵn mã máy để khởi động nhanh; runtime vẫn có thể JIT lại method nóng cho tối ưu hơn. Native AOT mới là không JIT."
+    },
+    {
+     "type": "mcq",
+     "q": "Vì sao `Span<T>` không được dùng làm biến cục bộ qua `await` trong method async?",
+     "options": [
+      "Vì await xoá dữ liệu của Span",
+      "Vì Span không hỗ trợ generic",
+      "Vì biến cục bộ qua await bị chuyển vào state machine trên heap, Span có thể trỏ vào stack",
+      "Vì Span không thread-safe"
+     ],
+     "answer": 2,
+     "explain": "Biến sống qua `await` trở thành field của state machine, có thể lên heap. Span có thể trỏ vào bộ nhớ stack → dangling pointer. Cần qua async thì dùng `Memory<T>`."
+    }
+   ]
+  },
+  {
+   "day": 2,
+   "title": "Bộ nhớ & GC",
+   "cards": [
+    {
+     "title": "GC generations",
+     "body": "GC dựa trên giả thuyết: **đa số object chết trẻ**.\n\n- Object mới vào **Gen0**; sống sót qua GC thì lên Gen1, rồi Gen2.\n- GC Gen0 chỉ quét vùng nhỏ → rẻ, chạy thường xuyên. Full GC (Gen2) đắt → hiếm.\n- Card table + write barrier giúp GC thế hệ trẻ biết tham chiếu từ Gen2 xuống mà không cần quét Gen2.\n\nAnti-pattern: object sống \"nửa vời\" lên Gen2 rồi mới chết → full GC thường xuyên."
+    },
+    {
+     "title": "LOH và POH",
+     "body": "- **LOH**: object ≥ **85.000 byte**. Thuộc Gen2 nên chỉ thu khi full GC, mặc định **không compact** → phân mảnh, RAM phình.\n- Xử lý: `ArrayPool<T>`, `RecyclableMemoryStream`, streaming thay vì buffer toàn bộ, đặt capacity cho `List<T>`.\n- **POH** (.NET 5+): heap riêng cho object được ghim từ lúc tạo (`GC.AllocateArray(..., pinned: true)`), để object ghim không cản trở compact Gen0."
+    },
+    {
+     "title": "Workstation vs Server GC",
+     "body": "- **Server GC**: mỗi core một heap + một thread GC, budget Gen0 lớn → throughput cao, tốn RAM. Mặc định cho ASP.NET Core.\n- **Workstation**: một heap, tiết kiệm RAM, hợp desktop.\n- Trong container giới hạn RAM: Server GC có thể chiếm nhiều → cân nhắc `GCHeapHardLimit`, giới hạn số heap, hoặc dựa vào **DATAS** (mặc định từ .NET 9) để heap co giãn theo tải."
+    },
+    {
+     "title": "IDisposable và using",
+     "body": "GC chỉ quản lý bộ nhớ managed, **không biết** về file handle, socket, connection.\n\n`using` = `try/finally` gọi `Dispose()`. Dạng khai báo `using var x = ...;` dispose ở cuối scope, nhiều biến thì dispose **ngược thứ tự** khai báo.\n\nKiểu có tài nguyên async (stream, connection) implement `IAsyncDisposable` → dùng `await using`."
+    },
+    {
+     "title": "Finalizer, Dispose pattern, SafeHandle",
+     "body": "- **Finalizer** là lưới an toàn khi quên Dispose, chỉ cho unmanaged. Đắt: object phải sống thêm một vòng GC và chờ thread finalizer.\n- Dispose pattern: `Dispose(bool disposing)`, gọi `GC.SuppressFinalize(this)` để GC bỏ qua finalizer vì đã dọn rồi; Dispose phải idempotent.\n- Thực tế: bọc handle trong **`SafeHandle`** thay vì tự viết finalizer."
+    },
+    {
+     "title": "Memory leak trong .NET",
+     "body": "Leak = object vẫn **reachable từ GC root** (stack, static, handle, finalizer queue).\n\nThủ phạm hay gặp:\n- Event handler không `-=` trên publisher sống lâu.\n- Static collection/cache không giới hạn.\n- Closure capture `this`/object lớn và được lưu lâu.\n- `Timer` không dispose.\n\nĐiều tra: `dotnet-counters` xác nhận heap tăng → `dotnet-gcdump` chụp 2 lần, so sánh kiểu tăng → `dotnet-dump` + `gcroot` tìm ai đang giữ."
+    },
+    {
+     "title": "Nhớ nhanh",
+     "body": "- Gen0 rẻ, full GC đắt; tránh object sống nửa vời.\n- LOH ≥ 85.000 byte, không compact mặc định → `ArrayPool<T>`.\n- Server GC = throughput + RAM; .NET 9 có DATAS.\n- `using` = try/finally; finalizer đắt → `SafeHandle`.\n- Leak = vẫn reachable từ root."
+    }
+   ],
+   "questions": [
+    {
+     "type": "mcq",
+     "q": "Một `byte[100_000]` vừa được cấp phát sẽ nằm ở đâu?",
+     "options": [
+      "Gen1",
+      "Pinned Object Heap",
+      "Gen0",
+      "Large Object Heap (thuộc Gen2)"
+     ],
+     "answer": 3,
+     "explain": "Object ≥ 85.000 byte được cấp phát thẳng vào LOH, được tính là Gen2. POH chỉ dùng khi cấp phát với `pinned: true`."
+    },
+    {
+     "type": "output",
+     "q": "Đoạn code sau in ra gì?",
+     "code": "var small = new byte[1_000];\nvar big = new byte[100_000];\nConsole.WriteLine($\"{GC.GetGeneration(small)} {GC.GetGeneration(big)}\");",
+     "options": [
+      "0 0",
+      "0 2",
+      "2 2",
+      "0 1"
+     ],
+     "answer": 1,
+     "explain": "Mảng 1.000 byte vào Gen0. Mảng 100.000 byte ≥ 85.000 nên vào LOH, `GC.GetGeneration` báo là 2."
+    },
+    {
+     "type": "output",
+     "q": "Đoạn code sau in ra gì (dấu / ngăn cách các dòng)?",
+     "code": "using (var a = new D(\"A\"))\nusing (var b = new D(\"B\"))\n{\n    Console.WriteLine(\"body\");\n}\n\nclass D(string name) : IDisposable\n{\n    public void Dispose() => Console.WriteLine($\"Dispose {name}\");\n}",
+     "options": [
+      "body / Dispose B / Dispose A",
+      "body / Dispose A",
+      "Dispose A / Dispose B / body",
+      "body / Dispose A / Dispose B"
+     ],
+     "answer": 0,
+     "explain": "Các `using` lồng nhau dispose ngược thứ tự khai báo: B được tạo sau nên được dispose trước, giống stack."
+    },
+    {
+     "type": "tf",
+     "q": "Gọi `GC.SuppressFinalize(this)` trong `Dispose()` giúp object được thu hồi ngay ở lần GC tới thay vì phải chờ finalizer.",
+     "answer": true,
+     "explain": "Đúng. Object có finalizer phải sống thêm một vòng GC và đi qua thread finalizer. Đã dọn trong Dispose rồi thì báo GC bỏ qua bước đó."
+    },
+    {
+     "type": "mcq",
+     "q": "Nguyên nhân nào **không** phải là memory leak điển hình trong .NET?",
+     "options": [
+      "Biến cục bộ lớn trong method đã return",
+      "`System.Threading.Timer` không được dispose",
+      "Static `Dictionary` làm cache không giới hạn",
+      "Subscribe event của singleton mà không bao giờ `-=`"
+     ],
+     "answer": 0,
+     "explain": "Khi method đã return, biến cục bộ không còn là GC root nên object được thu bình thường. Ba trường hợp kia đều giữ object reachable mãi."
+    },
+    {
+     "type": "mcq",
+     "q": "Vì sao ASP.NET Core chạy trong container RAM nhỏ có thể dùng nhiều bộ nhớ bất thường?",
+     "options": [
+      "Workstation GC tạo quá nhiều heap",
+      "Finalizer chạy trên mọi object",
+      "Server GC mặc định tạo một heap mỗi core với budget lớn",
+      "LOH tự compact liên tục"
+     ],
+     "answer": 2,
+     "explain": "Server GC (mặc định cho ASP.NET Core) ưu tiên throughput, mỗi core một heap. Có thể giới hạn bằng `GCHeapHardLimit`, số heap, hoặc dùng DATAS (.NET 9)."
+    },
+    {
+     "type": "fill",
+     "q": "Chọn từ khoá để stream được dispose bất đồng bộ ở cuối scope:",
+     "code": "public async Task SaveAsync(byte[] data)\n{\n    ___ var fs = File.Create(\"out.bin\");\n    await fs.WriteAsync(data);\n}",
+     "options": [
+      "await using",
+      "fixed",
+      "lock",
+      "using"
+     ],
+     "answer": 0,
+     "explain": "`FileStream` implement `IAsyncDisposable`; `await using` gọi `DisposeAsync()` để flush bất đồng bộ, không chặn thread."
+    },
+    {
+     "type": "fill",
+     "q": "Hoàn thành để huỷ đăng ký event, tránh leak khi `Dashboard` bị bỏ:",
+     "code": "public void Dispose()\n{\n    _priceFeed.PriceChanged ___ OnPriceChanged;\n}",
+     "options": [
+      "=>",
+      "+=",
+      "-=",
+      "="
+     ],
+     "answer": 2,
+     "explain": "Publisher sống lâu giữ tham chiếu tới subscriber qua delegate. Không `-=` thì subscriber không bao giờ được GC thu."
+    },
+    {
+     "type": "tf",
+     "q": "Finalizer nên dùng để đóng connection DB managed như `SqlConnection` khi người dùng quên Dispose.",
+     "answer": false,
+     "explain": "Sai. Finalizer chỉ dành cho tài nguyên unmanaged. Trong finalizer, các object managed khác có thể đã bị finalize rồi; `SqlConnection` tự lo phần của nó."
+    },
+    {
+     "type": "mcq",
+     "q": "Công cụ nào giúp tìm **ai đang giữ** một object bị leak?",
+     "options": [
+      "`dotnet-counters`",
+      "`dotnet-dump` với lệnh `gcroot`",
+      "BenchmarkDotNet",
+      "`dotnet-trace` với CPU sampling"
+     ],
+     "answer": 1,
+     "explain": "`gcroot` cho thấy đường tham chiếu từ GC root tới object. `dotnet-counters` chỉ xác nhận heap tăng, không chỉ ra thủ phạm."
+    }
+   ]
+  },
+  {
+   "day": 3,
+   "title": "Span & hiệu năng",
+   "cards": [
+    {
+     "title": "Span<T>: cắt lát không cấp phát",
+     "body": "`Span<T>` = managed ref + length, biểu diễn một vùng nhớ liên tục (mảng, chuỗi, stack, native).\n\n- Cắt lát O(1), **không cấp phát**: parse dữ liệu mà không tạo chuỗi/mảng con.\n- Ghi vào Span là ghi vào bộ nhớ gốc.\n- Là `ref struct` → chỉ sống trên stack, không qua `await`, không làm field class.\n\n```csharp\nReadOnlySpan<char> s = \"2024-05-01\";\nint year = int.Parse(s[..4]);\n```"
+    },
+    {
+     "title": "Memory<T>",
+     "body": "Cần lưu vào field class, truyền qua method `async`, đưa vào lambda/collection? Dùng **`Memory<T>`** — struct thường, lên heap được (nhưng không trỏ vào stack).\n\nKhi xử lý đồng bộ thì lấy `.Span`.\n\nQuy ước API: **đồng bộ nhận Span, async nhận Memory**."
+    },
+    {
+     "title": "stackalloc",
+     "body": "Cấp phát buffer trên stack, không GC:\n\n```csharp\nSpan<byte> buf = len <= 256\n    ? stackalloc byte[256]\n    : new byte[len];\n```\n\nRủi ro: stack nhỏ (~1MB), cấp phát lớn hoặc theo input → `StackOverflowException`, **không bắt được**, process chết. Dùng ngưỡng cố định nhỏ, vượt thì thuê từ `ArrayPool`, không đặt trong vòng lặp."
+    },
+    {
+     "title": "ArrayPool<T>",
+     "body": "`ArrayPool<T>.Shared.Rent(n)` / `Return(arr)` — tái sử dụng mảng, tránh rác và LOH.\n\nBẫy:\n- Mảng trả về có thể **lớn hơn** yêu cầu → tự giữ độ dài thật.\n- Chứa **dữ liệu cũ** → dữ liệu nhạy cảm thì `clearArray: true`.\n- Phải Return trong `finally`; không dùng sau khi Return; không Return hai lần."
+    },
+    {
+     "title": "String: bất biến, interning, string.Create",
+     "body": "- `string` bất biến: nối trong vòng lặp tạo O(n) chuỗi rác → dùng `StringBuilder`.\n- **Literal được intern** tự động (cùng literal → cùng object); chuỗi tạo lúc chạy thì không. `string.Intern` không bao giờ giải phóng → đừng intern input người dùng.\n- Biết trước độ dài: `string.Create(len, state, static (span, s) => ...)` ghi thẳng vào chuỗi đích.\n- So sánh không phân biệt hoa thường: `StringComparison.OrdinalIgnoreCase`, đừng `ToLower()`."
+    },
+    {
+     "title": "Đo bằng BenchmarkDotNet",
+     "body": "`Stopwatch` dễ đo nhầm code Tier 0, bị GC/OS làm nhiễu, không cho biết cấp phát.\n\nBenchmarkDotNet: warmup, chạy nhiều lần, tách process, thống kê, chống dead code elimination; `[MemoryDiagnoser]` báo số byte cấp phát.\n\nBắt buộc chạy **Release**. Tối ưu hot path, không tối ưu khắp nơi."
+    },
+    {
+     "title": "Nhớ nhanh",
+     "body": "- Span = cắt lát không cấp phát, chỉ trên stack.\n- Memory cho async/lưu trữ; `.Span` khi xử lý.\n- `stackalloc` chỉ cho buffer nhỏ có ngưỡng.\n- `Rent` có thể trả mảng lớn hơn + dữ liệu cũ; Return trong `finally`.\n- Đo bằng BenchmarkDotNet + `[MemoryDiagnoser]`, Release."
+    }
+   ],
+   "questions": [
+    {
+     "type": "output",
+     "q": "Đoạn code sau in ra gì?",
+     "code": "int[] arr = { 1, 2, 3, 4, 5 };\nSpan<int> s = arr.AsSpan(1, 3);\ns[0] = 20;\nConsole.WriteLine($\"{arr[1]} {s.Length} {s[^1]}\");",
+     "options": [
+      "20 3 4",
+      "20 3 5",
+      "2 3 4",
+      "2 5 5"
+     ],
+     "answer": 0,
+     "explain": "`AsSpan(1, 3)` là cửa sổ {2,3,4} trỏ vào chính mảng gốc. Gán `s[0] = 20` sửa `arr[1]`. `s[^1]` là phần tử cuối của Span = 4."
+    },
+    {
+     "type": "output",
+     "q": "Đoạn code sau in ra gì?",
+     "code": "string a = \"hello\";\nstring b = \"hel\" + \"lo\";\nstring c = new string(\"hello\".ToCharArray());\nConsole.WriteLine($\"{ReferenceEquals(a, b)} {ReferenceEquals(a, c)} {a == c}\");",
+     "options": [
+      "False False True",
+      "True True True",
+      "True False True",
+      "False False False"
+     ],
+     "answer": 2,
+     "explain": "`\"hel\" + \"lo\"` là hằng số, được compiler gộp thành literal và intern → cùng object với `a`. Chuỗi tạo lúc chạy từ char[] là object khác, nhưng `==` so sánh nội dung nên True."
+    },
+    {
+     "type": "mcq",
+     "q": "Method `async` cần nhận một buffer để đọc dữ liệu vào. Kiểu tham số phù hợp nhất?",
+     "options": [
+      "`Memory<byte>`",
+      "`byte*`",
+      "`stackalloc byte[]`",
+      "`Span<byte>`"
+     ],
+     "answer": 0,
+     "explain": "`Span<T>` là ref struct, không dùng được qua `await`. `Memory<T>` là struct thường nên dùng được trong async; khi cần xử lý đồng bộ thì lấy `.Span`."
+    },
+    {
+     "type": "tf",
+     "q": "`ArrayPool<byte>.Shared.Rent(100)` luôn trả về mảng có đúng 100 phần tử.",
+     "answer": false,
+     "explain": "Sai. Pool chia theo bucket nên thường trả mảng lớn hơn (ví dụ 128). Phải tự giữ độ dài thật và chỉ dùng phần `[..100]`."
+    },
+    {
+     "type": "fill",
+     "q": "Điền để đảm bảo mảng luôn được trả về pool kể cả khi có exception:",
+     "code": "var buf = ArrayPool<byte>.Shared.Rent(4096);\ntry\n{\n    Process(buf);\n}\n___\n{\n    ArrayPool<byte>.Shared.Return(buf);\n}",
+     "options": [
+      "catch",
+      "using",
+      "else",
+      "finally"
+     ],
+     "answer": 3,
+     "explain": "`finally` luôn chạy dù có exception hay không. Đặt Return trong `catch` sẽ bỏ sót đường chạy thành công."
+    },
+    {
+     "type": "mcq",
+     "q": "Rủi ro lớn nhất của `stackalloc byte[userInput.Length]` là gì?",
+     "options": [
+      "Rò rỉ bộ nhớ heap",
+      "Input lớn gây StackOverflowException, không bắt được, process chết",
+      "GC phải ghim buffer",
+      "Không dùng được với Span"
+     ],
+     "answer": 1,
+     "explain": "Stack chỉ khoảng 1MB. Kích thước do người dùng quyết định có thể làm tràn stack, và .NET không cho bắt exception này. Luôn đặt ngưỡng nhỏ, vượt thì dùng ArrayPool."
+    },
+    {
+     "type": "tf",
+     "q": "Không nên gọi `string.Intern` cho chuỗi do người dùng nhập vì intern pool không bao giờ được giải phóng.",
+     "answer": true,
+     "explain": "Đúng. Intern pool sống suốt process, intern dữ liệu tuỳ ý từ bên ngoài thành leak. Cần khử trùng lặp thì dùng pool tự quản có giới hạn."
+    },
+    {
+     "type": "fill",
+     "q": "Chọn cách so sánh không phân biệt hoa thường, không cấp phát chuỗi mới:",
+     "code": "bool same = string.Equals(a, b, StringComparison.___);",
+     "options": [
+      "CurrentCulture",
+      "OrdinalIgnoreCase",
+      "Ordinal",
+      "InvariantCulture"
+     ],
+     "answer": 1,
+     "explain": "`OrdinalIgnoreCase` so sánh từng ký tự, nhanh, không phụ thuộc culture, không tạo chuỗi mới như `a.ToLower() == b.ToLower()`. `Ordinal` thì phân biệt hoa thường."
+    },
+    {
+     "type": "mcq",
+     "q": "Attribute nào của BenchmarkDotNet cho biết mỗi lần gọi cấp phát bao nhiêu byte?",
+     "options": [
+      "`[MemoryDiagnoser]`",
+      "`[Benchmark(Baseline = true)]`",
+      "`[SimpleJob]`",
+      "`[Params]`"
+     ],
+     "answer": 0,
+     "explain": "`[MemoryDiagnoser]` thêm cột Allocated và số lần GC. Với tối ưu kiểu Span/ArrayPool, đây thường là con số quan trọng nhất."
+    },
+    {
+     "type": "mcq",
+     "q": "Nối 10.000 chuỗi trong vòng lặp bằng `s += part` có vấn đề gì?",
+     "options": [
+      "Chuỗi bị intern tự động gây leak",
+      "Mỗi lần nối tạo chuỗi mới, tổng chi phí cỡ O(n²) và nhiều rác",
+      "Lỗi biên dịch",
+      "Không vấn đề gì, JIT tự tối ưu thành StringBuilder"
+     ],
+     "answer": 1,
+     "explain": "String bất biến nên mỗi `+=` sao chép toàn bộ nội dung cũ sang chuỗi mới. JIT không tự đổi sang StringBuilder trong vòng lặp; hãy dùng `StringBuilder`."
+    }
+   ]
+  },
+  {
+   "day": 4,
+   "title": "async/await",
+   "cards": [
+    {
+     "title": "async là để scalability",
+     "body": "`await` **không tạo thread**. Khi gặp I/O chưa xong, method trả thread về pool và đăng ký phần còn lại làm continuation.\n\nVì vậy async giúp server phục vụ nhiều request hơn với ít thread — đó là **scalability**, không phải làm một request chạy nhanh hơn."
+    },
+    {
+     "title": "Bên trong: state machine",
+     "body": "Compiler biến method `async` thành một **state machine** (struct); biến cục bộ sống qua `await` trở thành field.\n\nKhi tới `await`:\n1. Gọi `GetAwaiter()`. Task **đã xong** → chạy tiếp đồng bộ (fast path).\n2. Chưa xong → lưu trạng thái, đăng ký `MoveNext` làm continuation, return.\n\nCode **trước `await` đầu tiên chạy đồng bộ** trên thread của caller."
+    },
+    {
+     "title": "SynchronizationContext & ConfigureAwait",
+     "body": "- UI (WPF, WinForms) và ASP.NET cũ có **SynchronizationContext**: continuation được đưa về đúng thread/context ban đầu.\n- **ASP.NET Core không có** SynchronizationContext.\n- `ConfigureAwait(false)`: không quay về context đã capture. Code **thư viện** nên dùng ở mọi await; code UI cần cập nhật control thì không.\n- Nó không đảm bảo đổi thread nếu task đã xong sẵn."
+    },
+    {
+     "title": "Deadlock do .Result/.Wait()",
+     "body": "Trên thread UI: gọi `.Result` → thread bị chặn. Bên trong, continuation cần chạy lại trên **chính thread UI** → hai bên chờ nhau mãi.\n\nTrên ASP.NET Core không deadlock kiểu này nhưng chặn thread pool → **thread pool starvation**.\n\nCách sửa: **async all the way**; thư viện dùng `ConfigureAwait(false)`."
+    },
+    {
+     "title": "Task vs ValueTask, async void",
+     "body": "- `ValueTask`: tránh cấp phát khi method **thường xong đồng bộ** (cache hit) trên hot path. Chỉ được await **một lần**, không await đồng thời; cần nhiều lần thì `.AsTask()`. Mặc định vẫn dùng `Task`.\n- `async void`: không await được, exception ném thẳng lên context → có thể crash process. Chỉ dùng cho **event handler**. Cẩn thận lambda async truyền vào `Action` (như `List.ForEach`)."
+    },
+    {
+     "title": "Cancellation, WhenAll, WhenAny, IAsyncEnumerable",
+     "body": "- `CancellationToken`: huỷ **hợp tác** — luôn nhận và truyền xuống.\n- `Task.WhenAll`: chạy song song nhiều I/O; `await` ném exception **đầu tiên**, đủ lỗi nằm ở `task.Exception.InnerExceptions`.\n- Bẫy: không chạy song song query trên cùng `DbContext` → dùng `IDbContextFactory`.\n- `Task.WhenAny`: ai xong trước (timeout, hedging).\n- `IAsyncEnumerable<T>` + `await foreach`: stream dữ liệu; tham số token đánh `[EnumeratorCancellation]`."
+    },
+    {
+     "title": "Nhớ nhanh",
+     "body": "- `await` trả thread về, không tạo thread.\n- Trước await đầu tiên chạy đồng bộ; task đã xong → fast path.\n- ASP.NET Core không có SynchronizationContext.\n- `.Result` + context = deadlock; async all the way.\n- `ValueTask` await một lần; `async void` chỉ cho event handler."
+    }
+   ],
+   "questions": [
+    {
+     "type": "output",
+     "q": "Đoạn code sau in ra gì?",
+     "code": "var tcs = new TaskCompletionSource();\nvar t = DoAsync(tcs.Task);\nConsole.Write(\"B \");\ntcs.SetResult();\nawait t;\nConsole.Write(\"D\");\n\nstatic async Task DoAsync(Task gate)\n{\n    Console.Write(\"A \");\n    await gate;\n    Console.Write(\"C \");\n}",
+     "options": [
+      "B D A C",
+      "A C B D",
+      "B A C D",
+      "A B C D"
+     ],
+     "answer": 3,
+     "explain": "Gọi `DoAsync` chạy đồng bộ tới `await gate` (in A), gate chưa xong nên trả về. Main in B, `SetResult` cho continuation chạy tiếp (in C), cuối cùng `await t` rồi in D."
+    },
+    {
+     "type": "output",
+     "q": "Đoạn code sau in ra gì?",
+     "code": "try\n{\n    await Task.WhenAll(Fail(\"x\"), Fail(\"y\"));\n}\ncatch (Exception ex)\n{\n    Console.WriteLine(ex.Message);\n}\n\nstatic async Task Fail(string m)\n{\n    await Task.Yield();\n    throw new InvalidOperationException(m);\n}",
+     "options": [
+      "x, y",
+      "y",
+      "x",
+      "One or more errors occurred."
+     ],
+     "answer": 2,
+     "explain": "`await Task.WhenAll` chỉ ném exception đầu tiên (của task đầu tiên trong danh sách bị lỗi). Muốn xem đủ thì đọc `.Exception.InnerExceptions` của task tổng."
+    },
+    {
+     "type": "tf",
+     "q": "`await` luôn tạo một thread mới để chạy phần code phía sau.",
+     "answer": false,
+     "explain": "Sai. `await` không tạo thread. Nó đăng ký continuation và trả thread hiện tại về; khi I/O xong, continuation chạy trên thread pool hoặc context đã capture."
+    },
+    {
+     "type": "mcq",
+     "q": "Ứng dụng ASP.NET Core (không phải thư viện) bỏ `ConfigureAwait(false)` thì sao?",
+     "options": [
+      "Không sao vì ASP.NET Core không có SynchronizationContext",
+      "Mọi await chạy trên thread UI",
+      "Request chạy đồng bộ hoàn toàn",
+      "Deadlock khi gọi .Result"
+     ],
+     "answer": 0,
+     "explain": "ASP.NET Core không có SynchronizationContext nên không có context để quay về. Code thư viện dùng chung vẫn nên dùng `ConfigureAwait(false)` vì có thể chạy trong WPF/ASP.NET cũ."
+    },
+    {
+     "type": "mcq",
+     "q": "Ở WPF, nút bấm gọi `LoadAsync().Result` và bị treo. Nguyên nhân?",
+     "options": [
+      "Thread pool hết thread",
+      "`LoadAsync` là async void",
+      "Continuation chờ chạy lại trên UI thread, mà UI thread đang bị chặn bởi .Result",
+      "CancellationToken bị huỷ"
+     ],
+     "answer": 2,
+     "explain": "Await bên trong đã capture SynchronizationContext của UI. `.Result` chặn chính UI thread đó, nên continuation không bao giờ chạy được → deadlock."
+    },
+    {
+     "type": "mcq",
+     "q": "Khi nào dùng `ValueTask<T>` hợp lý nhất?",
+     "options": [
+      "Method cần được await nhiều lần ở nhiều chỗ",
+      "Method gọi HTTP luôn bất đồng bộ",
+      "Method hot path thường trả kết quả đồng bộ từ cache",
+      "Mọi method async để tiết kiệm bộ nhớ"
+     ],
+     "answer": 2,
+     "explain": "ValueTask tránh cấp phát Task khi kết quả có sẵn. Nó chỉ được await một lần, nên không hợp khi cần await nhiều lần; với I/O luôn bất đồng bộ thì lợi ích rất nhỏ."
+    },
+    {
+     "type": "tf",
+     "q": "`async void` chỉ nên dùng cho event handler, vì exception bên trong không thể bắt bằng try/catch ở phía caller.",
+     "answer": true,
+     "explain": "Đúng. Không có Task chứa exception, nên nó bị ném lên SynchronizationContext/thread pool và có thể làm sập process."
+    },
+    {
+     "type": "fill",
+     "q": "Điền để huỷ được việc chờ khi client ngắt kết nối:",
+     "code": "public async Task<Order> GetAsync(int id, CancellationToken ct)\n{\n    return await _db.Orders.FirstAsync(o => o.Id == id, ___);\n}",
+     "options": [
+      "true",
+      "default",
+      "CancellationToken.None",
+      "ct"
+     ],
+     "answer": 3,
+     "explain": "Phải truyền token xuống mọi lời gọi async bên dưới. Dùng `CancellationToken.None` hay `default` là bỏ qua tín hiệu huỷ, query vẫn chạy dù client đã bỏ đi."
+    },
+    {
+     "type": "fill",
+     "q": "Điền để gọi song song 3 API và chờ tất cả xong:",
+     "code": "var tasks = ids.Select(id => client.GetAsync($\"/items/{id}\"));\nvar responses = await Task.___(tasks);",
+     "options": [
+      "WhenAny",
+      "WhenAll",
+      "WaitAll",
+      "Run"
+     ],
+     "answer": 1,
+     "explain": "`Task.WhenAll` trả về task hoàn thành khi mọi task xong. `WaitAll` chặn thread đồng bộ; `WhenAny` chỉ chờ cái đầu tiên."
+    },
+    {
+     "type": "mcq",
+     "q": "Vì sao không nên dùng `Task.WhenAll` để chạy 3 query song song trên **cùng một** `DbContext`?",
+     "options": [
+      "Query sẽ bị cache sai",
+      "DbContext không thread-safe, sẽ ném exception khi có thao tác chồng nhau",
+      "EF Core không hỗ trợ async",
+      "WhenAll không chạy song song"
+     ],
+     "answer": 1,
+     "explain": "DbContext không cho phép nhiều thao tác đồng thời. Muốn song song thì dùng `IDbContextFactory` tạo context riêng cho mỗi task."
+    }
+   ]
+  },
+  {
+   "day": 5,
+   "title": "Threading",
+   "cards": [
+    {
+     "title": "Vấn đề gốc: không nguyên tử",
+     "body": "`count++` thực chất là 3 bước: đọc → cộng → ghi. Hai thread chen vào nhau là mất cập nhật.\n\nĐồng bộ đúng cần cả hai:\n- **Atomicity**: thao tác không bị chen ngang.\n- **Visibility**: thread khác thấy giá trị mới (không bị cache trong register/đảo lệnh)."
+    },
+    {
+     "title": "lock / Monitor",
+     "body": "`lock` = `Monitor.Enter/Exit` trong try/finally.\n\n- **Reentrant**, gắn với thread sở hữu.\n- Khoá trên `private readonly object`, không `lock(this)` hay `lock(typeof(...))`.\n- **Không được `await` trong `lock`** (compiler cấm): sau await có thể ở thread khác, Exit từ thread khác sẽ lỗi.\n- .NET 9 có kiểu `System.Threading.Lock` chuyên dụng."
+    },
+    {
+     "title": "SemaphoreSlim, Interlocked, volatile",
+     "body": "- `SemaphoreSlim(1,1)` + `await WaitAsync()` / `Release()` trong `finally` = lock cho code async. Cũng dùng để **throttle** N việc đồng thời. Không reentrant.\n- `Interlocked.Increment/CompareExchange`: thao tác nguyên tử trên một biến; CAS loop cho cập nhật không khoá.\n- `volatile`: chỉ đảm bảo visibility/thứ tự, **không** làm `++` an toàn."
+    },
+    {
+     "title": "Concurrent collections",
+     "body": "- `ConcurrentDictionary`, `ConcurrentQueue`, `ConcurrentBag`… thread-safe từng thao tác.\n- Bẫy: `GetOrAdd(key, factory)` — việc thêm là nguyên tử, nhưng **factory có thể chạy nhiều lần** đồng thời. Factory đắt/có side effect → lưu `Lazy<T>` làm value.\n- Chuỗi thao tác \"kiểm tra rồi thêm\" vẫn cần API nguyên tử (`TryAdd`, `AddOrUpdate`)."
+    },
+    {
+     "title": "Channel<T> & Parallel.ForEachAsync",
+     "body": "**Channel<T>**: hàng đợi producer/consumer hỗ trợ async.\n- Consumer `await` khi rỗng; **bounded** channel cho producer `await` khi đầy → **backpressure**.\n- `Writer.Complete()` báo hết dữ liệu để `ReadAllAsync` kết thúc.\n- Nằm trong RAM → không bền vững.\n\n**Parallel.ForEachAsync** (.NET 6+) + `MaxDegreeOfParallelism`: xử lý nhiều I/O song song có giới hạn."
+    },
+    {
+     "title": "Race, deadlock, starvation",
+     "body": "- **Race condition**: kết quả phụ thuộc thứ tự chạy. Nhiều instance → lock trong process không đủ, dùng ràng buộc DB (unique index, update có điều kiện, rowversion).\n- **Deadlock**: hai thread giữ khoá và chờ nhau → khoá theo thứ tự cố định, không gọi ra ngoài khi đang giữ lock.\n- **Thread pool starvation**: thread bị chặn đồng bộ (sync-over-async, `Thread.Sleep`) → latency cao nhưng **CPU thấp**, queue length tăng. Sửa: async all the way."
+    },
+    {
+     "title": "Nhớ nhanh",
+     "body": "- `count++` không nguyên tử; `volatile` không cứu được.\n- `lock` không await; async thì `SemaphoreSlim`.\n- `GetOrAdd` có thể chạy factory nhiều lần → `Lazy<T>`.\n- Bounded Channel = backpressure; nhớ `Complete()`.\n- Starvation: latency cao + CPU thấp."
+    }
+   ],
+   "questions": [
+    {
+     "type": "tf",
+     "q": "Đánh dấu field là `volatile` thì `count++` trên field đó trở nên thread-safe.",
+     "answer": false,
+     "explain": "Sai. `volatile` chỉ đảm bảo đọc/ghi thấy giá trị mới nhất, không biến đọc-cộng-ghi thành nguyên tử. Dùng `Interlocked.Increment` hoặc `lock`."
+    },
+    {
+     "type": "output",
+     "q": "Đoạn code sau in ra gì?",
+     "code": "int count = 0;\nParallel.For(0, 1000, _ => Interlocked.Increment(ref count));\nConsole.WriteLine(count);",
+     "options": [
+      "Một số ngẫu nhiên ≤ 1000",
+      "0",
+      "Lỗi biên dịch vì ref trong lambda",
+      "1000"
+     ],
+     "answer": 3,
+     "explain": "`Interlocked.Increment` là thao tác nguyên tử nên không mất cập nhật dù chạy song song. Nếu dùng `count++` thì kết quả mới có thể nhỏ hơn 1000."
+    },
+    {
+     "type": "output",
+     "q": "Đoạn code sau in ra gì?",
+     "code": "using System.Threading.Channels;\n\nvar ch = Channel.CreateUnbounded<int>();\nfor (int i = 1; i <= 3; i++)\n    await ch.Writer.WriteAsync(i * 10);\nch.Writer.Complete();\n\nint sum = 0;\nawait foreach (var x in ch.Reader.ReadAllAsync())\n    sum += x;\nConsole.WriteLine(sum);",
+     "options": [
+      "30",
+      "Treo mãi vì ReadAllAsync không kết thúc",
+      "60",
+      "10"
+     ],
+     "answer": 2,
+     "explain": "Ghi 10, 20, 30 rồi `Complete()`. `ReadAllAsync` đọc hết rồi kết thúc vì writer đã hoàn tất: 10+20+30 = 60. Quên `Complete()` mới gây treo."
+    },
+    {
+     "type": "mcq",
+     "q": "Cần khoá một đoạn code có `await` bên trong. Dùng gì?",
+     "options": [
+      "`volatile bool _busy`",
+      "`Monitor.Enter` rồi await",
+      "`lock (_sync) { await ... }`",
+      "`SemaphoreSlim(1,1)` với `await WaitAsync()` và `Release()` trong finally"
+     ],
+     "answer": 3,
+     "explain": "Compiler cấm await trong lock, và Monitor gắn với thread nên không dùng được qua await. `SemaphoreSlim` không gắn thread và có `WaitAsync`."
+    },
+    {
+     "type": "tf",
+     "q": "`ConcurrentDictionary.GetOrAdd(key, factory)` có thể gọi factory nhiều lần khi nhiều thread cùng thêm một key.",
+     "answer": true,
+     "explain": "Đúng. Factory chạy ngoài lock nội bộ; chỉ một kết quả được lưu. Factory đắt hoặc có side effect thì lưu `Lazy<T>` làm value."
+    },
+    {
+     "type": "mcq",
+     "q": "API latency tăng vọt nhưng CPU chỉ 15%, ThreadPool Queue Length tăng dần. Nghi ngờ đầu tiên?",
+     "options": [
+      "Thread pool starvation do code chặn đồng bộ (sync-over-async)",
+      "GC Gen0 quá nhiều",
+      "Memory leak",
+      "Thiếu index DB"
+     ],
+     "answer": 0,
+     "explain": "Latency cao + CPU thấp + hàng đợi tăng là dấu hiệu kinh điển: thread bị chặn bởi `.Result`, `.Wait()`, I/O đồng bộ nên không còn thread chạy việc mới."
+    },
+    {
+     "type": "fill",
+     "q": "Điền để producer phải chờ khi hàng đợi đầy (backpressure):",
+     "code": "var ch = Channel.___<Job>(new BoundedChannelOptions(100)\n{\n    FullMode = BoundedChannelFullMode.Wait\n});",
+     "options": [
+      "Create",
+      "CreateQueue",
+      "CreateUnbounded",
+      "CreateBounded"
+     ],
+     "answer": 3,
+     "explain": "Bounded channel giới hạn sức chứa; với `FullMode.Wait`, `WriteAsync` sẽ chờ tới khi có chỗ. Unbounded không có backpressure, có thể làm phình RAM."
+    },
+    {
+     "type": "fill",
+     "q": "Điền để tăng bộ đếm một cách nguyên tử, không cần lock:",
+     "code": "private int _count;\npublic void Hit() => Interlocked.___(ref _count);",
+     "options": [
+      "Read",
+      "Exchange",
+      "Add1",
+      "Increment"
+     ],
+     "answer": 3,
+     "explain": "`Interlocked.Increment` thực hiện đọc-cộng-ghi nguyên tử ở mức CPU. `Exchange` chỉ gán giá trị mới, không cộng."
+    },
+    {
+     "type": "mcq",
+     "q": "Hai request đặt cùng một ghế, app chạy 3 instance. Chốt chặn chống trùng đáng tin nhất?",
+     "options": [
+      "`lock` trong service",
+      "`ConcurrentDictionary` trong RAM",
+      "Unique index / update có điều kiện ở database",
+      "`SemaphoreSlim` static"
+     ],
+     "answer": 2,
+     "explain": "Lock trong process chỉ có tác dụng trong một instance. Ràng buộc ở DB (unique index, `WHERE Status='Available'`, rowversion) đúng cho mọi instance; distributed lock chỉ là bổ sung."
+    },
+    {
+     "type": "mcq",
+     "q": "Cách phòng deadlock khi phải khoá hai tài nguyên A và B?",
+     "options": [
+      "Luôn khoá theo cùng một thứ tự cố định ở mọi chỗ",
+      "Khoá B trước ở một nơi, A trước ở nơi khác",
+      "Dùng `volatile` cho cả hai",
+      "Tăng số thread trong pool"
+     ],
+     "answer": 0,
+     "explain": "Deadlock xảy ra khi hai thread giữ khoá theo thứ tự ngược nhau rồi chờ nhau. Thứ tự khoá thống nhất loại bỏ vòng chờ."
+    }
+   ]
+  },
+  {
+   "day": 6,
+   "title": "C# hiện đại & LINQ",
+   "cards": [
+    {
+     "title": "Deferred execution",
+     "body": "`Where`, `Select`… chỉ **xây pipeline**; chỉ chạy khi bị duyệt (`foreach`, `ToList`, `Count`, `Sum`…).\n\nHệ quả:\n- Query phản ánh dữ liệu **tại thời điểm duyệt**, không phải lúc tạo.\n- Lambda capture **biến**, không capture giá trị → đổi biến sau khi tạo query là đổi kết quả.\n- **Multiple enumeration**: duyệt 2 lần là chạy lại 2 lần (với EF là 2 câu SQL) → materialize một lần bằng `ToList()`."
+    },
+    {
+     "title": "IEnumerable vs IQueryable",
+     "body": "- `IEnumerable<T>`: extension của `Enumerable` nhận **delegate**, chạy trong bộ nhớ.\n- `IQueryable<T>`: extension của `Queryable` nhận **expression tree**, provider dịch sang SQL.\n\nLỗi nghiêm trọng: hạ cấp xuống IEnumerable quá sớm (`AsEnumerable()`, `ToList()`, repository trả `IEnumerable`) → kéo cả bảng về rồi mới lọc/phân trang trong RAM."
+    },
+    {
+     "title": "Pattern matching",
+     "body": "```csharp\nvar fee = order switch\n{\n    { Total: > 1000 } => 0m,\n    { Country: \"VN\" } => 15m,\n    null => throw new ArgumentNullException(),\n    _ => 30m\n};\n```\nCó type, property, relational (`> 1000`), logical (`and`, `or`, `not`), list pattern (`[1, .., var last]`). Switch expression chọn **nhánh đầu tiên khớp** từ trên xuống; compiler cảnh báo thiếu trường hợp."
+    },
+    {
+     "title": "Nullable reference types",
+     "body": "NRT là **phân tích tĩnh** lúc biên dịch: cảnh báo khi có thể dereference null. Runtime không phân biệt `string` và `string?`.\n\n- `!` (null-forgiving) chỉ **tắt cảnh báo**, không kiểm tra gì.\n- Dữ liệu từ JSON, DB, reflection vẫn có thể null → vẫn validate ở biên, `ArgumentNullException.ThrowIfNull`.\n- Bật warnings-as-errors để tận dụng."
+    },
+    {
+     "title": "Generics: constraint & variance",
+     "body": "- Constraint mở khoá thành viên: `where T : IComparable<T>`, `class`, `struct`, `new()`, `notnull`; generic math với `INumber<T>`.\n- **Covariance** `out T`: `IEnumerable<Cat>` dùng như `IEnumerable<Animal>` — T chỉ được trả ra.\n- **Contravariance** `in T`: `Action<Animal>` dùng như `Action<Cat>` — T chỉ được nhận vào.\n- `List<T>` invariant. Chỉ áp dụng cho interface/delegate với reference type."
+    },
+    {
+     "title": "Delegate, event, expression tree, source generator",
+     "body": "- Delegate = con trỏ hàm an toàn kiểu; `Func`/`Action` có sẵn.\n- `event` = delegate có kiểm soát: bên ngoài chỉ `+=`/`-=`, không gọi hay gán đè.\n- **Expression tree** = code dạng dữ liệu, duyệt được → EF dịch `o => o.Amount > 100` thành SQL.\n- Reflection chậm, lỗi lộ muộn, không thân thiện AOT → **source generator** sinh code lúc build: `[GeneratedRegex]`, `[LoggerMessage]`, `JsonSerializerContext`."
+    },
+    {
+     "title": "Nhớ nhanh",
+     "body": "- LINQ chạy khi duyệt; lambda capture biến; materialize một lần.\n- IQueryable = expression tree → SQL; đừng hạ cấp sớm.\n- Switch expression: nhánh đầu tiên khớp thắng.\n- NRT chỉ là cảnh báo; `!` không kiểm tra gì.\n- `out` = covariance, `in` = contravariance."
+    }
+   ],
+   "questions": [
+    {
+     "type": "output",
+     "q": "Đoạn code sau in ra gì?",
+     "code": "var list = new List<int> { 1, 2, 3 };\nvar q = list.Where(x => x > 1);\nlist.Add(4);\nConsole.WriteLine(q.Count());",
+     "options": [
+      "2",
+      "4",
+      "3",
+      "1"
+     ],
+     "answer": 2,
+     "explain": "`Where` chỉ chạy khi `Count()` được gọi, lúc đó list đã có {1,2,3,4}. Các phần tử > 1 là 2, 3, 4 → 3."
+    },
+    {
+     "type": "output",
+     "q": "Đoạn code sau in ra gì?",
+     "code": "int min = 1;\nvar nums = new[] { 1, 2, 3, 4 };\nvar q = nums.Where(x => x > min);\nmin = 3;\nConsole.WriteLine(string.Join(\",\", q));",
+     "options": [
+      "Lỗi biên dịch",
+      "3,4",
+      "2,3,4",
+      "4"
+     ],
+     "answer": 3,
+     "explain": "Lambda capture biến `min`, không capture giá trị lúc tạo query. Khi `string.Join` duyệt, `min` đã là 3 nên chỉ còn 4."
+    },
+    {
+     "type": "output",
+     "q": "Đoạn code sau in ra gì?",
+     "code": "int n = 150;\nvar label = n switch\n{\n    < 0 => \"âm\",\n    0 => \"không\",\n    > 100 => \"lớn\",\n    _ => \"dương\"\n};\nConsole.WriteLine(label);",
+     "options": [
+      "lớn",
+      "Lỗi: thiếu trường hợp",
+      "không",
+      "dương"
+     ],
+     "answer": 0,
+     "explain": "Switch expression thử các nhánh từ trên xuống: 150 không < 0, không bằng 0, khớp `> 100` → \"lớn\". Nhánh `_` không bao giờ được xét."
+    },
+    {
+     "type": "mcq",
+     "q": "Repository trả `IEnumerable<Order>` từ `_db.Orders`, service gọi `.Where(o => o.Paid).Take(10)`. Điều gì xảy ra?",
+     "options": [
+      "SQL có WHERE và TOP 10",
+      "Cả bảng Orders được kéo về, lọc và Take trong RAM",
+      "Lỗi biên dịch",
+      "EF tự chuyển lại sang IQueryable"
+     ],
+     "answer": 1,
+     "explain": "Khi kiểu tĩnh là IEnumerable, `Where` gọi phiên bản `Enumerable` nhận delegate, nên EF chỉ sinh `SELECT * FROM Orders` rồi lọc trong bộ nhớ."
+    },
+    {
+     "type": "tf",
+     "q": "Nullable reference types đảm bảo không bao giờ xảy ra `NullReferenceException` lúc chạy.",
+     "answer": false,
+     "explain": "Sai. NRT chỉ là phân tích tĩnh sinh cảnh báo. Dữ liệu từ JSON, DB, reflection hoặc code dùng `!` vẫn có thể null lúc chạy."
+    },
+    {
+     "type": "tf",
+     "q": "`IEnumerable<string>` gán được cho biến `IEnumerable<object>` nhờ covariance (`out T`).",
+     "answer": true,
+     "explain": "Đúng. `IEnumerable<out T>` chỉ trả T ra nên an toàn khi coi chuỗi là object. `List<string>` sang `List<object>` thì không được vì List invariant."
+    },
+    {
+     "type": "fill",
+     "q": "Điền từ khoá để `IProducer<Cat>` gán được cho `IProducer<Animal>`:",
+     "code": "public interface IProducer<___ T>\n{\n    T Produce();\n}",
+     "options": [
+      "ref",
+      "in",
+      "out",
+      "params"
+     ],
+     "answer": 2,
+     "explain": "`out T` khai báo covariance: T chỉ xuất hiện ở vị trí trả ra. `in T` là contravariance, dùng khi T chỉ được nhận vào."
+    },
+    {
+     "type": "fill",
+     "q": "Điền để bên ngoài class chỉ được `+=`/`-=`, không gọi hay gán đè delegate:",
+     "code": "public class Order\n{\n    public ___ EventHandler? Paid;\n}",
+     "options": [
+      "delegate",
+      "event",
+      "static",
+      "readonly"
+     ],
+     "answer": 1,
+     "explain": "Từ khoá `event` bọc delegate: chỉ class khai báo mới được invoke; bên ngoài chỉ đăng ký/huỷ đăng ký, không thể `Paid = null` xoá hết subscriber."
+    },
+    {
+     "type": "mcq",
+     "q": "Vì sao EF Core cần `Expression<Func<Order,bool>>` thay vì `Func<Order,bool>`?",
+     "options": [
+      "Expression tree là dữ liệu duyệt được để dịch sang SQL; delegate là code đã biên dịch, không đọc được bên trong",
+      "Func không dùng được với async",
+      "Expression chạy nhanh hơn delegate",
+      "Delegate không hỗ trợ generic"
+     ],
+     "answer": 0,
+     "explain": "Provider duyệt cây biểu thức để sinh `WHERE`. Với delegate, nó chỉ có thể gọi hàm trên từng object trong bộ nhớ."
+    },
+    {
+     "type": "mcq",
+     "q": "Vì sao .NET hiện đại ưu tiên source generator thay cho reflection (như `[GeneratedRegex]`, `JsonSerializerContext`)?",
+     "options": [
+      "Reflection không còn được hỗ trợ",
+      "Source generator chạy lúc runtime linh hoạt hơn",
+      "Để giảm kích thước file .cs",
+      "Sinh code lúc build: nhanh như viết tay, lỗi bắt khi biên dịch, tương thích trimming/Native AOT"
+     ],
+     "answer": 3,
+     "explain": "Reflection chạy lúc runtime nên chậm, lỗi lộ muộn và dễ bị trim mất trong AOT. Source generator làm việc đó lúc build."
+    }
+   ]
+  },
+  {
+   "day": 7,
+   "title": "Ôn tập",
+   "cards": [
+    {
+     "title": "Khung trả lời một câu kỹ thuật",
+     "body": "Đừng chỉ đọc định nghĩa. Đi theo khung:\n\n1. **Định nghĩa** — một câu.\n2. **Vì sao quan trọng**.\n3. **Bên trong hoạt động thế nào**.\n4. **Khi nào dùng / không dùng**.\n5. **Ví dụ thực tế** có số liệu.\n\nLuyện nói thành tiếng, ghi âm, giới hạn 2 phút/câu."
+    },
+    {
+     "title": "Sợi chỉ nối các chủ đề",
+     "body": "Các chủ đề trong tuần nối với nhau thành chuỗi — nhớ theo chuỗi sẽ dễ hơn nhớ rời:\n\n- `ref struct` ↔ `Span<T>` ↔ không qua `await`.\n- Boxing ↔ áp lực GC ↔ generics/`IEquatable<T>`.\n- `.Result` ↔ deadlock (UI) ↔ starvation (ASP.NET Core).\n- Reflection ↔ Native AOT ↔ source generator.\n- LOH ↔ `ArrayPool<T>` ↔ `[MemoryDiagnoser]`."
+    },
+    {
+     "title": "Hai chủ đề bị hỏi sâu nhất",
+     "body": "**async/await**: state machine, SynchronizationContext, `ConfigureAwait`, deadlock, `ValueTask`, `async void`.\n\n**GC**: generations, LOH, Server vs Workstation, Dispose/finalizer, memory leak và cách điều tra.\n\nHai chủ đề này phải đạt ✅ trước khi sang tuần 2."
+    },
+    {
+     "title": "Câu chuyện thực tế & nhật ký",
+     "body": "Chuẩn bị ít nhất 2 câu chuyện runtime/async theo khung **tình huống → hành động → kết quả có số liệu**: tối ưu cấp phát (Span/ArrayPool), bug concurrency, điều tra memory leak.\n\nNhật ký tuần: chấm ✅/🟡/🔴 từng chủ đề, lên lịch ôn mục 🔴. Flashcard 10 phút/ngày, trả lời trước khi lật."
+    },
+    {
+     "title": "Nhớ nhanh",
+     "body": "- Khung: Định nghĩa → Vì sao → Bên trong → Khi nào → Ví dụ.\n- Nối chủ đề: Span ↔ ref struct ↔ await; boxing ↔ GC.\n- async/await và GC phải ✅.\n- Không chắc: nói phần chắc, suy luận, nêu cách kiểm chứng."
+    }
+   ],
+   "questions": [
+    {
+     "type": "output",
+     "q": "Đoạn code sau in ra gì?",
+     "code": "int x = 10;\nobject o = x;\nx = 20;\nConsole.WriteLine($\"{o} {x}\");",
+     "options": [
+      "10 10",
+      "Lỗi biên dịch",
+      "10 20",
+      "20 20"
+     ],
+     "answer": 2,
+     "explain": "Boxing sao chép giá trị 10 vào một object mới trên heap. Đổi `x` sau đó không ảnh hưởng bản đã box."
+    },
+    {
+     "type": "output",
+     "q": "Đoạn code sau in ra gì?",
+     "code": "int calls = 0;\nvar q = new[] { 1, 2, 3 }.Select(x => { calls++; return x * 2; });\nvar sum = q.Sum();\nvar max = q.Max();\nConsole.WriteLine($\"{sum} {max} {calls}\");",
+     "options": [
+      "12 6 6",
+      "6 6 6",
+      "12 6 3",
+      "12 6 0"
+     ],
+     "answer": 0,
+     "explain": "Deferred execution: `Sum()` duyệt 3 phần tử, `Max()` duyệt lại 3 phần tử nữa → lambda chạy 6 lần. Đây là bẫy multiple enumeration; `ToList()` trước thì chỉ 3."
+    },
+    {
+     "type": "mcq",
+     "q": "Ở ASP.NET Core, hậu quả điển hình của việc gọi `.Result` khắp nơi dưới tải cao là gì?",
+     "options": [
+      "Thread pool starvation: latency tăng, CPU thấp",
+      "Memory leak trên LOH",
+      "Lỗi biên dịch",
+      "Deadlock ngay lập tức như WPF"
+     ],
+     "answer": 0,
+     "explain": "ASP.NET Core không có SynchronizationContext nên không deadlock kiểu UI, nhưng mỗi `.Result` chặn một thread pool thread, dưới tải sẽ cạn thread."
+    },
+    {
+     "type": "mcq",
+     "q": "Chuỗi nào nối đúng các khái niệm?",
+     "options": [
+      "Reflection → Native AOT khó → source generator",
+      "Span → lên heap → dùng trong async",
+      "LOH → compact liên tục → không cần ArrayPool",
+      "volatile → nguyên tử → thay Interlocked"
+     ],
+     "answer": 0,
+     "explain": "Reflection động không thân thiện với trimming/AOT, nên .NET hiện đại chuyển sang source generator. Ba chuỗi còn lại đều chứa một khẳng định sai."
+    },
+    {
+     "type": "tf",
+     "q": "Thêm `IEquatable<T>` cho struct dùng làm key dictionary có thể giảm cấp phát vì tránh boxing khi so sánh.",
+     "answer": true,
+     "explain": "Đúng. Không có `IEquatable<T>`, comparer mặc định gọi `Equals(object)` và boxing struct mỗi lần so sánh trên hot path."
+    },
+    {
+     "type": "tf",
+     "q": "Native AOT luôn cho throughput cao hơn JIT với service chạy dài hạn.",
+     "answer": false,
+     "explain": "Sai. AOT thắng về khởi động và RAM; với service chạy lâu, JIT + Tiered + Dynamic PGO có thể tối ưu theo hành vi thực tế và cho throughput tốt hơn."
+    },
+    {
+     "type": "mcq",
+     "q": "Vì sao `ref struct` như `Span<T>` không dùng được qua `await` trong method async?",
+     "options": [
+      "Vì `Span<T>` chậm hơn mảng",
+      "Vì state machine của async lưu biến cục bộ lên heap, mà `ref struct` bắt buộc chỉ sống trên stack",
+      "Vì `await` không hỗ trợ generic",
+      "Vì `Span<T>` luôn là null sau `await`"
+     ],
+     "answer": 1,
+     "explain": "Method async được biên dịch thành state machine; biến sống qua `await` thành field trên heap. `ref struct` bị cấm lên heap nên compiler chặn."
+    },
+    {
+     "type": "fill",
+     "q": "Điền để chỉ duyệt nguồn dữ liệu một lần, tránh multiple enumeration:",
+     "code": "var active = users.Where(u => u.IsActive).___();\nConsole.WriteLine(active.Count);\nforeach (var u in active) Send(u);",
+     "options": [
+      "AsEnumerable",
+      "ToList",
+      "AsQueryable",
+      "Select"
+     ],
+     "answer": 1,
+     "explain": "`ToList()` materialize kết quả một lần. `AsEnumerable` hay `Select` vẫn là deferred, mỗi lần duyệt lại chạy lại cả pipeline."
+    },
+    {
+     "type": "fill",
+     "q": "Điền để buffer nhỏ không cấp phát heap, buffer lớn thì thuê từ pool:",
+     "code": "Span<byte> buf = len <= 256\n    ? ___ byte[256]\n    : (rented = ArrayPool<byte>.Shared.Rent(len));",
+     "options": [
+      "new",
+      "stackalloc",
+      "unsafe",
+      "fixed"
+     ],
+     "answer": 1,
+     "explain": "`stackalloc` cấp phát trên stack, không tạo rác cho GC. Ngưỡng cố định nhỏ tránh StackOverflowException."
+    },
+    {
+     "type": "mcq",
+     "q": "Câu trả lời nào về \"Value type nằm ở đâu?\" thể hiện hiểu sâu nhất?",
+     "options": [
+      "Luôn trên heap",
+      "Luôn trên stack",
+      "Nằm nơi chứa nó; khác biệt cốt lõi là ngữ nghĩa sao chép",
+      "Tuỳ vào kích thước, > 16 byte thì lên heap"
+     ],
+     "answer": 2,
+     "explain": "Biến cục bộ ở stack/register, field class hay phần tử mảng nằm inline trên heap, bị capture/box thì lên heap. Kích thước struct không quyết định vị trí."
+    }
+   ]
+  }
+ ]
+}

@@ -115,7 +115,7 @@ Trang [Flashcard](/flashcards) có bộ thẻ ôn ngắt quãng (spaced repetiti
 
 ## 3. Nhật ký tuần
 
-Ghi vào trang [Nhật ký](/journal/) hoặc sổ tay riêng, 15–20 phút.
+Ghi vào sổ tay riêng, 15–20 phút.
 
 ### 3.1 Mẫu nhật ký tuần 4
 

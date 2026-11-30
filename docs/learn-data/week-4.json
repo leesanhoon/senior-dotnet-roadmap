@@ -1,0 +1,1051 @@
+{
+ "week": 4,
+ "days": [
+  {
+   "day": 1,
+   "title": "SOLID",
+   "cards": [
+    {
+     "title": "SRP – một lý do để thay đổi",
+     "body": "Một module chỉ chịu trách nhiệm trước **một actor** (nhóm bên liên quan) → chỉ một nguồn yêu cầu thay đổi.\n\nClass hoá đơn vừa tính thuế (Tài chính), vừa xuất PDF (Vận hành), vừa lưu DB (Kỹ thuật) = ba lý do thay đổi → tách thành calculator, renderer, repository + handler điều phối.\n\nSRP **không** có nghĩa \"mỗi class một method\"; nó là quy tắc về **cohesion**."
+    },
+    {
+     "title": "OCP – mở để mở rộng, đóng để sửa",
+     "body": "Thêm hành vi mới bằng **class mới** thay vì sửa `switch`/`if` có sẵn.\n\n```csharp\npublic interface IShippingFee { string Method { get; } decimal Calc(Order o); }\n// Thêm \"Hoả tốc\" = thêm class mới, đăng ký DI\n```\n\nCông cụ: Strategy, Decorator, keyed services. Chỉ áp ở **điểm biến đổi thật** — không bọc interface cho mọi thứ \"phòng khi cần\"."
+    },
+    {
+     "title": "LSP – kiểu con không gây bất ngờ",
+     "body": "Object kiểu con phải thay được kiểu cha mà **không phá kỳ vọng của caller** (hợp đồng hành vi, không chỉ chữ ký).\n\nVi phạm kinh điển: `Square : Rectangle` — set `Width = 5, Height = 4` mà diện tích ra 16.\n\nDấu hiệu: override ném `NotSupportedException`/`NotImplementedException`, override rỗng, caller phải `if (x is Square)`.\n\nSửa: phân cấp theo **hành vi**, tách interface đọc/ghi."
+    },
+    {
+     "title": "ISP & DIP",
+     "body": "**ISP**: nhiều interface nhỏ theo nhu cầu client tốt hơn một interface béo. `IUserReader`, `IUserWriter` thay cho `IUserService` 7 method; một class vẫn cài được nhiều interface.\n\n**DIP**: module cấp cao và cấp thấp cùng phụ thuộc **abstraction**; abstraction **do phía cấp cao sở hữu** (`IOrderRepository` nằm ở Application, `EfOrderRepository` ở Infrastructure). Hướng phụ thuộc source code đảo ngược so với hướng gọi."
+    },
+    {
+     "title": "DIP ≠ DI ≠ IoC container",
+     "body": "- **DIP**: *nguyên tắc* về hướng phụ thuộc.\n- **DI**: *kỹ thuật* truyền dependency từ ngoài vào (constructor) thay vì tự `new`.\n- **IoC container** (`IServiceCollection`): *công cụ* tự tạo, nối dependency, quản lý lifetime.\n\nCó thể DI mà không DIP (inject class cụ thể), hoặc DIP + DI không cần container (Pure DI). **Service Locator** là anti-pattern vì giấu dependency."
+    },
+    {
+     "title": "DRY, KISS, YAGNI",
+     "body": "- **DRY**: một **tri thức** nằm một chỗ — không phải \"không hai đoạn code nào giống nhau\". Gộp code giống nhưng thay đổi vì lý do khác → coupling, hàm chung mọc cờ `bool`. Trùng lặp rẻ hơn abstraction sai; **Rule of Three**.\n- **KISS**: giải pháp đơn giản nhất mà dễ đọc.\n- **YAGNI**: không xây cho yêu cầu tưởng tượng — ngoại lệ: bảo mật, observability, schema dữ liệu."
+    },
+    {
+     "title": "Composition over inheritance; coupling & cohesion",
+     "body": "Kế thừa là coupling chặt nhất (fragile base class), cố định lúc biên dịch, bùng nổ tổ hợp. **Composition** ghép qua interface (strategy, decorator), đổi được lúc chạy. Kế thừa hợp lý khi is-a thật và base class thiết kế để mở rộng (`BackgroundService`, `DbContext`); mặc định `sealed`.\n\n**Low coupling, high cohesion**. Dấu hiệu coupling cao: sửa một tính năng chạm nhiều project, test phải mock rất nhiều."
+    },
+    {
+     "title": "Nhớ nhanh",
+     "body": "- **S** một actor; **O** thêm class thay vì sửa `switch`; **L** kiểu con không bất ngờ; **I** interface nhỏ; **D** abstraction do tầng cao sở hữu.\n- DIP (nguyên tắc) – DI (kỹ thuật) – container (công cụ).\n- DRY = tri thức, không phải text; Rule of Three.\n- Composition > inheritance; `sealed` mặc định.\n- Low coupling, high cohesion."
+    }
+   ],
+   "questions": [
+    {
+     "type": "mcq",
+     "q": "Class `InvoiceService` vừa tính thuế, vừa xuất PDF, vừa lưu DB. Nó vi phạm nguyên tắc nào rõ nhất?",
+     "options": [
+      "ISP",
+      "SRP",
+      "OCP",
+      "LSP"
+     ],
+     "answer": 1,
+     "explain": "Ba nhóm actor (Tài chính, Vận hành, Kỹ thuật) = ba lý do thay đổi trong một class. Tách thành calculator, renderer, repository."
+    },
+    {
+     "type": "mcq",
+     "q": "Override nào là dấu hiệu vi phạm **LSP**?",
+     "options": [
+      "Override `ExecuteAsync` của `BackgroundService`",
+      "Override `Dispose(bool)` để giải phóng thêm tài nguyên",
+      "`ReadOnlyRepository.AddAsync` ném `NotSupportedException`",
+      "Override `ToString()` để in thêm thông tin"
+     ],
+     "answer": 2,
+     "explain": "Interface hứa \"Add được\" nhưng kiểu con ném exception — caller dùng qua abstraction sẽ vỡ. Sửa bằng cách tách `IReadRepository` / `IWriteRepository`."
+    },
+    {
+     "type": "mcq",
+     "q": "Trong Clean Architecture, interface `IOrderRepository` nên nằm ở đâu theo DIP?",
+     "options": [
+      "Application/Domain — phía sử dụng sở hữu abstraction",
+      "Presentation (API)",
+      "Một thư viện Common dùng chung",
+      "Infrastructure, cạnh `EfOrderRepository`"
+     ],
+     "answer": 0,
+     "explain": "DIP: abstraction thuộc về phía cấp cao dùng nó. Infrastructure tham chiếu Application để cài đặt, nên Application không phụ thuộc EF Core."
+    },
+    {
+     "type": "tf",
+     "q": "Dùng DI container đồng nghĩa với việc đã tuân thủ Dependency Inversion Principle.",
+     "answer": false,
+     "explain": "Sai. Có thể inject class cụ thể (DI nhưng không DIP). DIP nói về hướng phụ thuộc vào abstraction do tầng cao sở hữu; container chỉ là công cụ."
+    },
+    {
+     "type": "tf",
+     "q": "DRY nghĩa là một tri thức/quy tắc nghiệp vụ chỉ nên nằm một chỗ, chứ không phải mọi đoạn code giống nhau đều phải gộp.",
+     "answer": true,
+     "explain": "Đúng. Hai đoạn code trông giống nhau nhưng thay đổi vì lý do khác nhau thì gộp lại tạo coupling vô cớ. Trùng lặp rẻ hơn abstraction sai."
+    },
+    {
+     "type": "mcq",
+     "q": "Interface `IUserService` có 7 method; màn hình hồ sơ chỉ cần `GetAsync`. Áp dụng nguyên tắc nào?",
+     "options": [
+      "YAGNI — xoá method",
+      "SRP — tách class",
+      "LSP — đổi kiểu trả về",
+      "ISP — tách thành interface nhỏ theo nhu cầu client (`IUserReader`…)"
+     ],
+     "answer": 3,
+     "explain": "ISP: client chỉ phụ thuộc thứ nó dùng. Một class `UserService` vẫn có thể cài cả `IUserReader` lẫn `IUserWriter`."
+    },
+    {
+     "type": "mcq",
+     "q": "Khi nào **kế thừa** vẫn là lựa chọn hợp lý?",
+     "options": [
+      "Muốn thêm cache + log + retry tuỳ tổ hợp",
+      "Muốn tái sử dụng vài method tiện ích",
+      "Quan hệ is-a thật, ổn định, base class được thiết kế để mở rộng như `BackgroundService`",
+      "Cần đổi hành vi lúc chạy"
+     ],
+     "answer": 2,
+     "explain": "Tái sử dụng code hay tổ hợp hành vi nên dùng composition/decorator. Kế thừa hợp khi base class chủ đích cho mở rộng (`DbContext`, `ControllerBase`)."
+    },
+    {
+     "type": "fill",
+     "q": "Áp dụng OCP: thêm phương thức giao hàng mới mà không sửa code chọn phí. Điền kiểu tham số constructor:",
+     "code": "public class FeeCalculator(___ fees)\n{\n    public decimal Calc(Order o) =>\n        fees.Single(f => f.Method == o.ShippingMethod).Calc(o);\n}",
+     "options": [
+      "IEnumerable<IShippingFee>",
+      "Dictionary<string, decimal>",
+      "List<ShippingFeeBase>",
+      "IShippingFee"
+     ],
+     "answer": 0,
+     "explain": "Inject `IEnumerable<IShippingFee>` để DI đưa vào mọi cài đặt đã đăng ký. Thêm \"Hoả tốc\" = thêm class + đăng ký, `FeeCalculator` không đổi."
+    },
+    {
+     "type": "output",
+     "q": "Square kế thừa Rectangle. Đoạn code sau in ra gì?",
+     "code": "Rectangle r = new Square();\nr.Width = 5;\nr.Height = 4;\nConsole.WriteLine(r.Area);\n\nclass Rectangle\n{\n    public virtual int Width { get; set; }\n    public virtual int Height { get; set; }\n    public int Area => Width * Height;\n}\nclass Square : Rectangle\n{\n    public override int Width { set { base.Width = base.Height = value; } }\n    public override int Height { set { base.Width = base.Height = value; } }\n}",
+     "options": [
+      "Lỗi biên dịch",
+      "25",
+      "20",
+      "16"
+     ],
+     "answer": 3,
+     "explain": "Set `Height = 4` ghi đè cả `Width` thành 4, nên diện tích là 16 thay vì 20 như caller kỳ vọng — vi phạm LSP kinh điển. Sửa bằng `IShape` với hai record riêng."
+    },
+    {
+     "type": "output",
+     "q": "Đoạn code sau in ra gì?",
+     "code": "ICollection<int> items = new List<int> { 1, 2 }.AsReadOnly();\ntry\n{\n    items.Add(3);\n    Console.WriteLine(items.Count);\n}\ncatch (NotSupportedException)\n{\n    Console.WriteLine(\"NotSupported\");\n}",
+     "options": [
+      "2",
+      "NotSupported",
+      "3",
+      "Lỗi biên dịch"
+     ],
+     "answer": 1,
+     "explain": "`ReadOnlyCollection<T>` cài `ICollection<T>.Add` nhưng ném `NotSupportedException` — ví dụ vi phạm LSP ngay trong BCL. Caller dùng qua `ICollection<T>` sẽ bất ngờ."
+    }
+   ]
+  },
+  {
+   "day": 2,
+   "title": "Design patterns",
+   "cards": [
+    {
+     "title": "Factory & Builder",
+     "body": "- **Factory**: che logic \"tạo object nào\" khỏi caller. .NET 8 có **keyed services**: `AddKeyedScoped<IPaymentGateway, MomoGateway>(\"momo\")` rồi `GetRequiredKeyedService<IPaymentGateway>(key)`.\n- **Builder**: object nhiều tham số tuỳ chọn, tạo qua nhiều bước → API fluent (`return this`), **validate tổng thể trong `Build()`**. Gặp hằng ngày: `WebApplication.CreateBuilder()`, `StringBuilder`, `DbContextOptionsBuilder`; trong test: Test Data Builder.\n\nTrường hợp đơn giản: `record` + `required` + `with` là đủ."
+    },
+    {
+     "title": "Singleton → DI lifetime",
+     "body": "Singleton thủ công (`static Instance`) tạo **trạng thái toàn cục ẩn**, ghép cứng vào class cụ thể, khó thay bằng fake khi test.\n\nVới DI, \"một instance\" chỉ là lựa chọn lifetime ở composition root:\n\n```csharp\nbuilder.Services.AddSingleton<IClock, SystemClock>();\n```\n\nClass vẫn bình thường, nhận dependency qua constructor. Nhớ: singleton phải **thread-safe** và không giữ service Scoped (captive dependency)."
+    },
+    {
+     "title": "Adapter, Decorator, Proxy, Facade",
+     "body": "Cả bốn đều **bọc** object khác, khác nhau ở **ý định**:\n\n- **Adapter**: **đổi** interface có sẵn sang interface client cần (bọc SDK bên thứ ba).\n- **Decorator**: **giữ** interface, **thêm** hành vi, xếp chồng được (cache, log, retry). VD: `DelegatingHandler`, `GZipStream`.\n- **Proxy**: **giữ** interface, **kiểm soát truy cập** (lazy, remote, phân quyền). VD: `Lazy<T>`, gRPC client.\n- **Facade**: interface **mới, đơn giản** che **nhiều** subsystem."
+    },
+    {
+     "title": "Decorator trong DI",
+     "body": "Container mặc định không có API decorate; dùng **Scrutor** hoặc nối tay:\n\n```csharp\nservices.AddScoped<IProductRepository, EfProductRepository>();\nservices.Decorate<IProductRepository, CachedProductRepository>();\n```\n\n`CachedProductRepository` nhận `IProductRepository` bên trong qua constructor, thêm cache, gọi tiếp. Caller không biết gì — đúng tinh thần OCP."
+    },
+    {
+     "title": "Strategy & Observer",
+     "body": "- **Strategy**: thay **thuật toán lúc chạy** qua interface chung (giảm giá theo hạng khách, phí ship). Chọn bằng keyed services hoặc `IEnumerable<T>`.\n- **Observer**: một nguồn thông báo nhiều bên — C# `event`, `IObservable<T>`, domain event, pub/sub qua broker.\n\nBẫy `event`: publisher giữ tham chiếu subscriber → quên `-=` là **memory leak**; handler chạy đồng bộ, exception ở một handler chặn các handler sau."
+    },
+    {
+     "title": "Mediator & Chain of Responsibility",
+     "body": "- **Mediator** (MediatR): mỗi use case = request + handler; **pipeline behavior** cho validation, log, transaction; controller mỏng. Nhược: gián tiếp, khó lần luồng, lạm dụng handler gọi handler. Là **pattern** — không bắt buộc MediatR (thư viện đã chuyển giấy phép thương mại).\n- **Chain of Responsibility**: mỗi mắt xích xử lý rồi gọi `next` hoặc dừng chuỗi. VD: **middleware** ASP.NET Core, `DelegatingHandler`."
+    },
+    {
+     "title": "Specification",
+     "body": "Đóng gói một **quy tắc chọn lọc nghiệp vụ** thành object có tên (`VipCustomerSpec`), kết hợp được (`And/Or/Not`), dùng cho cả kiểm tra trong bộ nhớ lẫn truy vấn DB.\n\nVới EF Core phải giữ dạng **`Expression<Func<T, bool>>`** (không phải `Func`) để dịch ra SQL; kết hợp hai expression cần `ExpressionVisitor` thay tham số.\n\nVài quy tắc đơn giản → extension method trên `IQueryable<T>` là đủ."
+    },
+    {
+     "title": "Nhớ nhanh",
+     "body": "- Factory/keyed services; Builder validate trong `Build()`.\n- Singleton thủ công → `AddSingleton`.\n- Adapter đổi interface; Decorator thêm hành vi; Proxy kiểm soát truy cập; Facade đơn giản hoá.\n- Strategy thay thuật toán; Observer nhớ hủy đăng ký.\n- Middleware = Chain of Responsibility; Specification giữ `Expression`.\n- Chọn pattern vì vấn đề thật (YAGNI)."
+    }
+   ],
+   "questions": [
+    {
+     "type": "mcq",
+     "q": "Bọc SDK thanh toán của bên thứ ba (API khác hẳn) để khớp với interface `IPaymentGateway` của bạn. Đây là pattern gì?",
+     "options": [
+      "Adapter",
+      "Decorator",
+      "Proxy",
+      "Facade"
+     ],
+     "answer": 0,
+     "explain": "Adapter **đổi** interface có sẵn thành interface client cần. Decorator và Proxy giữ nguyên interface; Facade gom nhiều subsystem thành một API đơn giản."
+    },
+    {
+     "type": "mcq",
+     "q": "`DelegatingHandler` thêm retry/log cho `HttpClient` mà vẫn giữ nguyên interface và xếp chồng được. Đó là pattern?",
+     "options": [
+      "Builder",
+      "Facade",
+      "Adapter",
+      "Decorator"
+     ],
+     "answer": 3,
+     "explain": "Giữ interface, thêm hành vi, xếp chồng nhiều lớp — đặc trưng Decorator. Chuỗi handler đồng thời cũng mang dáng dấp Chain of Responsibility."
+    },
+    {
+     "type": "mcq",
+     "q": "Middleware ASP.NET Core thể hiện pattern nào?",
+     "options": [
+      "Observer",
+      "Specification",
+      "Chain of Responsibility",
+      "Singleton"
+     ],
+     "answer": 2,
+     "explain": "Mỗi middleware nhận `HttpContext` và `next`: xử lý trước, gọi `next`, xử lý sau, hoặc không gọi `next` để dừng chuỗi (vd trả 401). Thứ tự đăng ký quyết định thứ tự chạy."
+    },
+    {
+     "type": "tf",
+     "q": "Mediator pattern bắt buộc phải dùng thư viện MediatR.",
+     "answer": false,
+     "explain": "Sai. Mediator là pattern; có thể tự viết dispatcher đơn giản. MediatR chỉ là một cài đặt phổ biến (và đã chuyển sang giấy phép thương mại)."
+    },
+    {
+     "type": "tf",
+     "q": "Subscriber đăng ký C# `event` của một publisher sống lâu mà quên `-=` có thể bị memory leak.",
+     "answer": true,
+     "explain": "Đúng. Delegate của publisher giữ tham chiếu tới subscriber, nên GC không thu hồi được subscriber. Hủy đăng ký trong `Dispose` hoặc dùng weak event."
+    },
+    {
+     "type": "mcq",
+     "q": "Vì sao DI container được coi là thay thế tốt cho Singleton pattern thủ công?",
+     "options": [
+      "DI tạo object nhanh hơn",
+      "\"Một instance\" chỉ là lựa chọn lifetime ở composition root; class vẫn testable, không trạng thái toàn cục ẩn",
+      "DI tự làm class thread-safe",
+      "Singleton thủ công không chạy được trên .NET 8"
+     ],
+     "answer": 1,
+     "explain": "`AddSingleton` giữ ưu điểm một instance mà không ghép cứng vào `static Instance`. Nhưng DI **không** tự làm class thread-safe — vẫn phải tự đảm bảo."
+    },
+    {
+     "type": "mcq",
+     "q": "Specification dùng với EF Core phải giữ quy tắc ở dạng nào để dịch ra SQL?",
+     "options": [
+      "Chuỗi SQL",
+      "`Expression<Func<T, bool>>`",
+      "`Func<T, bool>`",
+      "`Predicate<T>`"
+     ],
+     "answer": 1,
+     "explain": "EF chỉ dịch được expression tree. Truyền `Func` vào `Where` sẽ chọn overload `IEnumerable` → kéo cả bảng về rồi lọc trong bộ nhớ."
+    },
+    {
+     "type": "fill",
+     "q": "Chọn chiến lược giảm giá theo hạng khách bằng keyed services (.NET 8):",
+     "code": "builder.Services.AddKeyedSingleton<IDiscountStrategy, GoldDiscount>(\"gold\");\n\napp.MapGet(\"/price\", (string tier, decimal subtotal, IServiceProvider sp) =>\n    sp.___<IDiscountStrategy>(tier).Apply(subtotal));",
+     "options": [
+      "GetRequiredService",
+      "GetServices",
+      "CreateInstance",
+      "GetRequiredKeyedService"
+     ],
+     "answer": 3,
+     "explain": "`GetRequiredKeyedService<T>(key)` lấy cài đặt đăng ký với key tương ứng — Strategy được chọn lúc chạy mà không cần `switch`."
+    },
+    {
+     "type": "output",
+     "q": "Decorator xếp chồng. Đoạn code sau in ra gì?",
+     "code": "INotifier n = new Upper(new Exclaim(new Basic()));\nConsole.WriteLine(n.Send(\"hi\"));\n\ninterface INotifier { string Send(string m); }\nclass Basic : INotifier { public string Send(string m) => m; }\nclass Exclaim(INotifier inner) : INotifier\n{ public string Send(string m) => inner.Send(m) + \"!\"; }\nclass Upper(INotifier inner) : INotifier\n{ public string Send(string m) => inner.Send(m).ToUpper(); }",
+     "options": [
+      "Lỗi biên dịch",
+      "hi",
+      "HI!",
+      "!HI"
+     ],
+     "answer": 2,
+     "explain": "`Upper` gọi `Exclaim` → `Basic` trả \"hi\", `Exclaim` thêm \"!\" thành \"hi!\", `Upper` viết hoa thành \"HI!\". Mỗi lớp giữ nguyên interface và thêm một hành vi."
+    },
+    {
+     "type": "output",
+     "q": "Builder validate trong `Build()`. Đoạn code sau in ra gì?",
+     "code": "try\n{\n    var mail = new EmailBuilder().Subject(\"Hoá đơn\").Build();\n    Console.WriteLine(mail);\n}\ncatch (InvalidOperationException ex) { Console.WriteLine(ex.Message); }\n\nclass EmailBuilder\n{\n    string? _to, _subject;\n    public EmailBuilder To(string v) { _to = v; return this; }\n    public EmailBuilder Subject(string v) { _subject = v; return this; }\n    public string Build() => string.IsNullOrEmpty(_to)\n        ? throw new InvalidOperationException(\"Thiếu người nhận\")\n        : $\"{_to}: {_subject}\";\n}",
+     "options": [
+      "Thiếu người nhận",
+      ": Hoá đơn",
+      "Lỗi biên dịch",
+      "Hoá đơn"
+     ],
+     "answer": 0,
+     "explain": "Không gọi `To(...)` nên `_to` null; `Build()` validate tổng thể và ném exception trước khi tạo object không hợp lệ — lợi ích chính của Builder."
+    }
+   ]
+  },
+  {
+   "day": 3,
+   "title": "Clean Architecture",
+   "cards": [
+    {
+     "title": "Vấn đề của 3 tầng truyền thống",
+     "body": "Kiến trúc UI → Business → Data Access khiến **nghiệp vụ phụ thuộc hạ tầng**: Business tham chiếu thẳng EF Core, SQL, SMTP.\n\nHệ quả: test nghiệp vụ phải có DB thật, đổi hạ tầng là sửa nghiệp vụ, entity dính attribute EF.\n\nClean Architecture **đảo** hướng đó: nghiệp vụ ở trung tâm, hạ tầng là chi tiết cắm vào."
+    },
+    {
+     "title": "Bốn tầng & dependency rule",
+     "body": "- **Domain** (trung tâm): entity, value object, aggregate, domain event, invariant. Không phụ thuộc gì.\n- **Application**: use case handler, **port** (interface như `IOrderRepository`, `IEmailSender`), DTO, validation đầu vào.\n- **Infrastructure**: EF Core, cache, email, broker — cài đặt port (**adapter**).\n- **Presentation**: endpoint, middleware, auth, **composition root**.\n\n**Dependency rule**: phụ thuộc source code chỉ hướng **vào trong**."
+    },
+    {
+     "title": "Port, adapter, composition root",
+     "body": "Application cần lưu đơn → định nghĩa port `IOrderRepository`. Infrastructure viết `EfOrderRepository : IOrderRepository`. `Program.cs` nối bằng DI:\n\n```csharp\nbuilder.Services.AddScoped<IOrderRepository, EfOrderRepository>();\n```\n\nĐây chính là **DIP**. Application không tham chiếu EF Core; test handler bằng fake, không cần DB."
+    },
+    {
+     "title": "Giữ Domain thuần & controller mỏng",
+     "body": "- Domain là C# thuần: **không** attribute EF (`[Table]`, `[Key]`), không HTTP. Cấu hình EF bằng **Fluent API** (`IEntityTypeConfiguration<T>`) ở Infrastructure.\n- Controller/endpoint **mỏng**: nhận request → gọi use case → map kết quả.\n- **Không lộ entity** ra API — dùng DTO, tránh over-posting và lộ cấu trúc nội bộ.\n- Validation hai lớp: đầu vào ở Application, **invariant** trong Domain."
+    },
+    {
+     "title": "Vertical Slice Architecture",
+     "body": "Cắt theo **tính năng** thay vì theo tầng kỹ thuật: mỗi slice (`Features/Orders/PlaceOrder`) tự chứa request, handler, validator, endpoint, truy vấn data.\n\n- Ưu: **cohesion cao**, thêm tính năng chỉ chạm một thư mục, mỗi slice chọn cách truy cập dữ liệu riêng.\n- Nhược: cần kỷ luật để tránh trùng lặp, logic nghiệp vụ rơi vãi.\n\nThực tế hay **kết hợp**: Domain project giàu + feature folder cho Application/API."
+    },
+    {
+     "title": "Repository & Unit of Work với EF Core",
+     "body": "`DbSet<T>` **đã là** repository, `DbContext` **đã là** Unit of Work.\n\n**Generic repository** bọc EF (`IRepository<T>` với `GetAll`, `Find`) là anti-pattern: che `Include`, projection, `AsNoTracking`, `ExecuteUpdate` → load thừa hoặc rò rỉ `IQueryable`.\n\nVẫn có giá trị: **repository chuyên biệt theo aggregate root** (DDD) để đóng gói cách load aggregate và giữ Domain không phụ thuộc EF; phía đọc truy vấn thẳng."
+    },
+    {
+     "title": "Khoá ranh giới & khi nào không dùng",
+     "body": "Quy tắc tầng dễ bị phá dần (ai đó thêm reference Infrastructure vào Domain). Khoá bằng **architecture test** (NetArchTest) chạy trong CI.\n\nChi phí Clean Architecture: nhiều project, file, mapping; tính năng nhỏ chạm nhiều tầng. Không đáng cho prototype, service CRUD nhỏ, tool nội bộ — một project với feature folder + `DbContext` trực tiếp là đủ."
+    },
+    {
+     "title": "Nhớ nhanh",
+     "body": "- Domain ← Application ← Infrastructure/Presentation; phụ thuộc hướng vào trong.\n- Port ở Application, adapter ở Infrastructure, nối ở composition root.\n- Domain thuần C#, Fluent API ở Infrastructure; không lộ entity ra API.\n- Vertical Slice: cohesion theo tính năng.\n- `DbSet` = repository, `DbContext` = UoW; repository theo aggregate, không generic."
+    }
+   ],
+   "questions": [
+    {
+     "type": "mcq",
+     "q": "Theo dependency rule, project **Domain** được tham chiếu tới project nào?",
+     "options": [
+      "Presentation",
+      "Không project nào trong solution",
+      "Application",
+      "Infrastructure"
+     ],
+     "answer": 1,
+     "explain": "Domain ở trung tâm, không phụ thuộc gì. Application phụ thuộc Domain; Infrastructure và Presentation phụ thuộc vào trong."
+    },
+    {
+     "type": "mcq",
+     "q": "Interface `IEmailSender` mà use case `PlaceOrder` cần nên đặt ở đâu?",
+     "options": [
+      "Domain hay Infrastructure đều như nhau",
+      "Infrastructure",
+      "Application (port)",
+      "Presentation"
+     ],
+     "answer": 2,
+     "explain": "Port do phía sử dụng (Application) định nghĩa; Infrastructure cài đặt `SmtpEmailSender`. Đặt ở Infrastructure sẽ bắt Application tham chiếu hạ tầng."
+    },
+    {
+     "type": "tf",
+     "q": "Trong Clean Architecture, nên đặt `[Table]`, `[Key]` của EF Core trực tiếp lên entity ở Domain cho tiện.",
+     "answer": false,
+     "explain": "Sai. Domain giữ C# thuần; cấu hình map bằng Fluent API (`IEntityTypeConfiguration<T>`) ở Infrastructure để Domain không phụ thuộc EF Core."
+    },
+    {
+     "type": "tf",
+     "q": "Với EF Core, `DbSet<T>` đã đóng vai trò repository và `DbContext` đã đóng vai trò Unit of Work.",
+     "answer": true,
+     "explain": "Đúng. Vì vậy generic repository bọc thêm thường thừa. Repository chuyên biệt theo aggregate vẫn hữu ích khi làm DDD/Clean."
+    },
+    {
+     "type": "mcq",
+     "q": "Nhược điểm chính của generic `IRepository<T>` bọc EF Core là gì?",
+     "options": [
+      "Bắt buộc dùng Dapper",
+      "Không đăng ký được vào DI",
+      "Không chạy được với SQL Server",
+      "Che mất `Include`, projection, `AsNoTracking`, `ExecuteUpdate` → load thừa hoặc rò rỉ `IQueryable`"
+     ],
+     "answer": 3,
+     "explain": "Lớp bọc chung không biểu đạt được nhu cầu truy vấn cụ thể. Nếu trả `IQueryable` cho tiện thì lớp bọc trở nên vô nghĩa."
+    },
+    {
+     "type": "mcq",
+     "q": "Đặc điểm nổi bật của Vertical Slice Architecture so với Clean Architecture?",
+     "options": [
+      "Cắt theo tính năng; mỗi slice tự chứa từ endpoint tới data, cohesion cao",
+      "Cắt theo tầng kỹ thuật, trừu tượng đồng đều",
+      "Không cho phép dùng EF Core",
+      "Bắt buộc dùng microservices"
+     ],
+     "answer": 0,
+     "explain": "Thêm tính năng chỉ chạm một thư mục. Đánh đổi: cần kỷ luật để tránh trùng lặp và logic nghiệp vụ rơi vãi; thường kết hợp với Domain project giàu."
+    },
+    {
+     "type": "mcq",
+     "q": "Trường hợp nào **không nên** dựng đầy đủ Clean Architecture 4 project?",
+     "options": [
+      "Sản phẩm sống nhiều năm, đổi hạ tầng thường xuyên",
+      "Hệ đặt hàng có nhiều quy tắc nghiệp vụ phức tạp",
+      "Domain có nhiều invariant cần test thuần",
+      "Tool nội bộ CRUD vài màn hình"
+     ],
+     "answer": 3,
+     "explain": "Với CRUD đơn giản, chi phí nhiều project và mapping lớn hơn lợi ích. Một project + feature folder + `DbContext` trực tiếp là đủ, nâng cấp khi domain phức tạp lên."
+    },
+    {
+     "type": "mcq",
+     "q": "Làm sao ngăn dev vô tình thêm reference từ Domain sang Infrastructure theo thời gian?",
+     "options": [
+      "Đặt tên project thật rõ",
+      "Code review là đủ",
+      "Architecture test (NetArchTest) chạy trong CI",
+      "Ghi chú trong README"
+     ],
+     "answer": 2,
+     "explain": "Architecture test biến quy tắc tầng thành test tự động, fail build khi bị vi phạm. README và review dễ bị bỏ sót."
+    },
+    {
+     "type": "fill",
+     "q": "Composition root nối port với adapter. Điền phương thức đăng ký phù hợp cho repository dùng `DbContext`:",
+     "code": "// Program.cs (Presentation)\nbuilder.Services.AddDbContext<ShopDbContext>(o => o.UseSqlServer(conn));\nbuilder.Services.___<IOrderRepository, EfOrderRepository>();",
+     "options": [
+      "AddScoped",
+      "AddKeyedSingleton",
+      "AddSingleton",
+      "AddHostedService"
+     ],
+     "answer": 0,
+     "explain": "Repository dùng `DbContext` (Scoped) nên cũng phải Scoped. Đăng ký Singleton sẽ gây captive dependency."
+    },
+    {
+     "type": "fill",
+     "q": "Cấu hình map entity ở Infrastructure, giữ Domain thuần. Điền interface:",
+     "code": "public sealed class OrderConfiguration : ___<Order>\n{\n    public void Configure(EntityTypeBuilder<Order> b)\n    {\n        b.ToTable(\"Orders\");\n        b.HasKey(o => o.Id);\n        b.OwnsOne(o => o.Total);\n    }\n}",
+     "options": [
+      "IDbContextOptions",
+      "IEntityTypeConfiguration",
+      "IEntityMapper",
+      "IModelBuilder"
+     ],
+     "answer": 1,
+     "explain": "`IEntityTypeConfiguration<T>` chứa Fluent API cho một entity, nạp bằng `ApplyConfigurationsFromAssembly`. Domain không cần biết gì về EF."
+    }
+   ]
+  },
+  {
+   "day": 4,
+   "title": "DDD",
+   "cards": [
+    {
+     "title": "Ubiquitous language",
+     "body": "**Ngôn ngữ chung** giữa dev và chuyên gia nghiệp vụ, dùng nhất quán trong lời nói, tài liệu **và code**.\n\nNghiệp vụ nói \"gửi đơn\", \"huỷ đơn\" → code có `order.Submit()`, `order.Cancel(reason)`, không phải `order.Status = 3` hay `UpdateOrder()`.\n\nKhi từ ngữ đổi nghĩa giữa các bộ phận, đó là tín hiệu của một ranh giới mô hình."
+    },
+    {
+     "title": "Bounded context & context map",
+     "body": "**Bounded context**: ranh giới mà trong đó một mô hình có nghĩa **nhất quán, duy nhất**. \"Sản phẩm\" ở Catalog (mô tả, ảnh), Inventory (tồn kho), Shipping (cân nặng) là ba mô hình khác nhau. Là ứng viên tự nhiên cho module/microservice, mỗi context sở hữu dữ liệu riêng.\n\n**Context map** mô tả quan hệ: Partnership, Shared Kernel, Customer/Supplier, Conformist, **Anti-Corruption Layer** (lớp dịch chặn mô hình xấu của upstream như ERP cũ), Open Host Service."
+    },
+    {
+     "title": "Entity vs Value Object",
+     "body": "- **Entity**: có **danh tính** (Id) và vòng đời; so sánh theo Id.\n- **Value Object**: định nghĩa bằng **giá trị**, **bất biến**, so sánh theo giá trị, **tự validate** khi tạo (`Money`, `Email`, `Address`).\n\nC#: `record` + constructor kiểm tra, không setter. EF Core: `OwnsOne/OwnsMany`, `ComplexProperty` (.NET 8+), value converter.\n\nVO chống **primitive obsession** — không truyền `decimal amount, string currency` rời rạc khắp nơi."
+    },
+    {
+     "title": "Aggregate & invariant",
+     "body": "**Aggregate** = cụm entity + VO là **đơn vị nhất quán**: mọi **invariant** đúng sau mỗi transaction. Chỉ truy cập qua **aggregate root**.\n\n```csharp\nprivate readonly List<OrderLine> _lines = new();\npublic IReadOnlyList<OrderLine> Lines => _lines.AsReadOnly();\npublic void AddLine(...) { /* kiểm tra rồi mới thêm */ }\n```\n\nQuy tắc: giữ aggregate **nhỏ**; tham chiếu aggregate khác **bằng Id**; một transaction sửa **một** aggregate — nhất quán giữa aggregate dùng domain event."
+    },
+    {
+     "title": "Domain event",
+     "body": "Sự kiện nghiệp vụ **đã xảy ra**, đặt tên thì quá khứ: `OrderSubmitted`. Aggregate ghi nhận event, dispatch sau.\n\n- Dispatch trước commit: nhất quán mạnh nhưng transaction dài.\n- Sau commit: có thể mất side effect nếu lỗi.\n- Bền nhất: lưu vào **outbox** cùng transaction, handler idempotent.\n\n**Domain event** nội bộ một context; **integration event** đi qua broker giữa service — hợp đồng công khai, dữ liệu đơn giản, cần versioning."
+    },
+    {
+     "title": "Domain service",
+     "body": "Quy tắc nghiệp vụ **không thuộc tự nhiên** về một entity nào — thường liên quan **nhiều aggregate** hoặc cần thông tin ngoài. VD chuyển tiền giữa hai `Account`.\n\nDomain service: **stateless**, đặt tên theo ngôn ngữ chung, nằm ở tầng **Domain**.\n\nKhác **application service/handler**: điều phối use case (load, gọi domain, lưu, gửi email) — không chứa quy tắc nghiệp vụ."
+    },
+    {
+     "title": "Anemic vs rich domain model",
+     "body": "**Anemic**: entity chỉ có getter/setter, logic ở service → ai cũng set `Status` được, invariant không được bảo vệ, logic trùng lặp.\n\n**Rich**: hành vi + kiểm tra nằm trong aggregate (`private set`, method nghiệp vụ) → object **luôn hợp lệ**, test thuần không cần mock.\n\nAnemic vẫn chấp nhận được cho phần CRUD đơn giản không có quy tắc (supporting/generic subdomain)."
+    },
+    {
+     "title": "Nhớ nhanh",
+     "body": "- Ngôn ngữ chung xuất hiện trong code.\n- Bounded context = ranh giới mô hình; ACL chặn mô hình lạ.\n- Entity theo Id; Value Object theo giá trị, bất biến.\n- Aggregate nhỏ, tham chiếu bằng Id, một transaction một aggregate.\n- Domain event + outbox; rich model bảo vệ invariant."
+    }
+   ],
+   "questions": [
+    {
+     "type": "mcq",
+     "q": "Đối tượng nào nên mô hình hoá là **Value Object**?",
+     "options": [
+      "`Money` gồm số tiền và loại tiền tệ",
+      "`Customer` có mã khách và lịch sử mua hàng",
+      "`Account` ngân hàng",
+      "`Order` có mã đơn và trạng thái thay đổi theo thời gian"
+     ],
+     "answer": 0,
+     "explain": "`Money` định nghĩa hoàn toàn bằng giá trị, bất biến, so sánh theo giá trị. Các lựa chọn còn lại có danh tính và vòng đời nên là entity."
+    },
+    {
+     "type": "mcq",
+     "q": "Tích hợp với ERP cũ có mô hình dữ liệu rối, mã lỗi lạ. Mẫu context map nào giúp mô hình đó không \"lây\" vào domain của bạn?",
+     "options": [
+      "Conformist",
+      "Separate Ways",
+      "Shared Kernel",
+      "Anti-Corruption Layer"
+     ],
+     "answer": 3,
+     "explain": "ACL là lớp adapter + translator: mọi khái niệm lạ dừng ở đó, bên trong chỉ thấy mô hình của mình. Conformist là chấp nhận nguyên mô hình upstream."
+    },
+    {
+     "type": "tf",
+     "q": "Nên để aggregate `Order` giữ tham chiếu object đầy đủ tới aggregate `Customer` để tiện truy cập.",
+     "answer": false,
+     "explain": "Sai. Tham chiếu aggregate khác bằng Id (`CustomerId`) để không vô tình load/sửa aggregate khác và giữ ranh giới transaction rõ ràng."
+    },
+    {
+     "type": "tf",
+     "q": "Integration event là hợp đồng công khai giữa các service nên cần chứa dữ liệu đơn giản và có versioning.",
+     "answer": true,
+     "explain": "Đúng. Domain event nội bộ một context có thể dùng kiểu domain; integration event đi qua broker nên phải ổn định, tuần tự hoá được và tương thích ngược."
+    },
+    {
+     "type": "mcq",
+     "q": "Quy tắc \"chuyển tiền giữa hai tài khoản\" nên đặt ở đâu?",
+     "options": [
+      "Repository",
+      "Domain service `TransferService` stateless ở tầng Domain",
+      "Controller",
+      "Trong `Account.Transfer(Account other)`"
+     ],
+     "answer": 1,
+     "explain": "Quy tắc liên quan hai aggregate, không thuộc riêng tài khoản nào; domain service giữ logic nghiệp vụ trong Domain thay vì rò ra handler/controller."
+    },
+    {
+     "type": "mcq",
+     "q": "Dấu hiệu rõ nhất của **anemic domain model**?",
+     "options": [
+      "Dùng value object cho `Email`",
+      "Aggregate phát domain event",
+      "Entity chỉ có `public get; set;`, mọi quy tắc nằm trong service",
+      "Entity có method `Submit()` kiểm tra trạng thái"
+     ],
+     "answer": 2,
+     "explain": "Khi entity chỉ là túi dữ liệu, bất kỳ ai cũng có thể đặt trạng thái sai và invariant không được bảo vệ."
+    },
+    {
+     "type": "mcq",
+     "q": "Vì sao nên giữ aggregate **nhỏ**?",
+     "options": [
+      "Để EF Core sinh ít bảng hơn",
+      "Vì DDD cấm aggregate có hơn 2 entity",
+      "Aggregate lớn load nặng, nhiều xung đột concurrency, transaction dài",
+      "Để dễ dùng generic repository"
+     ],
+     "answer": 2,
+     "explain": "Toàn bộ aggregate được load và khoá lạc quan trên root; càng lớn càng dễ va chạm. Nhất quán giữa aggregate dùng domain event + eventual consistency."
+    },
+    {
+     "type": "fill",
+     "q": "Không để code bên ngoài sửa trực tiếp danh sách dòng đơn. Điền kiểu trả về:",
+     "code": "public sealed class Order\n{\n    private readonly List<OrderLine> _lines = new();\n    public ___ Lines => _lines.AsReadOnly();\n\n    public void AddLine(Guid productId, int qty, Money price) { /* kiểm tra invariant */ }\n}",
+     "options": [
+      "OrderLine[]",
+      "IReadOnlyList<OrderLine>",
+      "List<OrderLine>",
+      "ICollection<OrderLine>"
+     ],
+     "answer": 1,
+     "explain": "Lộ `IReadOnlyList` buộc mọi thay đổi đi qua method của aggregate root (`AddLine`) nơi invariant được kiểm tra. `List`/`ICollection` cho phép `Add` thẳng."
+    },
+    {
+     "type": "output",
+     "q": "Value Object bằng `record`. Đoạn code sau in ra gì?",
+     "code": "var a = new Money(100, \"VND\");\nvar b = new Money(100, \"VND\");\nConsole.WriteLine($\"{a == b} {ReferenceEquals(a, b)}\");\n\npublic sealed record Money(decimal Amount, string Currency);",
+     "options": [
+      "False True",
+      "False False",
+      "True True",
+      "True False"
+     ],
+     "answer": 3,
+     "explain": "`record` so sánh theo giá trị nên `a == b` là `True`, dù là hai object khác nhau (`ReferenceEquals` là `False`). Đúng ngữ nghĩa Value Object."
+    },
+    {
+     "type": "output",
+     "q": "Aggregate bảo vệ invariant. Đoạn code sau in ra gì?",
+     "code": "var order = new Order();\ntry\n{\n    order.Submit();\n}\ncatch (InvalidOperationException ex) { Console.Write(ex.Message + \" \"); }\norder.AddLine(\"P1\");\norder.Submit();\nConsole.Write(order.Status);\n\nclass Order\n{\n    private readonly List<string> _lines = new();\n    public string Status { get; private set; } = \"Draft\";\n    public void AddLine(string p) => _lines.Add(p);\n    public void Submit()\n    {\n        if (_lines.Count == 0) throw new InvalidOperationException(\"Đơn trống\");\n        Status = \"Submitted\";\n    }\n}",
+     "options": [
+      "Đơn trống Submitted",
+      "Submitted",
+      "Đơn trống Draft",
+      "Draft"
+     ],
+     "answer": 0,
+     "explain": "Lần `Submit` đầu bị chặn vì chưa có dòng; sau `AddLine` thì `Submit` thành công. `Status` có `private set` nên chỉ đổi qua method nghiệp vụ — rich model."
+    }
+   ]
+  },
+  {
+   "day": 5,
+   "title": "CQRS & MediatR",
+   "cards": [
+    {
+     "title": "Từ CQS đến CQRS",
+     "body": "- **CQS** (mức method): một method hoặc **thay đổi trạng thái** (command), hoặc **trả dữ liệu** (query), không làm cả hai.\n- **CQRS** (mức kiến trúc): tách **mô hình ghi** khỏi **mô hình đọc**.\n\nCommand: đi qua aggregate, kiểm tra invariant, transaction, trả tối thiểu (Id). Query: projection/Dapper sang DTO tối ưu cho màn hình, **không side effect**.\n\nLý do: đọc và ghi có nhu cầu khác hẳn — một mô hình phục vụ cả hai sẽ thoả hiệp cả hai."
+    },
+    {
+     "title": "Các mức độ CQRS",
+     "body": "1. **Cùng DB, khác code path** — mặc định hợp lý.\n2. **Read model trong cùng DB** (view, bảng phẳng).\n3. **Read DB riêng** đồng bộ qua outbox/CDC → **eventual consistency**.\n4. Thêm **event sourcing**.\n\nCQRS **không** bắt buộc MediatR, hai DB hay event sourcing. Chọn mức thấp nhất đáp ứng nhu cầu đo được.\n\nRead DB riêng → xử lý \"vừa tạo mà danh sách chưa thấy\": command trả dữ liệu đã tạo, đọc từ write DB một lúc, UX \"đang xử lý\"."
+    },
+    {
+     "title": "MediatR cơ bản",
+     "body": "Mỗi use case = một **request** (`IRequest<TResponse>`) + một **handler**. Endpoint chỉ gửi:\n\n```csharp\napp.MapPost(\"/products\", (CreateProductCommand cmd, ISender sender, CancellationToken ct)\n    => sender.Send(cmd, ct));\n```\n\nNhược: thêm gián tiếp (khó Go to definition), dễ lạm dụng request lồng nhau, giấy phép thương mại từ bản 13. Thay thế: inject handler trực tiếp, tự viết `ICommandHandler<,>` + decorator."
+    },
+    {
+     "title": "Pipeline behavior",
+     "body": "`IPipelineBehavior<TRequest, TResponse>` bọc quanh handler — như **middleware ở mức use case**. Mỗi behavior làm việc trước/sau rồi gọi `next()`.\n\n```csharp\npublic async Task<TResponse> Handle(TRequest req,\n    RequestHandlerDelegate<TResponse> next, CancellationToken ct)\n{\n    var sw = Stopwatch.StartNew();\n    var res = await next();\n    logger.LogInformation(\"Xong {Req} trong {Ms} ms\", typeof(TRequest).Name, sw.ElapsedMilliseconds);\n    return res;\n}\n```"
+    },
+    {
+     "title": "Thứ tự behavior",
+     "body": "Thứ tự đăng ký `AddOpenBehavior` = thứ tự bọc (đăng ký trước = ngoài cùng):\n\n1. **Logging/metrics** ngoài cùng — ghi nhận mọi kết quả, kể cả lỗi validation.\n2. **Authorization** — chặn sớm.\n3. **Validation** (FluentValidation) — **trước** khi mở transaction.\n4. **Transaction** sát handler — giữ transaction ngắn; chỉ áp cho command (marker `ICommand<T>`).\n\nValidation lỗi → `ValidationException` → `IExceptionHandler` map thành **400** ProblemDetails."
+    },
+    {
+     "title": "Validation hai lớp",
+     "body": "- **Đầu vào** (định dạng, bắt buộc, độ dài): FluentValidation trong pipeline → **400** kèm lỗi theo field.\n- **Invariant nghiệp vụ** (đơn đã gửi không thêm dòng): trong aggregate/value object, luôn kiểm tra dù gọi từ đâu → **409/422**.\n\nKhông dựa vào validation đầu vào để bảo vệ invariant — job nền hay consumer có thể gọi domain mà không qua pipeline."
+    },
+    {
+     "title": "Exception hay Result?",
+     "body": "- **Exception**: cho lỗi **bất thường/kỹ thuật** (DB sập, bug). Lỗi nghiệp vụ dự kiến mà dùng exception thì chữ ký method \"nói dối\", tốn chi phí stack trace.\n- **Result pattern**: `Result<T>` với `IsSuccess`, `Error` — chữ ký trung thực, caller buộc phải xử lý, gom được nhiều lỗi. Đổi lại code dài hơn.\n\nQuan trọng nhất: **nhất quán** và map ra **ProblemDetails** với mã lỗi ổn định ở **một chỗ**."
+    },
+    {
+     "title": "Nhớ nhanh",
+     "body": "- CQS mức method; CQRS mức kiến trúc.\n- Command qua aggregate + transaction; query projection, không side effect.\n- CQRS không bắt buộc MediatR, hai DB, event sourcing.\n- Pipeline: Logging → Auth → Validation → Transaction → Handler.\n- Đầu vào → 400; invariant → 409/422.\n- Exception cho bất thường; Result cho lỗi nghiệp vụ dự kiến."
+    }
+   ],
+   "questions": [
+    {
+     "type": "tf",
+     "q": "Áp dụng CQRS bắt buộc phải có hai database riêng cho đọc và ghi.",
+     "answer": false,
+     "explain": "Sai. Mức cơ bản nhất là cùng DB, chỉ tách code path đọc/ghi. Read DB riêng (eventual consistency) chỉ khi có nhu cầu đo được."
+    },
+    {
+     "type": "mcq",
+     "q": "Phía **query** trong CQRS nên làm gì?",
+     "options": [
+      "Load aggregate đầy đủ rồi map sang DTO",
+      "Mở transaction và cập nhật bộ đếm lượt xem",
+      "Projection/Dapper thẳng sang DTO, không side effect",
+      "Gọi command handler để lấy dữ liệu"
+     ],
+     "answer": 2,
+     "explain": "Query trả DTO tối ưu cho màn hình và không thay đổi trạng thái. Load aggregate là việc của phía command để kiểm tra invariant."
+    },
+    {
+     "type": "mcq",
+     "q": "Thứ tự pipeline behavior hợp lý nhất (từ ngoài vào trong)?",
+     "options": [
+      "Validation → Transaction → Logging",
+      "Transaction → Validation → Logging",
+      "Transaction → Logging → Validation",
+      "Logging → Validation → Transaction"
+     ],
+     "answer": 3,
+     "explain": "Logging ngoài cùng ghi nhận mọi kết quả kể cả lỗi validation; validation chạy trước để không mở transaction cho request sai; transaction sát handler để ngắn nhất."
+    },
+    {
+     "type": "mcq",
+     "q": "Đơn đã `Submitted` mà người dùng gọi \"thêm dòng\". Kiểm tra này nên nằm ở đâu?",
+     "options": [
+      "Trigger trong SQL Server",
+      "Trong aggregate `Order` (invariant nghiệp vụ)",
+      "Controller",
+      "FluentValidation trong pipeline"
+     ],
+     "answer": 1,
+     "explain": "Đây là invariant phụ thuộc trạng thái aggregate, phải được bảo vệ dù gọi từ API, job hay consumer. Validation đầu vào chỉ kiểm tra định dạng, bắt buộc."
+    },
+    {
+     "type": "tf",
+     "q": "Result pattern phù hợp cho lỗi nghiệp vụ dự kiến; exception phù hợp cho lỗi bất thường/kỹ thuật.",
+     "answer": true,
+     "explain": "Đúng. Result làm chữ ký trung thực và không tốn stack trace; exception dành cho tình huống không nên xảy ra. Điều quan trọng là nhất quán và map ra ProblemDetails ở một chỗ."
+    },
+    {
+     "type": "mcq",
+     "q": "Read DB riêng cập nhật qua outbox. Người dùng vừa tạo đơn nhưng danh sách chưa thấy. Cách xử lý **không** phù hợp?",
+     "options": [
+      "Bọc ghi write DB và read DB trong distributed transaction (2PC)",
+      "Đọc từ write DB cho chính người vừa ghi trong một khoảng ngắn",
+      "Command trả dữ liệu đã tạo để UI tự chèn vào danh sách",
+      "Hiển thị trạng thái \"đang xử lý\""
+     ],
+     "answer": 0,
+     "explain": "2PC đi ngược mục đích tách read model và gây lock, phụ thuộc chéo. Read-your-own-writes được xử lý ở UX, dữ liệu trả về hoặc đọc tạm từ write DB."
+    },
+    {
+     "type": "mcq",
+     "q": "Ánh xạ HTTP nào hợp lý: lỗi validation đầu vào và vi phạm quy tắc nghiệp vụ?",
+     "options": [
+      "500 và 500",
+      "400 và 409/422",
+      "404 và 400",
+      "401 và 403"
+     ],
+     "answer": 1,
+     "explain": "Đầu vào sai định dạng → 400 kèm lỗi theo field; dữ liệu hợp lệ nhưng vi phạm quy tắc nghiệp vụ → 409 hoặc 422. 500 chỉ dành cho lỗi ngoài dự kiến."
+    },
+    {
+     "type": "fill",
+     "q": "Đăng ký behavior chung cho mọi request trong MediatR:",
+     "code": "builder.Services.AddMediatR(cfg =>\n{\n    cfg.RegisterServicesFromAssemblyContaining<CreateProductHandler>();\n    cfg.___(typeof(LoggingBehavior<,>));\n    cfg.___(typeof(ValidationBehavior<,>));\n});",
+     "options": [
+      "AddOpenBehavior",
+      "AddDecorator",
+      "AddMiddleware",
+      "UseBehavior"
+     ],
+     "answer": 0,
+     "explain": "`AddOpenBehavior` đăng ký generic mở `<,>` cho mọi request; thứ tự đăng ký là thứ tự bọc, nên Logging đăng ký trước sẽ ở ngoài cùng."
+    },
+    {
+     "type": "output",
+     "q": "Mô phỏng pipeline behavior (đăng ký trước = ngoài cùng). Code in ra gì?",
+     "code": "var log = new List<string>();\nFunc<string> handler = () => { log.Add(\"H\"); return \"ok\"; };\nFunc<string, Func<string>, Func<string>> behavior = (name, next) => () =>\n{\n    log.Add(name + \">\");\n    var r = next();\n    log.Add(\"<\" + name);\n    return r;\n};\nvar pipeline = behavior(\"Log\", behavior(\"Val\", handler));\npipeline();\nConsole.WriteLine(string.Join(\" \", log));",
+     "options": [
+      "H Log> Val> <Val <Log",
+      "Val> Log> H <Log <Val",
+      "Log> Val> <Val <Log H",
+      "Log> Val> H <Val <Log"
+     ],
+     "answer": 3,
+     "explain": "Behavior ngoài cùng (`Log`) chạy phần \"trước\" đầu tiên và phần \"sau\" cuối cùng, giống middleware. Handler nằm ở giữa."
+    },
+    {
+     "type": "output",
+     "q": "Result pattern đơn giản. Đoạn code sau in ra gì?",
+     "code": "var results = new[] { Submit(0), Submit(3) };\nConsole.WriteLine(string.Join(\" | \", results.Select(r => r.IsSuccess ? \"OK\" : r.Error)));\n\nResult Submit(int lines) =>\n    lines == 0 ? new Result(false, \"Order.Empty\") : new Result(true, \"\");\n\nrecord Result(bool IsSuccess, string Error);",
+     "options": [
+      "OK | Order.Empty",
+      "Order.Empty | Order.Empty",
+      "Order.Empty | OK",
+      "OK | OK"
+     ],
+     "answer": 2,
+     "explain": "Đơn 0 dòng trả `Result` thất bại với mã lỗi ổn định `Order.Empty` thay vì ném exception; đơn 3 dòng thành công. Caller buộc phải kiểm tra `IsSuccess`."
+    }
+   ]
+  },
+  {
+   "day": 6,
+   "title": "Monolith vs Microservices",
+   "cards": [
+    {
+     "title": "Ba kiểu kiến trúc triển khai",
+     "body": "| | Monolith | Modular monolith | Microservices |\n|---|---|---|---|\n| Deploy | 1 | 1 | Nhiều |\n| Ranh giới | Mờ | Rõ, cưỡng chế | Rõ (qua mạng) |\n| Dữ liệu | JOIN tự do | Schema/module | DB/service |\n\n**Modular monolith**: một khối deploy, bên trong chia module theo **bounded context**, ranh giới cưỡng chế như service riêng — lấy lợi ích tổ chức code mà không trả chi phí hệ phân tán."
+    },
+    {
+     "title": "Quy tắc ranh giới module",
+     "body": "1. Module = bounded context (`Ordering`, `Billing`), không phải `Controllers`, `Services`.\n2. Mỗi module có **API công khai nhỏ** (`*.Contracts`); còn lại `internal`.\n3. Chỉ tham chiếu `Contracts` của module khác.\n4. Mỗi module **sở hữu dữ liệu**: schema + `DbContext` riêng, **không JOIN chéo**.\n5. Không chia sẻ entity domain; `Shared` thật mỏng.\n\nCưỡng chế bằng **architecture test** trong CI."
+    },
+    {
+     "title": "Giao tiếp giữa module",
+     "body": "- **Đồng bộ**: gọi interface trong `Contracts` (`ICatalogModule.GetProductAsync`), trả DTO — khi cần câu trả lời ngay. Coupling cao hơn.\n- **Bất đồng bộ**: **integration event** qua event bus in-process (`OrderPlaced` → Billing tạo hoá đơn) — bên gửi không biết ai nghe; lưu **outbox** cùng transaction, handler **idempotent**.\n\nTách thành microservice sau này chỉ cần đổi transport (HTTP/gRPC client, RabbitMQ)."
+    },
+    {
+     "title": "Microservices: định nghĩa & lợi ích",
+     "body": "Nhiều service nhỏ, mỗi service **deploy độc lập**, **sở hữu dữ liệu riêng**, quanh một bounded context, thường do một team sở hữu.\n\nLợi ích: deploy độc lập, team tự chủ (**luật Conway**), scale độc lập, cô lập lỗi, đa công nghệ.\n\nPhải deploy A cùng B, dùng chung DB, gọi đồng bộ chuỗi dài → **distributed monolith**: chịu mọi chi phí phân tán mà không có lợi ích."
+    },
+    {
+     "title": "Chi phí của microservices",
+     "body": "- Mạng chậm và lỗi → timeout, retry, circuit breaker, idempotency.\n- Mất ACID xuyên service → saga, outbox, eventual consistency; không JOIN được.\n- Vận hành: N pipeline, tracing, log tập trung, Kubernetes.\n- Contract test, versioning API/event.\n- Độ trễ cộng dồn: 4 service gọi tuần tự, mỗi cái khả dụng 99,9% → tổng ≈ 99,6%."
+    },
+    {
+     "title": "Khi nào KHÔNG dùng microservices",
+     "body": "- Team nhỏ, sản phẩm giai đoạn đầu, domain chưa rõ (ranh giới sẽ sai, sửa rất đắt).\n- Chưa có CI/CD, container, observability.\n- Nghiệp vụ cần nhất quán mạnh xuyên vùng.\n- Lý do chỉ là \"công nghệ hot\".\n\n**Monolith first**: bắt đầu modular monolith, tách khi có lý do đo được (hồ sơ tải khác, team riêng, yêu cầu cô lập như PCI DSS). Tách dần bằng **Strangler Fig**: gateway (YARP) chuyển từng route sang service mới."
+    },
+    {
+     "title": "ADR – Architecture Decision Record",
+     "body": "Tài liệu ngắn trong repo (`docs/adr/0001-...md`) ghi **một quyết định kiến trúc khó đảo ngược**: bối cảnh (có số liệu) → các lựa chọn với ưu/nhược thật → quyết định → **hệ quả tiêu cực chấp nhận** → **điều kiện xem xét lại**.\n\nĐánh số, **không sửa** sau khi Accepted — đổi quyết định thì viết ADR mới \"supersedes\". Không cần ADR cho chọn thư viện log."
+    },
+    {
+     "title": "Nhớ nhanh",
+     "body": "- Modular monolith: một deploy, `Contracts` public, còn lại `internal`, schema riêng.\n- Giao tiếp: interface (đồng bộ) hoặc integration event + outbox.\n- Microservices = deploy độc lập + sở hữu dữ liệu.\n- Distributed monolith = tệ nhất của cả hai.\n- Monolith first; tách bằng Strangler Fig.\n- ADR: bối cảnh → lựa chọn → quyết định → hệ quả → điều kiện xem xét lại."
+    }
+   ],
+   "questions": [
+    {
+     "type": "mcq",
+     "q": "Trong modular monolith, module `Ordering` cần thông tin sản phẩm của `Catalog`. Cách đúng?",
+     "options": [
+      "Tham chiếu project `Catalog` để dùng `CatalogDbContext`",
+      "Copy entity `Product` sang Ordering",
+      "Gọi `ICatalogModule` trong project `Catalog.Contracts`, nhận DTO",
+      "JOIN thẳng sang bảng `catalog.Products` trong query của Ordering"
+     ],
+     "answer": 2,
+     "explain": "Module chỉ phụ thuộc API công khai (`Contracts`) của module khác. JOIN chéo schema hay dùng `DbContext` của module khác phá vỡ ranh giới sở hữu dữ liệu."
+    },
+    {
+     "type": "mcq",
+     "q": "Dấu hiệu rõ nhất của **distributed monolith**?",
+     "options": [
+      "Mỗi service có DB riêng",
+      "Mỗi team sở hữu một service",
+      "Service giao tiếp qua message broker",
+      "Sửa service A bắt buộc phải deploy cùng service B, các service dùng chung database"
+     ],
+     "answer": 3,
+     "explain": "Microservices có giá trị vì deploy độc lập. Ghép chặt về deploy và dữ liệu nghĩa là chịu chi phí phân tán mà không có lợi ích."
+    },
+    {
+     "type": "tf",
+     "q": "Với team 5 người làm sản phẩm mới, domain chưa ổn định, modular monolith thường là lựa chọn hợp lý hơn microservices.",
+     "answer": true,
+     "explain": "Đúng. Ranh giới domain chưa rõ nên tách service sẽ sai, và sửa ranh giới giữa service đắt hơn nhiều so với refactor trong monolith. Monolith first."
+    },
+    {
+     "type": "tf",
+     "q": "Sau khi ADR được Accepted, nếu đổi quyết định thì sửa trực tiếp nội dung ADR đó.",
+     "answer": false,
+     "explain": "Sai. ADR bất biến sau khi accepted để giữ lịch sử lý do. Đổi quyết định thì viết ADR mới và ghi \"supersedes ADR-00X\"."
+    },
+    {
+     "type": "mcq",
+     "q": "Muốn tách dần phần thanh toán khỏi monolith mà không \"big bang rewrite\". Pattern nào?",
+     "options": [
+      "Strangler Fig — gateway định tuyến từng route sang service mới",
+      "Shared database giữa monolith và service mới",
+      "Distributed transaction",
+      "Copy toàn bộ code sang repo mới rồi tắt monolith"
+     ],
+     "answer": 0,
+     "explain": "Strangler Fig đặt proxy (vd YARP) phía trước, chuyển `/payments/*` sang service mới, phần còn lại vẫn vào monolith; monolith co dần."
+    },
+    {
+     "type": "mcq",
+     "q": "Lý do nào **chính đáng** để tách một module thành microservice?",
+     "options": [
+      "Team mới 3 người muốn thử Kubernetes",
+      "Module có hồ sơ tải khác hẳn và cần scale riêng, hoặc cần cô lập theo PCI DSS",
+      "Muốn mỗi class nằm một repo",
+      "Microservices đang là xu hướng"
+     ],
+     "answer": 1,
+     "explain": "Tách khi có lý do đo được: tải khác biệt, team riêng bị nghẽn release chung, yêu cầu cô lập bảo mật/tuân thủ."
+    },
+    {
+     "type": "mcq",
+     "q": "Module Ordering đặt đơn xong cần Billing tạo hoá đơn, và Ordering không cần biết ai xử lý. Nên dùng gì?",
+     "options": [
+      "Ordering gọi trực tiếp class nội bộ của Billing",
+      "Gộp hai module thành một DbContext",
+      "Billing đọc bảng orders mỗi phút",
+      "Integration event `OrderPlaced` (lưu outbox) + handler idempotent ở Billing"
+     ],
+     "answer": 3,
+     "explain": "Integration event giảm coupling: bên gửi chỉ thông báo \"đã xảy ra\". Outbox chống mất event khi crash; handler idempotent vì có thể nhận trùng."
+    },
+    {
+     "type": "mcq",
+     "q": "Phần nào làm một ADR nghe \"Senior\" nhất?",
+     "options": [
+      "Hệ quả tiêu cực chấp nhận và điều kiện cụ thể để xem xét lại",
+      "Một lựa chọn duy nhất được phân tích kỹ",
+      "Chỉ ghi quyết định cuối cùng cho gọn",
+      "Liệt kê công nghệ mới nhất"
+     ],
+     "answer": 0,
+     "explain": "Thể hiện bạn hiểu đánh đổi và biết khi nào bối cảnh thay đổi. ADR tốt cần ít nhất 2–3 lựa chọn thật, không dựng \"người rơm\"."
+    },
+    {
+     "type": "output",
+     "q": "4 service gọi tuần tự, mỗi service khả dụng 99,9%. Đoạn code sau in ra gì?",
+     "code": "double availability = Math.Pow(0.999, 4);\nConsole.WriteLine(availability.ToString(\"P1\", System.Globalization.CultureInfo.InvariantCulture));",
+     "options": [
+      "96.0 %",
+      "99.6 %",
+      "99.9 %",
+      "99.0 %"
+     ],
+     "answer": 1,
+     "explain": "0,999⁴ ≈ 0,996 → 99,6%. Gọi đồng bộ chuỗi dài nhân rủi ro: khả dụng tổng thấp hơn từng service, thêm vài giờ downtime mỗi năm nếu không có fallback."
+    },
+    {
+     "type": "output",
+     "q": "Event bus in-process gọi mọi handler đã đăng ký; handler Billing idempotent. Code in ra gì?",
+     "code": "var invoices = new HashSet<int>();\nvar emails = new List<int>();\nvar handlers = new List<Action<int>>\n{\n    id => { if (!invoices.Add(id)) return; },\n    id => emails.Add(id)\n};\nforeach (var orderId in new[] { 1, 2, 1 })\n    foreach (var h in handlers) h(orderId);\nConsole.WriteLine($\"{invoices.Count} {emails.Count}\");",
+     "options": [
+      "3 2",
+      "3 3",
+      "2 3",
+      "2 2"
+     ],
+     "answer": 2,
+     "explain": "Event của đơn 1 bị giao lại (at-least-once). Handler hoá đơn idempotent nên chỉ có 2 hoá đơn; handler email không idempotent nên gửi 3 lần — lý do mọi handler cần chống trùng."
+    }
+   ]
+  },
+  {
+   "day": 7,
+   "title": "Ôn tập",
+   "cards": [
+    {
+     "title": "Ôn tập: nói bằng đánh đổi",
+     "body": "Tuần 4 là kiến trúc — không có đáp án đúng tuyệt đối. Senior trả lời theo khung:\n\n1. **Hỏi lại bối cảnh**: team bao nhiêu người, tải, độ phức tạp nghiệp vụ, thời hạn, năng lực DevOps.\n2. **Nêu lựa chọn** và đánh đổi của từng cái.\n3. **Quyết định** + lý do.\n4. **Điều kiện xem xét lại**.\n\n\"Tuỳ bối cảnh\" chỉ là câu mở đầu — phải nói tiếp tuỳ vào **cái gì**."
+    },
+    {
+     "title": "Startup 5 dev: thiết kế gì?",
+     "body": "- **Modular monolith**: domain chưa ổn định, cần ra mắt nhanh.\n- Module theo bounded context (Catalog, Ordering, Payment), mỗi module có `Contracts`, schema riêng, giao tiếp qua interface hoặc event + outbox.\n- Ordering phức tạp → rich domain model; Catalog CRUD → `DbContext` trực tiếp, không ép DDD.\n- CQRS mức 1 + pipeline behavior.\n- Architecture test, ADR; tách bằng Strangler Fig khi có lý do."
+    },
+    {
+     "title": "Refactor class 2.000 dòng",
+     "body": "1. **Lưới an toàn**: characterization test ghi lại hành vi hiện tại.\n2. Tìm các **lý do thay đổi** (SRP) → tách class/handler.\n3. Đẩy **invariant vào entity**, bỏ setter public.\n4. `switch` theo loại → **Strategy**; side effect → **domain event**.\n5. **Từng bước nhỏ**, mỗi PR test xanh, deploy được.\n\nKhông big bang rewrite — rủi ro cao nhất."
+    },
+    {
+     "title": "Order và tồn kho: một transaction?",
+     "body": "Theo DDD, `Order` và `StockItem` là **hai aggregate** (vòng đời, tần suất cập nhật khác nhau). Một transaction sửa một aggregate:\n\n`OrderPlaced` → handler giữ kho → thất bại thì `StockReservationFailed` → huỷ đơn (saga/bù trừ).\n\nĐánh đổi: eventual consistency, cửa sổ bán vượt kho nhỏ. Flash sale không chấp nhận được → trừ kho đồng bộ cùng transaction khi cùng DB — **ngoại lệ có chủ đích, ghi ADR**."
+    },
+    {
+     "title": "Phân biệt nhanh các khái niệm dễ nhầm",
+     "body": "- **DIP** nguyên tắc / **DI** kỹ thuật / **container** công cụ.\n- **Adapter** đổi interface / **Decorator** thêm hành vi / **Proxy** kiểm soát truy cập / **Facade** đơn giản hoá.\n- **Bounded context**: ranh giới mô hình & ngôn ngữ (chiến lược), chứa nhiều aggregate. **Aggregate**: ranh giới nhất quán transaction (chiến thuật).\n- **Domain event** nội bộ / **integration event** hợp đồng công khai."
+    },
+    {
+     "title": "Nhớ nhanh",
+     "body": "- Trả lời kiến trúc: bối cảnh → lựa chọn → quyết định → điều kiện xem xét lại.\n- Startup nhỏ → modular monolith, monolith first.\n- Refactor: test trước, từng bước nhỏ, không rewrite.\n- Một transaction một aggregate; ngoại lệ ghi ADR.\n- Generic repository trên EF Core thường thừa.\n- Pipeline: Logging → Auth → Validation → Transaction → Handler."
+    }
+   ],
+   "questions": [
+    {
+     "type": "mcq",
+     "q": "Startup 5 dev, sản phẩm mới, cần ra mắt trong 3 tháng. Kiến trúc triển khai hợp lý nhất?",
+     "options": [
+      "Modular monolith theo bounded context",
+      "Monolith một project, mọi bảng JOIN tự do",
+      "8 microservices + Kubernetes ngay từ đầu",
+      "Serverless cho từng endpoint"
+     ],
+     "answer": 0,
+     "explain": "Domain chưa ổn định và team nhỏ: modular monolith cho ranh giới rõ mà không trả chi phí phân tán, vẫn có đường tách service sau này."
+    },
+    {
+     "type": "mcq",
+     "q": "Refactor class `OrderService` 2.000 dòng đang chạy production. Bước **đầu tiên**?",
+     "options": [
+      "Đổi tên các method cho dễ đọc",
+      "Tách ngay thành 5 microservice",
+      "Viết lại từ đầu theo Clean Architecture",
+      "Viết characterization test ghi lại hành vi hiện tại"
+     ],
+     "answer": 3,
+     "explain": "Cần lưới an toàn trước khi thay đổi. Sau đó tách theo lý do thay đổi từng bước nhỏ; big bang rewrite là rủi ro cao nhất."
+    },
+    {
+     "type": "mcq",
+     "q": "Phân biệt **bounded context** và **aggregate**?",
+     "options": [
+      "Aggregate chứa nhiều bounded context",
+      "Bounded context chỉ dùng trong microservices",
+      "Bounded context là ranh giới mô hình/ngôn ngữ (chứa nhiều aggregate); aggregate là ranh giới nhất quán transaction",
+      "Hai tên gọi của cùng một khái niệm"
+     ],
+     "answer": 2,
+     "explain": "Bounded context ở cấp chiến lược, thường ứng với module/service/team. Aggregate ở cấp chiến thuật, bảo vệ invariant qua aggregate root."
+    },
+    {
+     "type": "tf",
+     "q": "Theo DDD, khi đặt hàng nên luôn sửa cả `Order` và `StockItem` trong cùng một transaction để đảm bảo nhất quán.",
+     "answer": false,
+     "explain": "Sai. Mặc định một transaction một aggregate, nhất quán qua domain event/saga. Trừ kho đồng bộ chỉ là ngoại lệ có chủ đích (flash sale) và nên ghi ADR."
+    },
+    {
+     "type": "tf",
+     "q": "Trong MediatR pipeline, validation nên chạy trước transaction behavior.",
+     "answer": true,
+     "explain": "Đúng. Request sai bị trả 400 trước khi mở transaction, tiết kiệm tài nguyên. Transaction đặt sát handler để ngắn nhất."
+    },
+    {
+     "type": "mcq",
+     "q": "`switch (order.PaymentMethod)` lặp ở nhiều nơi, mỗi lần thêm phương thức phải sửa tất cả. Pattern/nguyên tắc nào xử lý?",
+     "options": [
+      "Singleton",
+      "Strategy (theo OCP)",
+      "Generic repository",
+      "Facade"
+     ],
+     "answer": 1,
+     "explain": "Mỗi phương thức thanh toán là một cài đặt của interface chung; thêm phương thức = thêm class + đăng ký DI, không sửa code có sẵn."
+    },
+    {
+     "type": "mcq",
+     "q": "Tín hiệu nào cho thấy đã đến lúc tách microservice?",
+     "options": [
+      "Nhiều team bị nghẽn vì release chung và một module cần scale khác hẳn",
+      "Muốn dùng công nghệ mới cho CV",
+      "Có một bug khó tìm",
+      "Codebase vượt 50.000 dòng"
+     ],
+     "answer": 0,
+     "explain": "Tách khi có lý do đo được về tổ chức (team, nhịp release) hoặc kỹ thuật (tải, cô lập), kèm nền tảng DevOps. Kích thước code không phải lý do."
+    },
+    {
+     "type": "mcq",
+     "q": "Có nên viết generic `IRepository<T>` bọc EF Core cho dự án mới?",
+     "options": [
+      "Có, để mock `DbSet` dễ hơn",
+      "Có, luôn luôn — để dễ đổi ORM",
+      "Thường không; dùng repository chuyên biệt theo aggregate khi làm DDD, phía đọc truy vấn thẳng",
+      "Không bao giờ dùng repository dưới bất kỳ hình thức nào"
+     ],
+     "answer": 2,
+     "explain": "`DbSet`/`DbContext` đã là repository/UoW; generic repository che tính năng EF. Repository theo aggregate vẫn có giá trị để giữ Domain độc lập."
+    },
+    {
+     "type": "fill",
+     "q": "Đẩy invariant vào entity: chặn code bên ngoài gán trạng thái tuỳ ý. Điền access modifier:",
+     "code": "public sealed class Order\n{\n    public OrderStatus Status { get; ___ set; } = OrderStatus.Draft;\n\n    public void Submit()\n    {\n        if (Status != OrderStatus.Draft) throw new DomainException(\"Chỉ gửi được đơn nháp\");\n        Status = OrderStatus.Submitted;\n    }\n}",
+     "options": [
+      "protected internal",
+      "private",
+      "required",
+      "public"
+     ],
+     "answer": 1,
+     "explain": "`private set` buộc mọi thay đổi trạng thái đi qua method nghiệp vụ `Submit()` nơi invariant được kiểm tra — chuyển từ anemic sang rich model."
+    },
+    {
+     "type": "output",
+     "q": "Strategy thay cho `switch`. Đoạn code sau in ra gì?",
+     "code": "var strategies = new Dictionary<string, Func<decimal, decimal>>\n{\n    [\"regular\"] = p => p,\n    [\"gold\"] = p => p * 0.9m,\n    [\"vip\"] = p => p * 0.8m - 10\n};\nvar prices = new[] { \"gold\", \"vip\" }.Select(t => strategies[t](100m));\nConsole.WriteLine(string.Join(\" \", prices));",
+     "options": [
+      "90 70",
+      "100 100",
+      "90 80",
+      "90.0 70.0"
+     ],
+     "answer": 3,
+     "explain": "`100m * 0.9m` = `90.0`, `100m * 0.8m - 10` = `70.0`. Phép nhân decimal giữ số chữ số thập phân (scale) nên in ra `90.0 70.0`, không phải `90 70`."
+    }
+   ]
+  }
+ ]
+}

@@ -12,7 +12,7 @@ Không học kiến thức mới. Hôm nay biến những gì đã đọc trong 
 
 <Task id="w1-21">Viết nhật ký tuần: đã chắc gì, còn yếu gì</Task>
 
-## 1. Trả lời thành tiếng toàn bộ câu hỏi phỏng vấn tuần 1
+## 1. Tự trả lời toàn bộ câu hỏi ôn tập tuần 1
 
 ### 1.1. Bảng tóm tắt toàn tuần
 
@@ -156,7 +156,7 @@ Với mỗi chủ đề, chấm theo thang 3 mức:
 
 ### 3.2. Mẫu nhật ký điền sẵn gợi ý
 
-Tạo file theo hướng dẫn ở trang [Nhật ký](/journal/) (ví dụ `docs/journal/week-1.md`), hoặc ghi vào sổ tay riêng:
+Ghi vào sổ tay riêng:
 
 ```md
 # Nhật ký tuần 1 (dd/mm – dd/mm) – C# & .NET Runtime

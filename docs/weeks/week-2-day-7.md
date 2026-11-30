@@ -174,7 +174,7 @@ Chấm từng chủ đề theo thang ✅ Chắc / 🟡 Tạm / 🔴 Yếu như t
 
 ### 3.2. Mẫu nhật ký điền sẵn gợi ý
 
-Tạo `docs/journal/week-2.md` theo hướng dẫn ở trang [Nhật ký](/journal/) hoặc ghi vào sổ riêng:
+Ghi vào sổ tay riêng:
 
 ```md
 # Nhật ký tuần 2 (dd/mm – dd/mm) – ASP.NET Core

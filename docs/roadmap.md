@@ -19,7 +19,7 @@
 3. **Làm bài thực hành** để kiến thức thành kỹ năng.
 4. **Ôn [flashcard](/flashcards)** 10–15 phút mỗi ngày.
 5. **Tích checklist** — xem tổng tiến độ ở trang [Tiến độ](/progress).
-6. **Viết [nhật ký](/journal/)** cuối tuần: đã chắc gì, còn yếu gì.
+6. **Viết nhật ký** cuối tuần: đã chắc gì, còn yếu gì.
 
 ## Nguyên tắc
 

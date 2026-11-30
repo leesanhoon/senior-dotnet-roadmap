@@ -125,7 +125,7 @@ Cách làm hôm nay:
 
 ## 3. Nhật ký tuần
 
-Nhật ký giúp bạn thấy tiến bộ và — quan trọng hơn — tích luỹ **câu chuyện** để kể trong phỏng vấn. Ghi vào trang [Nhật ký](/journal/) hoặc sổ tay riêng, 15–20 phút.
+Nhật ký giúp bạn thấy tiến bộ và — quan trọng hơn — tích luỹ **câu chuyện** để kể trong phỏng vấn. Ghi vào sổ tay riêng, 15–20 phút.
 
 ### 3.1 Mẫu nhật ký tuần 3
 

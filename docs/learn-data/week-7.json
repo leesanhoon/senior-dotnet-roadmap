@@ -1,0 +1,1040 @@
+{
+ "week": 7,
+ "days": [
+  {
+   "day": 1,
+   "title": "Unit test",
+   "cards": [
+    {
+     "title": "Unit test để làm gì?",
+     "body": "Unit test kiểm một **đơn vị hành vi** (thường là logic domain) trong mili-giây, không chạm I/O thật. Mục tiêu không phải \"đủ coverage\" mà là **dám refactor**: test chỉ đỏ khi hành vi sai.\n\nBộ công cụ phổ biến: **xUnit** (framework), **FluentAssertions/Shouldly** (assertion dễ đọc), **NSubstitute/Moq** (test double). Lưu ý: FluentAssertions v8 có license thương mại, Shouldly là lựa chọn MIT."
+    },
+    {
+     "title": "xUnit chạy test thế nào?",
+     "body": "xUnit tạo **instance mới của class test cho mỗi test** → field không rò trạng thái giữa các test.\n\n- Constructor = setup; `Dispose`/`IAsyncLifetime` = teardown.\n- `IClassFixture<T>`: chia sẻ đồ đắt (container DB, app) cho cả class.\n- `ICollectionFixture<T>` + `[Collection]`: chia sẻ giữa nhiều class.\n- `[Fact]` = một sự thật; `[Theory]` + `InlineData`/`MemberData` = nhiều bộ dữ liệu."
+    },
+    {
+     "title": "Stub, mock, fake",
+     "body": "- **Stub** cấp dữ liệu đầu vào: `repo.GetAsync(id).Returns(order)` — không kiểm nó có được gọi.\n- **Mock** kiểm **tương tác ra ngoài**: `email.Received(1).SendAsync(...)` — assertion nằm trên mock.\n- **Fake** là cài đặt thật nhưng đơn giản (repo in-memory, `FakeTimeProvider`).\n\nChỉ mock ở **ranh giới I/O** (email, payment, broker). Không mock `DbContext`, không verify lời gọi đọc dữ liệu."
+    },
+    {
+     "title": "AAA và đặt tên test",
+     "body": "**Arrange – Act – Assert**: chuẩn bị, gọi **một** hành động, kiểm kết quả. Nhiều Act trong một test = khó biết cái gì sai.\n\nTên test mô tả hành vi, ví dụ `Submit_WhenOrderIsEmpty_Throws`. Dùng **test data builder** (`new OrderBuilder().WithLine(...).Build()`) để Arrange ngắn và chỉ nêu điều quan trọng với test đó.\n\nTest tốt theo **FIRST**: Fast, Isolated, Repeatable, Self-validating, Timely."
+    },
+    {
+     "title": "Test gì, không test gì",
+     "body": "**Nên test**: invariant của aggregate, state machine (mọi chuyển hợp lệ **và** mọi chuyển bị cấm), tính toán, nhánh lỗi.\n\n**Không test**: private method (test qua public API; phức tạp quá thì tách class), getter/setter tầm thường, code framework.\n\nTest hay vỡ khi refactor = test bám **cài đặt** (mock quá nhiều, verify lời gọi nội bộ). Coverage 100% không có nghĩa không bug — muốn đo chất lượng test dùng mutation testing (Stryker.NET)."
+    },
+    {
+     "title": "Thời gian trong test",
+     "body": "Gọi thẳng `DateTime.UtcNow` thì không test được \"hết hạn sau 30 phút\".\n\nInject `TimeProvider` (có sẵn từ .NET 8): production đăng ký `TimeProvider.System`, test dùng `FakeTimeProvider` (package `Microsoft.Extensions.TimeProvider.Testing`) để đặt giờ cố định và `Advance(TimeSpan)` tua thời gian — không cần `Thread.Sleep`."
+    },
+    {
+     "title": "Nhớ nhanh",
+     "body": "- Instance class test mới cho mỗi test; fixture cho đồ đắt.\n- Stub cấp dữ liệu, mock kiểm tương tác; mock ở ranh giới I/O.\n- AAA, một Act, tên test = hành vi, builder cho Arrange.\n- Test hành vi, không test cài đặt.\n- Thời gian → `TimeProvider` + `FakeTimeProvider`."
+    }
+   ],
+   "questions": [
+    {
+     "type": "mcq",
+     "q": "Trong xUnit, vì sao field khai báo trong class test không bị rò trạng thái giữa các test?",
+     "options": [
+      "xUnit reset field về default sau mỗi test",
+      "xUnit chạy mỗi test trong một AppDomain riêng",
+      "xUnit tạo instance mới của class test cho mỗi test",
+      "Field phải đánh dấu `[ThreadStatic]`"
+     ],
+     "answer": 2,
+     "explain": "xUnit khởi tạo class test mới cho từng test, nên constructor đóng vai trò setup. Muốn chia sẻ đồ đắt giữa các test thì dùng `IClassFixture`/`ICollectionFixture`."
+    },
+    {
+     "type": "mcq",
+     "q": "`email.Received(1).SendAsync(...)` trong NSubstitute là ví dụ của loại test double nào?",
+     "options": [
+      "Mock (verify tương tác)",
+      "Stub",
+      "Fake",
+      "Dummy"
+     ],
+     "answer": 0,
+     "explain": "Assertion nằm trên đối tượng giả để kiểm một tương tác ra ngoài → đó là mock. Stub chỉ cấp dữ liệu qua `.Returns(...)` và không bị verify."
+    },
+    {
+     "type": "mcq",
+     "q": "Test của team vỡ mỗi lần refactor dù hành vi không đổi. Nguyên nhân phổ biến nhất?",
+     "options": [
+      "Thiếu `[Theory]`",
+      "Dùng FluentAssertions thay vì Assert",
+      "Chạy test song song",
+      "Test bám cài đặt: mock quá nhiều, verify lời gọi nội bộ"
+     ],
+     "answer": 3,
+     "explain": "Test gắn với cấu trúc code bên trong sẽ đỏ khi code đổi dù hành vi đúng. Hãy test output, state, side effect ra ngoài; chỉ mock ở ranh giới I/O."
+    },
+    {
+     "type": "mcq",
+     "q": "Cách tốt nhất để test logic \"token hết hạn sau 30 phút\"?",
+     "options": [
+      "`Thread.Sleep(30 phút)` trong test",
+      "Inject `TimeProvider`, test dùng `FakeTimeProvider.Advance`",
+      "Đổi giờ hệ thống trên máy CI",
+      "Đánh dấu test `[Fact(Skip)]`"
+     ],
+     "answer": 1,
+     "explain": "`TimeProvider` (.NET 8) cho phép thay đồng hồ; `FakeTimeProvider` đặt giờ cố định và tua bằng `Advance`, test chạy tức thì và lặp lại được."
+    },
+    {
+     "type": "tf",
+     "q": "Coverage 100% đảm bảo code không có bug.",
+     "answer": false,
+     "explain": "Coverage chỉ cho biết dòng nào đã chạy; test không có assertion vẫn tăng coverage. Dùng coverage để tìm vùng chưa test, dùng mutation testing (Stryker.NET) để đo chất lượng test."
+    },
+    {
+     "type": "tf",
+     "q": "Muốn test một private method phức tạp, cách tốt thường là tách nó thành class/hàm riêng có public API.",
+     "answer": true,
+     "explain": "Private method là chi tiết cài đặt. Nếu nó đủ phức tạp để muốn test riêng, đó là tín hiệu nên tách ra thành đơn vị có public API của riêng nó."
+    },
+    {
+     "type": "fill",
+     "q": "Điền attribute để chạy cùng một test với nhiều bộ dữ liệu.",
+     "code": "[___]\n[InlineData(0)]\n[InlineData(-1)]\npublic void AddLine_InvalidQuantity_Throws(int qty)\n{\n    var order = new OrderBuilder().Build();\n    var act = () => order.AddLine(\"SKU\", qty);\n    act.ShouldThrow<DomainException>();\n}",
+     "options": [
+      "Theory",
+      "Fact",
+      "TestCase",
+      "DataRow"
+     ],
+     "answer": 0,
+     "explain": "`[Theory]` + `[InlineData]` là cách của xUnit. `[TestCase]` thuộc NUnit, `[DataRow]` thuộc MSTest, `[Fact]` không nhận tham số."
+    },
+    {
+     "type": "fill",
+     "q": "Điền để cấu hình stub trả về `order` (NSubstitute).",
+     "code": "var repo = Substitute.For<IOrderRepository>();\nrepo.GetAsync(order.Id, Arg.Any<CancellationToken>())\n    .___(order);",
+     "options": [
+      "Received",
+      "Setup",
+      "Verify",
+      "Returns"
+     ],
+     "answer": 3,
+     "explain": "NSubstitute dùng `.Returns(x)` để stub. `Received` là verify; `Setup`/`Verify` là cú pháp của Moq."
+    },
+    {
+     "type": "output",
+     "q": "Đoạn code sau in ra gì?",
+     "code": "var start = new DateTimeOffset(2026, 1, 1, 23, 30, 0, TimeSpan.Zero);\nTimeProvider clock = new FixedClock(start);\nvar expires = clock.GetUtcNow().AddMinutes(45);\nConsole.WriteLine(expires.ToString(\"yyyy-MM-dd HH:mm\"));\n\nclass FixedClock(DateTimeOffset now) : TimeProvider\n{\n    public override DateTimeOffset GetUtcNow() => now;\n}",
+     "options": [
+      "2026-01-01 23:30",
+      "2026-01-02 00:15",
+      "2026-01-01 00:15",
+      "Phụ thuộc giờ máy chạy"
+     ],
+     "answer": 1,
+     "explain": "Đồng hồ giả luôn trả 23:30 ngày 01/01; cộng 45 phút sang 00:15 ngày 02/01. Kết quả xác định vì không phụ thuộc `DateTime.UtcNow`."
+    },
+    {
+     "type": "output",
+     "q": "Mô phỏng cách xUnit chạy 3 test. Kết quả in ra?",
+     "code": "var results = new List<int>();\nfor (int i = 0; i < 3; i++)\n{\n    var test = new CartTests(); // xUnit: mỗi test một instance mới\n    test.AddItem();\n    results.Add(test.Count);\n}\nConsole.WriteLine(string.Join(\",\", results));\n\nclass CartTests\n{\n    private readonly List<string> _items = new();\n    public int Count => _items.Count;\n    public void AddItem() => _items.Add(\"x\");\n}",
+     "options": [
+      "1,2,3",
+      "3,3,3",
+      "1,1,1",
+      "0,0,0"
+     ],
+     "answer": 2,
+     "explain": "Mỗi lần tạo instance mới nên `_items` luôn bắt đầu rỗng, mỗi test thêm đúng 1 phần tử. Đây là lý do xUnit không rò trạng thái qua field."
+    }
+   ]
+  },
+  {
+   "day": 2,
+   "title": "Integration test",
+   "cards": [
+    {
+     "title": "WebApplicationFactory<T>",
+     "body": "`WebApplicationFactory<Program>` chạy **app thật in-memory**: routing, middleware, DI, auth, serialization đều thật; gọi qua `factory.CreateClient()` không cần mở port.\n\nTest project cần \"nhìn thấy\" `Program` → thêm `public partial class Program;` cuối `Program.cs`. Dùng `IClassFixture<...>` để app chỉ khởi động một lần cho cả class."
+    },
+    {
+     "title": "Thay service khi test",
+     "body": "Override `ConfigureWebHost` và dùng `ConfigureTestServices`:\n\n```csharp\nbuilder.ConfigureTestServices(s =>\n{\n    s.RemoveAll<IPaymentGateway>();\n    s.AddSingleton<IPaymentGateway>(fake);\n});\n```\n\nBẫy: `ConfigureServices` chạy **trước** `Program.cs` nên bị app ghi đè; `ConfigureTestServices` chạy **sau**. Với DbContext phải `RemoveAll<DbContextOptions<T>>`. Tắt hosted service không cần để test đỡ nhiễu."
+    },
+    {
+     "title": "Auth giả trong test",
+     "body": "Viết một `AuthenticationHandler` dành cho test, đọc header (vd `X-Test-User`) để chọn user. Nhờ đó test được 401/403 và quan trọng nhất là **IDOR**: user A gọi `GET /orders/{id}` của user B phải nhận 404/403."
+    },
+    {
+     "title": "Vì sao không InMemory provider?",
+     "body": "EF Core InMemory **không phải database quan hệ**: không SQL, không transaction, không unique/FK constraint, không concurrency token thật; LINQ chạy kiểu LINQ-to-Objects nên query không dịch được sang SQL vẫn pass → xanh giả.\n\n**Testcontainers** dựng SQL Server/PostgreSQL/Redis/RabbitMQ thật trong Docker, port ngẫu nhiên, tự dọn. Ghim tag image; chia sẻ container qua `ICollectionFixture`, khởi động song song bằng `Task.WhenAll`."
+    },
+    {
+     "title": "Respawn: reset DB nhanh",
+     "body": "Dữ liệu rò giữa test làm test phụ thuộc thứ tự. **Respawn** giữ schema, chỉ `DELETE` dữ liệu theo **thứ tự khoá ngoại** (tính từ đồ thị FK), bỏ qua bảng như `__EFMigrationsHistory`. Nhanh hơn drop/create + migrate rất nhiều → gọi trước mỗi test qua `IAsyncLifetime`.\n\nXử lý bất đồng bộ: dùng polling có timeout, **không** `Thread.Sleep`."
+    },
+    {
+     "title": "Contract test (Pact)",
+     "body": "Integration test của consumer dùng fake provider nên không biết khi provider đổi API. **Contract test**: consumer ghi kỳ vọng thành hợp đồng, provider tự verify hợp đồng trong pipeline của mình, `can-i-deploy` chặn breaking change — không cần dựng E2E toàn hệ thống."
+    },
+    {
+     "title": "Nhớ nhanh",
+     "body": "- `WebApplicationFactory<Program>` + `public partial class Program;`.\n- `ConfigureTestServices` (chạy sau Program) + `RemoveAll`.\n- Testcontainers thay InMemory; chia sẻ container theo collection.\n- Respawn: xoá theo thứ tự FK, giữ schema.\n- Pact: consumer ghi kỳ vọng, provider verify."
+    }
+   ],
+   "questions": [
+    {
+     "type": "mcq",
+     "q": "Thay `IPaymentGateway` bằng fake trong `ConfigureServices` của factory nhưng app vẫn gọi bản thật. Vì sao?",
+     "options": [
+      "`ConfigureServices` chạy trước `Program.cs` nên bị đăng ký của app ghi đè",
+      "Fake phải là Scoped",
+      "Phải gọi `factory.Server.Dispose()` trước",
+      "`WebApplicationFactory` không hỗ trợ thay service"
+     ],
+     "answer": 0,
+     "explain": "Dùng `ConfigureTestServices` vì nó chạy sau khi `Program.cs` đăng ký service, nên bản đăng ký của test thắng."
+    },
+    {
+     "type": "mcq",
+     "q": "Lý do chính không dùng EF Core InMemory provider cho integration test?",
+     "options": [
+      "Nó chậm hơn SQL Server",
+      "Không hỗ trợ async",
+      "Phải trả phí license",
+      "Không có SQL, constraint, transaction thật nên test có thể xanh giả"
+     ],
+     "answer": 3,
+     "explain": "InMemory chạy LINQ-to-Objects, bỏ qua unique/FK, transaction và việc dịch SQL. Testcontainers với đúng engine production cho kết quả đáng tin."
+    },
+    {
+     "type": "mcq",
+     "q": "Respawn reset database bằng cách nào?",
+     "options": [
+      "Drop database rồi chạy lại migration",
+      "`DELETE` dữ liệu theo thứ tự khoá ngoại, giữ nguyên schema",
+      "Rollback transaction bao quanh mỗi test",
+      "Tạo container mới cho mỗi test"
+     ],
+     "answer": 1,
+     "explain": "Respawn tính đồ thị FK để xoá đúng thứ tự, bỏ qua bảng chỉ định (vd `__EFMigrationsHistory`). Nhanh tới mức gọi được trước mỗi test."
+    },
+    {
+     "type": "mcq",
+     "q": "Integration test dùng Testcontainers trên CI quá chậm. Cách tối ưu nào ĐÚNG?",
+     "options": [
+      "Tạo container riêng cho từng test để cô lập",
+      "Chuyển sang InMemory provider",
+      "Chia sẻ container qua collection fixture và khởi động song song",
+      "Thêm `Thread.Sleep` để container ổn định"
+     ],
+     "answer": 2,
+     "explain": "Khởi động container tốn giây. Chia sẻ theo `ICollectionFixture`, khởi động bằng `Task.WhenAll`, reset bằng Respawn; ghim tag và cache image trên runner."
+    },
+    {
+     "type": "tf",
+     "q": "Để test project dùng được `WebApplicationFactory<Program>` với top-level statements, thường cần thêm `public partial class Program;`.",
+     "answer": true,
+     "explain": "Với top-level statements, class `Program` do compiler sinh ra là internal; khai báo partial public giúp test project tham chiếu được."
+    },
+    {
+     "type": "tf",
+     "q": "Contract test (Pact) thay thế hoàn toàn integration test của provider.",
+     "answer": false,
+     "explain": "Contract test chỉ kiểm hợp đồng giao tiếp giữa consumer và provider. Provider vẫn cần integration test cho logic, DB, auth của chính mình."
+    },
+    {
+     "type": "fill",
+     "q": "Điền để xoá đăng ký DbContext gốc trước khi trỏ sang container test.",
+     "code": "builder.ConfigureTestServices(services =>\n{\n    services.RemoveAll<___>();\n    services.AddDbContext<OrderingDbContext>(o =>\n        o.UseSqlServer(_db.GetConnectionString()));\n});",
+     "options": [
+      "DbContextOptions<OrderingDbContext>",
+      "OrderingDbContext",
+      "IDbContextFactory<OrderingDbContext>",
+      "DbContext"
+     ],
+     "answer": 0,
+     "explain": "`AddDbContext` đăng ký `DbContextOptions<T>`; nếu không xoá, cấu hình gốc (connection string thật) vẫn được dùng."
+    },
+    {
+     "type": "fill",
+     "q": "Điền interface để class test chạy reset DB async trước mỗi test (xUnit).",
+     "code": "public class OrderQueryTests(ApiFactory factory) : ___\n{\n    public Task InitializeAsync() => factory.ResetDatabaseAsync();\n    public Task DisposeAsync() => Task.CompletedTask;\n}",
+     "options": [
+      "IDisposable",
+      "IClassFixture<ApiFactory>",
+      "IAsyncLifetime",
+      "IAsyncDisposable"
+     ],
+     "answer": 2,
+     "explain": "`IAsyncLifetime` cho xUnit gọi `InitializeAsync` trước và `DisposeAsync` sau mỗi test — chỗ lý tưởng để gọi Respawn."
+    },
+    {
+     "type": "output",
+     "q": "Mô phỏng: `Program.cs` đăng ký bản thật, test đăng ký thêm bản fake. In ra gì?",
+     "code": "using Microsoft.Extensions.DependencyInjection;\n\nvar services = new ServiceCollection();\nservices.AddSingleton<IPayment, RealPayment>(); // Program.cs\nservices.AddSingleton<IPayment, FakePayment>(); // ConfigureTestServices\nvar sp = services.BuildServiceProvider();\nConsole.WriteLine(sp.GetRequiredService<IPayment>().Name);\nConsole.WriteLine(sp.GetServices<IPayment>().Count());\n\ninterface IPayment { string Name { get; } }\nclass RealPayment : IPayment { public string Name => \"Real\"; }\nclass FakePayment : IPayment { public string Name => \"Fake\"; }",
+     "options": [
+      "Real\n1",
+      "Real\n2",
+      "Fake\n1",
+      "Fake\n2"
+     ],
+     "answer": 3,
+     "explain": "Resolve một service lấy đăng ký **cuối cùng** nên ra Fake, nhưng cả hai vẫn nằm trong container (2). Vì vậy nên `RemoveAll` để tránh service nhận `IEnumerable<T>` thấy cả bản thật."
+    },
+    {
+     "type": "output",
+     "q": "Đoạn code sau in ra gì?",
+     "code": "using Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.DependencyInjection.Extensions;\n\nvar services = new ServiceCollection();\nservices.AddSingleton<IPayment, RealPayment>();    // Program.cs\nservices.TryAddSingleton<IPayment, FakePayment>(); // code test\nvar sp = services.BuildServiceProvider();\nConsole.WriteLine(sp.GetRequiredService<IPayment>().Name);\n\ninterface IPayment { string Name { get; } }\nclass RealPayment : IPayment { public string Name => \"Real\"; }\nclass FakePayment : IPayment { public string Name => \"Fake\"; }",
+     "options": [
+      "Fake",
+      "Real",
+      "Lỗi runtime: đăng ký trùng",
+      "Không in gì"
+     ],
+     "answer": 1,
+     "explain": "`TryAddSingleton` chỉ thêm khi chưa có đăng ký cho service đó, nên bản fake bị bỏ qua. Muốn thay thì `RemoveAll` rồi `Add`, hoặc dùng `Replace`."
+    }
+   ]
+  },
+  {
+   "day": 3,
+   "title": "Docker",
+   "cards": [
+    {
+     "title": "Container là gì?",
+     "body": "Container là **process** chạy trên kernel của host, bị cô lập bằng namespace (thấy file, mạng, process riêng) và giới hạn bằng cgroup (CPU, RAM). Không có kernel riêng như VM nên khởi động nhanh, nhẹ.\n\nImage = các **layer** chỉ đọc xếp chồng; mỗi lệnh trong Dockerfile tạo một layer được cache. Layer đổi → mọi layer phía sau build lại."
+    },
+    {
+     "title": "Multi-stage build",
+     "body": "Stage 1 dùng image `sdk` (to, có compiler) để restore + publish; stage 2 dùng image `aspnet` (chỉ runtime) và chỉ copy thư mục publish sang.\n\n```dockerfile\nFROM mcr.microsoft.com/dotnet/sdk:9.0 AS build\nCOPY *.csproj ./\nRUN dotnet restore\nCOPY . .\nRUN dotnet publish -c Release -o /app\n```\n\nCopy `.csproj` + restore **trước** source → chỉ sửa `.cs` thì layer restore (tải NuGet) vẫn dùng cache. Luôn có `.dockerignore` loại `bin/obj/.git`."
+    },
+    {
+     "title": "Chiseled & non-root",
+     "body": "Image **chiseled** = Ubuntu tối giản: không shell, không package manager, chạy non-root sẵn (user `app`, UID 1654). Lợi: nhỏ, ít CVE, sau RCE khó khai thác tiếp.\n\nBất tiện: không `exec sh` để debug (dùng `kubectl debug`), thiếu ICU (dùng biến thể `-extra`), healthcheck kiểu `curl` trong container không chạy được."
+    },
+    {
+     "title": "Port 8080 từ .NET 8",
+     "body": "Từ .NET 8, image mặc định chạy non-root, mà user thường trên Linux không bind được port < 1024 → ASP.NET Core trong container lắng nghe **8080** (biến `ASPNETCORE_HTTP_PORTS`).\n\nNâng cấp từ .NET 7: nhớ sửa port mapping, Service/Ingress và probe trên Kubernetes."
+    },
+    {
+     "title": "Không cần Dockerfile",
+     "body": "`dotnet publish /t:PublishContainer` build image trực tiếp, cấu hình bằng property `ContainerRepository`, `ContainerImageTags`, `ContainerFamily`... Mặc định tốt (non-root, 8080), không cần Docker daemon để build/push.\n\nDùng Dockerfile khi cần `RUN apt-get` (font, native lib), cần kiểm soát từng layer, hoặc tổ chức chuẩn hoá Dockerfile cho mọi ngôn ngữ."
+    },
+    {
+     "title": "docker compose cho dev",
+     "body": "- Tên service là **hostname** trong mạng compose (`Server=db`).\n- Biến môi trường `ConnectionStrings__Db` → key cấu hình `ConnectionStrings:Db` (`__` thành `:`).\n- `depends_on` mặc định chỉ đảm bảo **thứ tự khởi động**; muốn chờ DB sẵn sàng phải có `healthcheck` + `condition: service_healthy`. App vẫn nên retry kết nối vì production không có `depends_on`."
+    },
+    {
+     "title": "Nhớ nhanh",
+     "body": "- Multi-stage: `sdk` build, `aspnet` chiseled chạy.\n- Copy `.csproj` + restore trước để cache.\n- Chiseled: không shell, non-root; .NET 8+ port 8080.\n- **Không** `COPY`/`ENV` secret vào image — nằm vĩnh viễn trong layer.\n- Tag image theo commit SHA, quét image trong CI."
+    }
+   ],
+   "questions": [
+    {
+     "type": "mcq",
+     "q": "Vì sao Dockerfile .NET thường copy `*.csproj` và chạy `dotnet restore` trước khi `COPY . .`?",
+     "options": [
+      "Để image nhỏ hơn",
+      "Để layer restore được cache khi chỉ sửa code `.cs`",
+      "Vì `dotnet publish` không tự restore",
+      "Để chạy được với user non-root"
+     ],
+     "answer": 1,
+     "explain": "Mỗi lệnh tạo layer cache; layer đổi thì các layer sau build lại. Package ít đổi hơn code nên tách restore ra trước giúp tiết kiệm thời gian tải NuGet."
+    },
+    {
+     "type": "mcq",
+     "q": "Container ASP.NET Core .NET 8+ mặc định lắng nghe port nào?",
+     "options": [
+      "8080",
+      "80",
+      "443",
+      "5000"
+     ],
+     "answer": 0,
+     "explain": "Image chạy non-root nên không bind được port < 1024; Microsoft đổi mặc định sang 8080 qua `ASPNETCORE_HTTP_PORTS`."
+    },
+    {
+     "type": "mcq",
+     "q": "Điều nào KHÔNG phải đặc điểm của image chiseled?",
+     "options": [
+      "Không có shell",
+      "Chạy non-root sẵn",
+      "Ít CVE hơn image đầy đủ",
+      "Có sẵn `apt` để cài thêm gói"
+     ],
+     "answer": 3,
+     "explain": "Chiseled không có package manager nên không cài thêm được; cần gói OS thì dùng Dockerfile với base khác hoặc biến thể `-extra` (có ICU)."
+    },
+    {
+     "type": "mcq",
+     "q": "Cần dùng connection string ở runtime. Cách nào đúng?",
+     "options": [
+      "`ENV ConnectionStrings__Db=...` trong Dockerfile",
+      "`COPY appsettings.Production.json` chứa mật khẩu",
+      "Truyền lúc chạy: Kubernetes Secret/biến môi trường hoặc Key Vault",
+      "`COPY` rồi `RUN rm` file secret ở lệnh sau"
+     ],
+     "answer": 2,
+     "explain": "Mọi thứ `COPY`/`ENV` vào image nằm vĩnh viễn trong layer, xoá ở lệnh sau vẫn đọc được từ layer cũ. Secret lúc build dùng `RUN --mount=type=secret`."
+    },
+    {
+     "type": "tf",
+     "q": "`depends_on` trong docker compose (không kèm condition) đảm bảo database đã sẵn sàng nhận kết nối trước khi API khởi động.",
+     "answer": false,
+     "explain": "Nó chỉ đảm bảo thứ tự khởi động container. Cần `healthcheck` cho DB và `condition: service_healthy`, đồng thời app nên retry kết nối."
+    },
+    {
+     "type": "tf",
+     "q": "`dotnet publish /t:PublishContainer` có thể build image mà không cần Dockerfile.",
+     "answer": true,
+     "explain": ".NET SDK tự tạo image từ output publish, cấu hình bằng các property `Container*`. Hợp với service không cần cài thêm gói OS."
+    },
+    {
+     "type": "fill",
+     "q": "Điền image cho stage runtime để image nhỏ, ít CVE, non-root.",
+     "code": "FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build\n# ... restore, publish ra /app\n\nFROM mcr.microsoft.com/dotnet/___ AS final\nWORKDIR /app\nCOPY --from=build /app .\nUSER $APP_UID\nENTRYPOINT [\"dotnet\", \"Ordering.Api.dll\"]",
+     "options": [
+      "aspnet:9.0-noble-chiseled",
+      "sdk:9.0",
+      "runtime-deps:9.0-alpine-sdk",
+      "nanoserver:9.0"
+     ],
+     "answer": 0,
+     "explain": "Stage cuối chỉ cần runtime ASP.NET Core; bản `noble-chiseled` là Ubuntu tối giản, không shell. Dùng `sdk` ở stage cuối làm image to và nhiều CVE."
+    },
+    {
+     "type": "fill",
+     "q": "Điền để API chỉ khởi động khi DB đã healthy (compose).",
+     "code": "services:\n  api:\n    depends_on:\n      db:\n        condition: ___\n  db:\n    image: postgres:16\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U postgres\"]",
+     "options": [
+      "service_started",
+      "service_healthy",
+      "service_ready",
+      "service_completed_successfully"
+     ],
+     "answer": 1,
+     "explain": "`service_healthy` chờ healthcheck của `db` báo khoẻ. `service_started` là hành vi mặc định — chỉ chờ container khởi động."
+    },
+    {
+     "type": "output",
+     "q": "Biến môi trường ghi đè cấu hình in-memory. Đoạn code in ra gì?",
+     "code": "using Microsoft.Extensions.Configuration;\n\nEnvironment.SetEnvironmentVariable(\"ConnectionStrings__Db\", \"Server=db\");\nvar config = new ConfigurationBuilder()\n    .AddInMemoryCollection(new Dictionary<string, string?>\n    {\n        [\"ConnectionStrings:Db\"] = \"Server=localhost\"\n    })\n    .AddEnvironmentVariables()\n    .Build();\nConsole.WriteLine(config.GetConnectionString(\"Db\"));",
+     "options": [
+      "Server=localhost",
+      "(chuỗi rỗng)",
+      "Server=db",
+      "Lỗi: key chứa `__`"
+     ],
+     "answer": 2,
+     "explain": "Provider thêm sau thắng; `ConnectionStrings__Db` được đổi thành `ConnectionStrings:Db`. Đây là cách compose/K8s truyền cấu hình cho container .NET."
+    },
+    {
+     "type": "output",
+     "q": "Mô phỏng cache layer khi chỉ sửa file `.cs`. In ra gì?",
+     "code": "// Mô phỏng cache layer: C = dùng cache, B = build lại\nstring[] steps = { \"FROM sdk\", \"COPY *.csproj\", \"RUN restore\", \"COPY . .\", \"RUN publish\" };\nint firstChanged = 3; // chỉ sửa file .cs → layer \"COPY . .\" đổi\nvar result = \"\";\nfor (int i = 0; i < steps.Length; i++)\n    result += i < firstChanged ? \"C\" : \"B\";\nConsole.WriteLine(result);",
+     "options": [
+      "CCCCB",
+      "CCBBB",
+      "BBBBB",
+      "CCCBB"
+     ],
+     "answer": 3,
+     "explain": "Ba layer đầu (FROM, COPY csproj, restore) không đổi nên dùng cache; từ `COPY . .` trở đi build lại. Restore — bước chậm nhất — được giữ nguyên."
+    }
+   ]
+  },
+  {
+   "day": 4,
+   "title": "Kubernetes cơ bản",
+   "cards": [
+    {
+     "title": "Tư duy declarative",
+     "body": "Kubernetes không nhận lệnh \"chạy 3 pod\" một lần; bạn **khai báo trạng thái mong muốn** (YAML), các controller chạy **reconciliation loop** kéo thực tế về khớp. Pod chết → ReplicaSet thấy thiếu → tạo pod mới (có thể node khác, IP khác)."
+    },
+    {
+     "title": "Các đối tượng chính",
+     "body": "- **Pod**: đơn vị chạy nhỏ nhất, IP thay đổi.\n- **Deployment** → ReplicaSet → Pod: số bản sao, rolling update.\n- **Service**: DNS + virtual IP ổn định, trỏ tới các pod **ready**.\n- **Ingress**: định tuyến HTTP từ ngoài vào Service.\n- **ConfigMap**: cấu hình không nhạy cảm. **Secret**: chỉ base64, không phải mã hoá → bật encryption at rest, RBAC, dùng Key Vault + External Secrets/CSI."
+    },
+    {
+     "title": "Ba loại probe",
+     "body": "- **Liveness**: process còn sống không? Fail → **restart** pod. Phải nhẹ, **không kiểm DB**.\n- **Readiness**: sẵn sàng nhận traffic chưa? Fail → **rút khỏi Service**, không restart. Kiểm warm-up, dependency thiết yếu.\n- **Startup**: cho app khởi động chậm; liveness chỉ bắt đầu sau khi startup thành công.\n\nDB chết mà liveness kiểm DB → mọi pod restart dây chuyền, không chữa được DB."
+    },
+    {
+     "title": "Graceful shutdown",
+     "body": "Khi rolling update, K8s gửi `SIGTERM` và gỡ pod khỏi endpoint **không đồng bộ** → vài giây đầu pod vẫn nhận request. Giải pháp: `preStop` sleep vài giây, app xử lý xong request đang chạy, `ShutdownTimeout` < `terminationGracePeriodSeconds`."
+    },
+    {
+     "title": "Requests, limits, HPA",
+     "body": "- **Requests**: mức đặt chỗ, dùng để scheduling và làm mốc % cho HPA.\n- **Limits**: trần. Vượt CPU → **throttle**; vượt memory → **OOMKilled**.\n- .NET đọc cgroup nên GC heap và `ProcessorCount` theo limit.\n\n**HPA** scale theo metric: `desired = ceil(hiện tại × metric hiện tại / mục tiêu)`. Cần `requests.cpu` để tính %. Consumer đọc queue nên scale theo độ dài queue bằng **KEDA**."
+    },
+    {
+     "title": "Chiến lược deploy",
+     "body": "- **Rolling** (mặc định): thay dần, điều khiển bằng `maxSurge`/`maxUnavailable`; cần tương thích ngược.\n- **Blue-green**: dựng bản mới song song, đổi Service sang màu mới; rollback tức thì, tốn gấp đôi tài nguyên.\n- **Canary**: % nhỏ traffic sang bản mới, theo dõi metric rồi tăng dần; cần routing + metric tốt.\n\nĐổi schema: **expand–contract**; tách deploy khỏi release bằng feature flag."
+    },
+    {
+     "title": "Nhớ nhanh",
+     "body": "- Declarative + reconciliation loop.\n- Gọi qua Service, không gọi IP pod.\n- Liveness nhẹ (không DB), readiness cho traffic, startup cho app chậm.\n- Vượt memory limit → OOMKilled; CPU → throttle.\n- Rolling/blue-green/canary đều cần DB tương thích hai phiên bản."
+    }
+   ],
+   "questions": [
+    {
+     "type": "mcq",
+     "q": "Đặt kiểm tra kết nối DB vào liveness probe. Khi DB chậm, chuyện gì xảy ra?",
+     "options": [
+      "Mọi pod fail liveness và bị restart dây chuyền",
+      "Pod bị rút khỏi Service và chờ DB hồi",
+      "HPA tự tăng số pod",
+      "Không có gì vì liveness chỉ chạy lúc khởi động"
+     ],
+     "answer": 0,
+     "explain": "Liveness fail → restart; restart không chữa được DB mà còn mất capacity, tạo bão kết nối khi DB hồi. Dependency thuộc về readiness."
+    },
+    {
+     "type": "mcq",
+     "q": "Readiness probe fail thì Kubernetes làm gì?",
+     "options": [
+      "Restart container",
+      "Rút pod khỏi endpoint của Service, không restart",
+      "Xoá pod và tạo pod mới",
+      "Đánh dấu node hỏng"
+     ],
+     "answer": 1,
+     "explain": "Readiness quyết định pod có nhận traffic không; khi pass lại pod được thêm lại vào Service. Restart là việc của liveness."
+    },
+    {
+     "type": "mcq",
+     "q": "Container .NET vượt memory limit. Kết quả?",
+     "options": [
+      "Bị throttle cho chậm lại",
+      "GC tự tăng heap vượt limit",
+      "Bị OOMKilled và restart",
+      "Pod chuyển sang node khác có nhiều RAM hơn"
+     ],
+     "answer": 2,
+     "explain": "Memory không \"throttle\" được nên kernel kill process (OOMKilled). Vượt CPU limit mới là bị throttle."
+    },
+    {
+     "type": "mcq",
+     "q": "Service thanh toán rủi ro cao, có hệ thống metric tốt. Chiến lược nào hợp nhất?",
+     "options": [
+      "Recreate (tắt hết rồi bật bản mới)",
+      "Rolling update với `maxUnavailable` cao cho nhanh",
+      "Deploy thẳng production rồi theo dõi",
+      "Canary với tiêu chí lỗi/latency và rollback tự động"
+     ],
+     "answer": 3,
+     "explain": "Canary giới hạn số người dùng bị ảnh hưởng và đánh giá bằng metric thật. Chưa có routing/metric tốt thì blue-green để rollback tức thì."
+    },
+    {
+     "type": "tf",
+     "q": "Kubernetes Secret mặc định được mã hoá mạnh nên có thể commit manifest Secret vào git.",
+     "answer": false,
+     "explain": "Secret chỉ base64, ai đọc được manifest/etcd là đọc được. Không commit; dùng External Secrets/CSI lấy từ Key Vault, bật encryption at rest và RBAC."
+    },
+    {
+     "type": "tf",
+     "q": "Để HPA scale theo % CPU, container cần khai báo `resources.requests.cpu`.",
+     "answer": true,
+     "explain": "`averageUtilization` được tính theo % so với `requests.cpu`; thiếu requests thì HPA không tính được."
+    },
+    {
+     "type": "fill",
+     "q": "Điền để rolling update không bao giờ làm giảm số pod ready dưới `replicas`.",
+     "code": "strategy:\n  type: RollingUpdate\n  rollingUpdate:\n    maxSurge: 1\n    ___: 0",
+     "options": [
+      "minReadySeconds",
+      "maxReplicas",
+      "maxUnavailable",
+      "progressDeadlineSeconds"
+     ],
+     "answer": 2,
+     "explain": "`maxUnavailable: 0` buộc K8s tạo pod mới ready trước rồi mới tắt pod cũ; `maxSurge: 1` cho phép thêm 1 pod vượt số replicas."
+    },
+    {
+     "type": "fill",
+     "q": "Điền loại probe giúp app khởi động chậm không bị liveness giết sớm.",
+     "code": "___:\n  httpGet:\n    path: /health/live\n    port: 8080\n  failureThreshold: 30\n  periodSeconds: 2",
+     "options": [
+      "readinessProbe",
+      "startupProbe",
+      "livenessProbe",
+      "preStop"
+     ],
+     "answer": 1,
+     "explain": "Startup probe cho app tối đa `failureThreshold × periodSeconds` (60 giây) để khởi động; liveness chỉ bắt đầu sau khi startup thành công."
+    },
+    {
+     "type": "output",
+     "q": "Áp công thức HPA: đang 4 pod, CPU trung bình 90% requests, mục tiêu 60%. In ra?",
+     "code": "int currentReplicas = 4;\ndouble currentCpu = 90;  // % so với requests.cpu\ndouble targetCpu = 60;   // averageUtilization\nint desired = (int)Math.Ceiling(currentReplicas * currentCpu / targetCpu);\nConsole.WriteLine(desired);",
+     "options": [
+      "6",
+      "5",
+      "4",
+      "7"
+     ],
+     "answer": 0,
+     "explain": "4 × 90 / 60 = 6.0, `Ceiling` vẫn là 6. HPA còn bị giới hạn bởi `minReplicas`/`maxReplicas` và hành vi scale."
+    },
+    {
+     "type": "output",
+     "q": "Lọc health check theo tag như `MapHealthChecks` với `Predicate`. In ra?",
+     "code": "var checks = new[]\n{\n    (Name: \"self\", Tags: new[] { \"live\" }),\n    (Name: \"sql\", Tags: new[] { \"ready\" }),\n    (Name: \"redis\", Tags: new[] { \"ready\" }),\n};\nvar live = checks.Where(c => c.Tags.Contains(\"live\")).Select(c => c.Name);\nvar ready = checks.Where(c => c.Tags.Contains(\"ready\")).Select(c => c.Name);\nConsole.WriteLine($\"{string.Join(\",\", live)} | {string.Join(\",\", ready)}\");",
+     "options": [
+      "self,sql,redis | sql,redis",
+      "sql,redis | self",
+      "self | self,sql,redis",
+      "self | sql,redis"
+     ],
+     "answer": 3,
+     "explain": "Endpoint liveness chỉ chạy check tag `live` (process), readiness chạy các check `ready` (dependency). Đúng nguyên tắc: liveness không kiểm DB."
+    }
+   ]
+  },
+  {
+   "day": 5,
+   "title": "CI/CD",
+   "cards": [
+    {
+     "title": "CI, CD và CD",
+     "body": "- **CI**: mỗi commit được build + test tự động, phát hiện lỗi sớm.\n- **Continuous Delivery**: artifact luôn sẵn sàng deploy, bước lên production có thể cần người duyệt.\n- **Continuous Deployment**: tự động lên production khi pipeline xanh.\n\nPipeline điển hình: **build → test → scan → publish image → deploy**. Fail fast: bước rẻ chạy trước. Pipeline là code (YAML trong repo)."
+    },
+    {
+     "title": "Build once, deploy many",
+     "body": "Build image **một lần**, gắn tag bất biến (commit SHA), rồi **promote đúng image đó** qua dev → staging → prod; khác biệt chỉ nằm ở cấu hình.\n\nBuild lại cho từng môi trường thì thứ được test không phải thứ được deploy (package trôi phiên bản, base image cập nhật) và mất khả năng truy vết."
+    },
+    {
+     "title": "Migration trong pipeline",
+     "body": "Migration là **bước riêng** trước khi deploy app (migration bundle hoặc script idempotent), chạy một lần với identity có quyền DDL.\n\nKhông `Migrate()` lúc app khởi động: nhiều pod cùng migrate sẽ tranh chấp và app cần quyền cao. Migration phải tương thích ngược (**expand–contract**) vì bản cũ vẫn chạy trong lúc rolling update."
+    },
+    {
+     "title": "GitHub Actions vs Azure DevOps",
+     "body": "Tương đương: workflow/job/step ↔ pipeline/stage/job/step.\n\n- **GitHub**: `permissions` tối thiểu, `concurrency` huỷ run cũ, `environment` + required reviewers, marketplace action (ghim theo SHA).\n- **Azure DevOps**: stage, deployment job, environment có approvals/checks, template/extends để chuẩn hoá toàn tổ chức; secret variable phải **map tường minh qua `env`** mới vào được script."
+    },
+    {
+     "title": "Quét lỗ hổng trong CI",
+     "body": "`dotnet list package --vulnerable --include-transitive` liệt kê package có CVE nhưng **không tự fail** → phải bắt chuỗi kết quả. Cách khác: bật NuGet Audit (`NuGetAuditMode=all`) + coi cảnh báo là lỗi.\n\nThêm: CodeQL (SAST), secret scanning/gitleaks, Trivy quét image, `packages.lock.json` + locked mode."
+    },
+    {
+     "title": "Secret: Key Vault & OIDC",
+     "body": "- App lúc chạy đọc **Key Vault** bằng managed identity (`DefaultAzureCredential`); dev dùng User Secrets.\n- Pipeline đăng nhập cloud bằng **OIDC**: job xin JWT ngắn hạn mô tả repo/nhánh/environment, đổi lấy access token qua **federated credential**. Không còn secret lâu dài để lộ/rotate; GitHub cần `permissions: id-token: write`.\n\nSecret lỡ commit: **rotate ngay**, rồi mới dọn lịch sử."
+    },
+    {
+     "title": "Nhớ nhanh",
+     "body": "- build → test → scan → publish → deploy; fail fast.\n- Build once, deploy many; tag SHA.\n- Migration là bước riêng, tương thích ngược.\n- `--vulnerable` không tự fail build.\n- OIDC thay client secret; Key Vault cho app."
+    }
+   ],
+   "questions": [
+    {
+     "type": "mcq",
+     "q": "\"Build once, deploy many\" nghĩa là gì?",
+     "options": [
+      "Mỗi môi trường build image riêng để tối ưu cấu hình",
+      "Chỉ deploy một lần mỗi sprint",
+      "Build một image, tag bất biến, promote đúng image đó qua các môi trường",
+      "Dùng một pipeline cho mọi repo"
+     ],
+     "answer": 2,
+     "explain": "Thứ được test phải chính là thứ được deploy; khác biệt giữa môi trường đến từ cấu hình chứ không phải build lại."
+    },
+    {
+     "type": "mcq",
+     "q": "Vì sao không nên gọi `db.Database.Migrate()` lúc app khởi động trên Kubernetes?",
+     "options": [
+      "EF Core không hỗ trợ migration lúc runtime",
+      "Làm image to hơn",
+      "Migration chỉ chạy được trên Windows",
+      "Nhiều pod cùng migrate gây tranh chấp và app phải có quyền DDL"
+     ],
+     "answer": 3,
+     "explain": "Hãy chạy migration như bước riêng trong pipeline, một lần, với identity có quyền DDL; app chỉ cần quyền đọc/ghi dữ liệu."
+    },
+    {
+     "type": "mcq",
+     "q": "Ưu điểm chính của OIDC so với client secret của service principal trong pipeline?",
+     "options": [
+      "Không có secret lâu dài; token ngắn hạn, ràng buộc theo repo/nhánh/environment",
+      "Nhanh hơn khi build",
+      "Không cần cấu hình gì trên cloud",
+      "Cho phép bỏ qua approvals"
+     ],
+     "answer": 0,
+     "explain": "Federated credential đổi JWT của CI lấy token cloud sống khoảng một giờ. Không còn gì để lộ hay phải rotate định kỳ."
+    },
+    {
+     "type": "mcq",
+     "q": "Một secret lỡ được commit lên git. Việc làm ĐẦU TIÊN?",
+     "options": [
+      "Xoá commit bằng `git push --force`",
+      "Rotate secret ngay (vô hiệu hoá bản cũ)",
+      "Đổi repo sang private",
+      "Chờ xem có ai dùng không"
+     ],
+     "answer": 1,
+     "explain": "Coi như đã lộ: lịch sử có thể đã bị clone/cache. Rotate trước, kiểm log truy cập, sau đó mới dọn lịch sử bằng git filter-repo."
+    },
+    {
+     "type": "tf",
+     "q": "`dotnet list package --vulnerable` tự trả exit code khác 0 khi tìm thấy lỗ hổng nên pipeline tự fail.",
+     "answer": false,
+     "explain": "Lệnh chỉ in kết quả; phải tự bắt chuỗi (vd grep \"has the following vulnerable packages\") hoặc dùng NuGet Audit + warn-as-error."
+    },
+    {
+     "type": "tf",
+     "q": "Trong Azure DevOps, biến secret không tự xuất hiện làm biến môi trường trong script; phải map tường minh qua `env`.",
+     "answer": true,
+     "explain": "Đây là cơ chế bảo vệ của Azure DevOps để secret không vô tình lộ cho mọi step."
+    },
+    {
+     "type": "fill",
+     "q": "Điền quyền bắt buộc để job GitHub Actions xin OIDC token.",
+     "code": "jobs:\n  deploy:\n    environment: production\n    permissions:\n      ___: write\n      contents: read\n    steps:\n      - uses: azure/login@v2",
+     "options": [
+      "secrets",
+      "id-token",
+      "actions",
+      "deployments"
+     ],
+     "answer": 1,
+     "explain": "`id-token: write` cho phép job xin JWT từ GitHub OIDC provider để `azure/login` đổi lấy token Azure; `client-id`, `tenant-id` không phải secret nên để ở `vars`."
+    },
+    {
+     "type": "fill",
+     "q": "Điền tuỳ chọn để quét cả package gián tiếp.",
+     "code": "dotnet list package --vulnerable ___ 2>&1 | tee vuln.txt\nif grep -q \"has the following vulnerable packages\" vuln.txt; then\n  exit 1\nfi",
+     "options": [
+      "--outdated",
+      "--deprecated",
+      "--include-transitive",
+      "--include-prerelease"
+     ],
+     "answer": 2,
+     "explain": "Lỗ hổng hay nằm ở package gián tiếp; thiếu `--include-transitive` sẽ bỏ sót. Đoạn `grep` + `exit 1` biến kết quả thành fail build."
+    },
+    {
+     "type": "output",
+     "q": "Tạo tag image từ commit SHA. In ra gì?",
+     "code": "var sha = \"9f3c2a7b41d0e8c5\";\nvar image = $\"ghcr.io/shop/ordering:{sha[..7]}\";\nConsole.WriteLine(image);",
+     "options": [
+      "ghcr.io/shop/ordering:9f3c2a7",
+      "ghcr.io/shop/ordering:9f3c2a7b",
+      "ghcr.io/shop/ordering:latest",
+      "ghcr.io/shop/ordering:9f3c2a"
+     ],
+     "answer": 0,
+     "explain": "`sha[..7]` lấy 7 ký tự đầu (chỉ số 0..6). Tag theo SHA là bất biến, truy vết được; tránh dùng `latest` để deploy."
+    },
+    {
+     "type": "output",
+     "q": "Mô phỏng `concurrency` + `cancel-in-progress`: mỗi nhánh chỉ giữ run mới nhất. In ra?",
+     "code": "// concurrency: group theo nhánh, cancel-in-progress: true\nvar runs = new[] { (\"main\", 1), (\"feat\", 2), (\"main\", 3), (\"feat\", 4), (\"main\", 5) };\nvar kept = runs\n    .GroupBy(r => r.Item1)\n    .Select(g => g.Max(r => r.Item2))\n    .OrderBy(x => x);\nConsole.WriteLine(string.Join(\",\", kept));",
+     "options": [
+      "1,2",
+      "5",
+      "1,2,3,4,5",
+      "4,5"
+     ],
+     "answer": 3,
+     "explain": "Nhóm theo nhánh: main có 1,3,5 → giữ 5; feat có 2,4 → giữ 4; sắp xếp tăng ra 4,5. Huỷ run cũ giúp tiết kiệm runner."
+    }
+   ]
+  },
+  {
+   "day": 6,
+   "title": "Bảo mật",
+   "cards": [
+    {
+     "title": "Broken access control & IDOR",
+     "body": "Rủi ro số 1 OWASP. **IDOR**: `GET /orders/42` trả đơn của người khác chỉ vì đổi số id.\n\nSửa: kiểm quyền trên **đối tượng** ở server — lọc theo owner/tenant trong query, resource-based authorization, global query filter. Trả **404** thay vì 403 để không lộ sự tồn tại. GUID khó đoán **không** thay được kiểm quyền."
+    },
+    {
+     "title": "Injection",
+     "body": "Luôn **tham số hoá**. Trong EF Core:\n\n- `FromSql($\"... {id}\")` an toàn: nội suy thành `FormattableString` → tham số.\n- `FromSqlRaw(\"... \" + id)` hoặc `FromSqlRaw($\"...{id}\")` = nối chuỗi → injection.\n\nTên cột/hướng sort không tham số hoá được → dùng **whitelist**."
+    },
+    {
+     "title": "XSS và CSRF",
+     "body": "- **XSS**: script độc chạy trên trang của bạn. Encode đầu ra (Razor tự encode), tránh `Html.Raw`/`innerHTML`, đặt **CSP**, cookie `HttpOnly`.\n- **CSRF**: site khác lợi dụng việc trình duyệt **tự đính cookie**. Chỉ xảy ra khi xác thực bằng cookie → anti-forgery token + `SameSite=Lax/Strict`. API dùng header `Authorization: Bearer` về cơ bản không bị CSRF."
+    },
+    {
+     "title": "SSRF",
+     "body": "Server bị lừa gọi URL do kẻ tấn công cung cấp, vd `http://169.254.169.254/...` (metadata cloud → lấy token).\n\nPhòng: whitelist domain; resolve DNS rồi **chặn IP nội bộ** (loopback, 10/8, 172.16/12, 192.168/16, 169.254/16); kiểm lại sau mỗi redirect hoặc tắt auto redirect; kiểm IP lúc kết nối để tránh DNS rebinding."
+    },
+    {
+     "title": "Lưu mật khẩu",
+     "body": "Không mã hoá (giải ngược được), không SHA-256 (quá nhanh, GPU thử hàng tỉ/giây). Dùng hàm **chậm có tham số chi phí** + salt ngẫu nhiên:\n\n- **Argon2id** (memory-hard, OWASP khuyến nghị hàng đầu), bcrypt, **PBKDF2** (có sẵn: `Rfc2898DeriveBytes.Pbkdf2`, ~600.000 vòng SHA-256).\n- So sánh bằng `CryptographicOperations.FixedTimeEquals` chống timing attack.\n- Ưu tiên `PasswordHasher` của Identity hoặc IdP thay vì tự viết."
+    },
+    {
+     "title": "Data Protection & CORS",
+     "body": "**Data Protection** mã hoá cookie auth, anti-forgery token. Nhiều pod mà key ring lưu cục bộ → cookie pod A tạo, pod B không giải được → user bị đăng xuất ngẫu nhiên. Sửa: `PersistKeysTo...` (Blob/Redis/DB) + `ProtectKeysWith...` (Key Vault) + `SetApplicationName` giống nhau.\n\n**CORS** chỉ là trình duyệt tự giới hạn JS đọc response khác origin — **không** bảo vệ API khỏi curl/Postman."
+    },
+    {
+     "title": "Nhớ nhanh",
+     "body": "- Kiểm quyền trên đối tượng, trả 404.\n- `FromSql` an toàn, `FromSqlRaw` + nối chuỗi thì không.\n- CSRF chỉ khi auth bằng cookie.\n- Mật khẩu: Argon2id/bcrypt/PBKDF2 + salt + `FixedTimeEquals`.\n- Headers: HSTS, CSP, `nosniff`, `frame-ancestors`; quét dependency `--include-transitive`."
+    }
+   ],
+   "questions": [
+    {
+     "type": "mcq",
+     "q": "Đổi Id đơn hàng từ int sang GUID có chống được IDOR không?",
+     "options": [
+      "Không, vẫn phải kiểm quyền ở server cho mọi truy cập đối tượng",
+      "Có, vì GUID không thể đoán",
+      "Có, nếu thêm HTTPS",
+      "Chỉ chống được khi dùng GUID v7"
+     ],
+     "answer": 0,
+     "explain": "GUID chỉ giảm khả năng dò; Id vẫn có thể lộ qua URL, log, response khác. Phải lọc theo owner/tenant hoặc dùng resource-based authorization."
+    },
+    {
+     "type": "mcq",
+     "q": "API chỉ xác thực bằng header `Authorization: Bearer` (token trong JS). Có cần chống CSRF không?",
+     "options": [
+      "Có, luôn phải có anti-forgery token",
+      "Chỉ cần nếu dùng HTTP/2",
+      "Chỉ cần với request GET",
+      "Về cơ bản không, vì trình duyệt không tự đính header này"
+     ],
+     "answer": 3,
+     "explain": "CSRF lợi dụng cookie được trình duyệt tự gửi. Nếu chuyển JWT vào cookie thì lại cần SameSite + anti-forgery."
+    },
+    {
+     "type": "mcq",
+     "q": "Vì sao SHA-256 + salt KHÔNG phù hợp để lưu mật khẩu?",
+     "options": [
+      "SHA-256 đã bị phá, có thể giải ngược",
+      "SHA-256 quá nhanh nên brute-force rẻ; salt không làm chậm việc đoán",
+      "SHA-256 cho output quá ngắn",
+      "Salt làm hash không còn duy nhất"
+     ],
+     "answer": 1,
+     "explain": "Salt chống rainbow table nhưng không làm chậm brute-force từng tài khoản. Cần hàm chậm có tham số chi phí như Argon2id, bcrypt, PBKDF2."
+    },
+    {
+     "type": "mcq",
+     "q": "Chạy ASP.NET Core nhiều pod, người dùng bị đăng xuất ngẫu nhiên. Nguyên nhân hay gặp nhất?",
+     "options": [
+      "JWT hết hạn quá sớm",
+      "Thiếu sticky session ở Ingress",
+      "Key ring Data Protection lưu cục bộ ở từng pod",
+      "CORS chặn cookie"
+     ],
+     "answer": 2,
+     "explain": "Cookie mã hoá bằng khoá của pod A không giải được ở pod B. Lưu key ring dùng chung và mã hoá bằng Key Vault; sticky session chỉ che triệu chứng."
+    },
+    {
+     "type": "tf",
+     "q": "Cấu hình CORS chặt chẽ giúp bảo vệ API khỏi bị gọi trái phép từ script hoặc Postman.",
+     "answer": false,
+     "explain": "CORS chỉ do trình duyệt thực thi; công cụ ngoài trình duyệt bỏ qua. API vẫn cần authentication, authorization và rate limiting."
+    },
+    {
+     "type": "tf",
+     "q": "Trong EF Core, `FromSql($\"SELECT * FROM Orders WHERE Id = {id}\")` sinh SQL có tham số nên an toàn với injection.",
+     "answer": true,
+     "explain": "`FromSql` nhận `FormattableString`, mỗi giá trị nội suy thành tham số `@p0`. Nguy hiểm là `FromSqlRaw` với chuỗi tự nối."
+    },
+    {
+     "type": "fill",
+     "q": "Điền để so sánh hash mật khẩu mà không lộ thông tin qua thời gian.",
+     "code": "var actual = Rfc2898DeriveBytes.Pbkdf2(\n    password, salt, iterations, HashAlgorithmName.SHA256, 32);\nreturn CryptographicOperations.___(actual, expected);",
+     "options": [
+      "SequenceEqual",
+      "Equals",
+      "CompareTo",
+      "FixedTimeEquals"
+     ],
+     "answer": 3,
+     "explain": "`FixedTimeEquals` luôn so hết mảng nên thời gian không phụ thuộc vị trí byte khác đầu tiên. `SequenceEqual` dừng sớm → có thể bị timing attack."
+    },
+    {
+     "type": "fill",
+     "q": "Điền header chống trình duyệt đoán MIME type.",
+     "code": "app.Use(async (ctx, next) =>\n{\n    var h = ctx.Response.Headers;\n    h[\"X-Content-Type-Options\"] = \"___\";\n    h[\"Content-Security-Policy\"] = \"default-src 'none'; frame-ancestors 'none'\";\n    await next();\n});",
+     "options": [
+      "deny",
+      "nosniff",
+      "none",
+      "strict"
+     ],
+     "answer": 1,
+     "explain": "`nosniff` buộc trình duyệt tôn trọng `Content-Type`. Chống clickjacking dùng CSP `frame-ancestors` hoặc `X-Frame-Options: DENY`."
+    },
+    {
+     "type": "output",
+     "q": "Vì sao `FromSql` an toàn? Đoạn code sau in ra gì?",
+     "code": "int id = 42;\nFormattableString sql = $\"SELECT * FROM Orders WHERE Id = {id}\";\nConsole.WriteLine(sql.Format);\nConsole.WriteLine(sql.ArgumentCount);",
+     "options": [
+      "SELECT * FROM Orders WHERE Id = 42\n1",
+      "SELECT * FROM Orders WHERE Id = {id}\n0",
+      "SELECT * FROM Orders WHERE Id = {0}\n1",
+      "SELECT * FROM Orders WHERE Id = @p0\n1"
+     ],
+     "answer": 2,
+     "explain": "`FormattableString` giữ format có chỗ trống `{0}` và giá trị tách riêng (1 argument). EF thay `{0}` bằng tham số `@p0` thay vì nối chuỗi."
+    },
+    {
+     "type": "output",
+     "q": "PBKDF2 với salt khác nhau. In ra gì?",
+     "code": "using System.Security.Cryptography;\n\nbyte[] salt1 = new byte[16], salt2 = new byte[16];\nsalt2[0] = 1;\nvar algo = HashAlgorithmName.SHA256;\nvar a = Rfc2898DeriveBytes.Pbkdf2(\"P@ss\", salt1, 1000, algo, 32);\nvar b = Rfc2898DeriveBytes.Pbkdf2(\"P@ss\", salt1, 1000, algo, 32);\nvar c = Rfc2898DeriveBytes.Pbkdf2(\"P@ss\", salt2, 1000, algo, 32);\nbool ab = CryptographicOperations.FixedTimeEquals(a, b);\nbool ac = CryptographicOperations.FixedTimeEquals(a, c);\nConsole.WriteLine($\"{ab} {ac} {a.Length}\");",
+     "options": [
+      "True False 32",
+      "True True 32",
+      "False False 32",
+      "True False 256"
+     ],
+     "answer": 0,
+     "explain": "Cùng mật khẩu + cùng salt → cùng hash; khác salt → khác hash. Độ dài là 32 byte như tham số yêu cầu. Salt ngẫu nhiên khiến hai user cùng mật khẩu có hash khác nhau."
+    }
+   ]
+  },
+  {
+   "day": 7,
+   "title": "Ôn tập",
+   "cards": [
+    {
+     "title": "Một dòng chảy",
+     "body": "Tuần 7 là một đường duy nhất: **từ commit đến production mà không sợ**.\n\nCode → unit test (domain) → integration test (API + DB thật) → Docker image (multi-stage, chiseled) → CI/CD (build → test → scan → publish → deploy) → Kubernetes (probe, HPA, rolling/canary). **Bảo mật** xuyên suốt mọi bước."
+    },
+    {
+     "title": "Chiến lược test cho Web API",
+     "body": "- **Unit test** dày cho domain: invariant, state machine, tính toán.\n- **Integration test** mỗi endpoint chính: `WebApplicationFactory` + Testcontainers; kiểm validation, auth, IDOR, ProblemDetails.\n- **Contract test** nếu service khác phụ thuộc API.\n- **Smoke test** sau deploy.\n\nTiêu chí: test chỉ đỏ khi hành vi sai, CI dưới ~10 phút, không flaky."
+    },
+    {
+     "title": "Test flaky trên CI",
+     "body": "Xanh local, thỉnh thoảng đỏ trên CI thường do: dữ liệu rò giữa test (→ Respawn/dữ liệu riêng), thời gian & timezone (→ `TimeProvider`), `Task.Delay` cố định (→ polling có timeout), chạy song song dùng chung tài nguyên, culture khi `ToString` số.\n\nSửa **gốc**, đừng thêm retry để che."
+    },
+    {
+     "title": "Pod restart liên tục",
+     "body": "`kubectl describe pod` xem Events và Last State:\n\n- **OOMKilled** → vượt memory limit: tăng limit, tìm rò bộ nhớ.\n- **Liveness fail** → probe kiểm dependency, timeout ngắn, thiếu startup probe.\n- **CrashLoopBackOff** → exception lúc khởi động: `kubectl logs --previous` (thiếu config/secret, không kết nối DB).\n- CPU limit thấp → khởi động chậm, fail probe."
+    },
+    {
+     "title": "Đổi tên cột không downtime",
+     "body": "**Expand–contract** qua nhiều lần deploy:\n\n1. Thêm cột mới, code ghi cả hai, đọc cột cũ.\n2. Backfill dữ liệu theo lô.\n3. Code đọc cột mới.\n4. Ngừng ghi cột cũ.\n5. Xoá cột cũ ở bản sau.\n\nMỗi bước tương thích với phiên bản app đang chạy song song trong rolling update."
+    },
+    {
+     "title": "Bảo mật trong pipeline",
+     "body": "NuGet Audit / `--vulnerable --include-transitive` làm fail build, SAST (CodeQL), secret scanning (gitleaks, push protection), Trivy quét image, `packages.lock.json` + locked mode, ghim action theo SHA, `permissions` tối thiểu, OIDC, environment production có người duyệt."
+    },
+    {
+     "title": "Nhớ nhanh",
+     "body": "- Unit cho domain, integration cho API + DB thật, smoke sau deploy.\n- Image: multi-stage, chiseled, non-root, tag SHA, không secret.\n- K8s: liveness nhẹ, readiness cho traffic, requests cho HPA.\n- CI/CD: build once, migration riêng, OIDC + Key Vault.\n- Bảo mật: kiểm quyền đối tượng, tham số hoá, hash chậm, CORS không phải bảo mật."
+    }
+   ],
+   "questions": [
+    {
+     "type": "mcq",
+     "q": "Test xanh ở máy dev nhưng thỉnh thoảng đỏ trên CI. Cách xử lý ĐÚNG?",
+     "options": [
+      "Thêm retry 3 lần cho test đó",
+      "Đánh dấu Skip vĩnh viễn",
+      "Tìm nguyên nhân gốc: thứ tự dữ liệu, thời gian, `Task.Delay`, tài nguyên dùng chung",
+      "Tăng timeout của toàn bộ pipeline"
+     ],
+     "answer": 2,
+     "explain": "Retry chỉ che giấu lỗi và có thể che cả bug thật. Chạy lặp test, bật log, cô lập để tìm gốc rồi sửa."
+    },
+    {
+     "type": "mcq",
+     "q": "Pod có Last State là `OOMKilled`. Hướng điều tra đúng?",
+     "options": [
+      "Kiểm tra readiness probe",
+      "Xem memory limit và tìm rò bộ nhớ",
+      "Tăng CPU limit",
+      "Đổi chiến lược sang blue-green"
+     ],
+     "answer": 1,
+     "explain": "OOMKilled nghĩa là vượt memory limit. Kiểm limit có hợp lý không và dùng `dotnet-counters`/`gcdump` để tìm rò bộ nhớ."
+    },
+    {
+     "type": "mcq",
+     "q": "Đổi tên cột `Name` → `FullName` khi đang rolling update. Bước đầu tiên đúng của expand–contract?",
+     "options": [
+      "Thêm cột `FullName`, code ghi cả hai cột, vẫn đọc cột cũ",
+      "Đổi tên cột trực tiếp bằng `sp_rename`",
+      "Xoá cột `Name` rồi deploy code mới",
+      "Tắt hết pod rồi migrate"
+     ],
+     "answer": 0,
+     "explain": "Bản cũ và bản mới chạy song song nên schema phải tương thích cả hai. Đổi tên trực tiếp làm bản cũ lỗi ngay."
+    },
+    {
+     "type": "mcq",
+     "q": "Vì sao integration test với DB thật đáng tin hơn mock `DbContext`?",
+     "options": [
+      "Chạy nhanh hơn",
+      "Không cần Docker",
+      "Tự sinh dữ liệu test",
+      "Chạy SQL thật, có constraint/transaction thật và đi qua toàn bộ pipeline HTTP"
+     ],
+     "answer": 3,
+     "explain": "Mock `DbContext` chỉ chạy LINQ-to-Objects; DB thật bắt được query không dịch được, vi phạm unique/FK, sai mapping, lỗi auth và serialization."
+    },
+    {
+     "type": "mcq",
+     "q": "Một secret bị in ra log của pipeline. Việc nào KHÔNG nằm trong danh sách xử lý đúng?",
+     "options": [
+      "Rotate secret ngay",
+      "Giữ nguyên secret vì log chỉ team nội bộ xem được",
+      "Kiểm audit log xem secret có bị dùng",
+      "Chuyển sang OIDC/Key Vault"
+     ],
+     "answer": 1,
+     "explain": "Secret đã xuất hiện ở nơi không kiểm soát được thì coi như lộ: rotate, kiểm audit, giới hạn quyền xem log, tìm nguyên nhân, chuyển sang OIDC."
+    },
+    {
+     "type": "tf",
+     "q": "Image chiseled an toàn hơn một phần vì không có shell và package manager, nên kẻ tấn công khó khai thác tiếp sau khi có RCE.",
+     "answer": true,
+     "explain": "Ngoài ra ít package → ít CVE, và chạy non-root sẵn. Đánh đổi là khó debug trực tiếp."
+    },
+    {
+     "type": "tf",
+     "q": "Startup probe nên trỏ tới endpoint kiểm tra cả DB để chắc app khởi động đầy đủ.",
+     "answer": false,
+     "explain": "Startup probe thường trỏ `/health/live` (chỉ process). Kiểm dependency thuộc về readiness; nếu không, DB chậm sẽ làm pod bị giết khi đang khởi động."
+    },
+    {
+     "type": "fill",
+     "q": "Điền lệnh xem log của lần chạy trước khi container bị crash.",
+     "code": "kubectl describe pod ordering-api-7d9f\nkubectl logs ordering-api-7d9f ___",
+     "options": [
+      "--previous",
+      "--follow",
+      "--tail=0",
+      "--all-containers"
+     ],
+     "answer": 0,
+     "explain": "Container đã restart thì log hiện tại là của lần chạy mới; `--previous` cho log của container vừa crash (thường chứa exception lúc khởi động)."
+    },
+    {
+     "type": "output",
+     "q": "Rolling update với 4 replicas. In ra số pod tối đa và số pod ready tối thiểu?",
+     "code": "int replicas = 4, maxSurge = 1, maxUnavailable = 0;\nint maxPods = replicas + maxSurge;\nint minReady = replicas - maxUnavailable;\nConsole.WriteLine($\"{maxPods} {minReady}\");",
+     "options": [
+      "4 3",
+      "5 3",
+      "4 4",
+      "5 4"
+     ],
+     "answer": 3,
+     "explain": "`maxSurge: 1` cho phép tối đa 5 pod; `maxUnavailable: 0` giữ ít nhất 4 pod ready — không giảm capacity khi cập nhật."
+    },
+    {
+     "type": "output",
+     "q": "Test với fake email ở ranh giới I/O. In ra gì?",
+     "code": "var email = new FakeEmail();\nvar service = new OrderService(email);\nservice.Submit(10);\nservice.Submit(0);\nservice.Submit(5);\nConsole.WriteLine(email.Sent.Count);\nclass FakeEmail { public List<int> Sent { get; } = new(); }\nclass OrderService(FakeEmail email)\n{\n    public void Submit(int qty)\n    {\n        if (qty <= 0) return;\n        email.Sent.Add(qty);\n    }\n}",
+     "options": [
+      "3",
+      "1",
+      "2",
+      "0"
+     ],
+     "answer": 2,
+     "explain": "`Submit(0)` bị chặn bởi điều kiện `qty <= 0`, nên chỉ 2 email. Fake ghi lại tương tác ra ngoài để assert — đúng chỗ dùng test double."
+    }
+   ]
+  }
+ ]
+}

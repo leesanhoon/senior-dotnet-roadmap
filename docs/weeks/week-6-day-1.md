@@ -14,7 +14,7 @@ Vòng system design không chấm "đáp án đúng" mà chấm **cách bạn su
 
 ## 1. Khung 6 bước cho 45 phút
 
-### 1.1. Người phỏng vấn thực sự chấm gì
+### 1.1. Một thiết kế tốt cần gì
 
 | Tiêu chí | Điểm cao khi bạn… | Điểm thấp khi bạn… |
 |---|---|---|
