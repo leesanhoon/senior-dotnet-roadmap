@@ -49,7 +49,8 @@
       "Ước lượng QPS"
      ],
      "answer": 0,
-     "explain": "Thiết kế khi chưa rõ yêu cầu dễ giải sai bài toán. **5 phút đầu** chốt chức năng cốt lõi, ngoài phạm vi, quy mô, latency, availability, mức nhất quán."
+     "explain": "Thiết kế khi chưa rõ yêu cầu dễ giải sai bài toán. **5 phút đầu** chốt chức năng cốt lõi, ngoài phạm vi, quy mô, latency, availability, mức nhất quán.",
+     "card": 1
     },
     {
      "type": "output",
@@ -62,13 +63,15 @@
       "1000 3000"
      ],
      "answer": 1,
-     "explain": "50M × 20 = 10⁹ request/ngày ÷ 10⁵ = **10.000 QPS**, đỉnh 30.000. Làm tròn 86.400 thành 10⁵ giúp nhẩm nhanh; 11574 là kết quả nếu chia đúng 86.400."
+     "explain": "50M × 20 = 10⁹ request/ngày ÷ 10⁵ = **10.000 QPS**, đỉnh 30.000. Làm tròn 86.400 thành 10⁵ giúp nhẩm nhanh; 11574 là kết quả nếu chia đúng 86.400.",
+     "card": 3
     },
     {
      "type": "tf",
      "q": "1 triệu request mỗi ngày tương đương khoảng 12 request mỗi giây.",
      "answer": true,
-     "explain": "10⁶ ÷ 86.400 ≈ 11,6 ≈ **12 QPS**. Đây là mốc nhớ nhanh để quy đổi mọi con số theo ngày sang QPS."
+     "explain": "10⁶ ÷ 86.400 ≈ 11,6 ≈ **12 QPS**. Đây là mốc nhớ nhanh để quy đổi mọi con số theo ngày sang QPS.",
+     "card": 2
     },
     {
      "type": "mcq",
@@ -80,7 +83,8 @@
       "Thiếu index trong DB"
      ],
      "answer": 2,
-     "explain": "Mỗi instance tự sinh key riêng, cookie mã hoá ở instance A không giải mã được ở B. Cần **chia sẻ key ring** (Redis, blob, DB)."
+     "explain": "Mỗi instance tự sinh key riêng, cookie mã hoá ở instance A không giải mã được ở B. Cần **chia sẻ key ring** (Redis, blob, DB).",
+     "card": 5
     },
     {
      "type": "output",
@@ -93,13 +97,15 @@
       "2"
      ],
      "answer": 3,
-     "explain": "10⁶ × 500 = 5×10⁸ B/ngày × 1825 ngày ≈ 9,1×10¹¹ B × 3 ≈ 2,74×10¹² B. Chia số nguyên cho 10¹² → 2 (TB). Quyết định: một DB vẫn chứa được, **chưa cần shard**."
+     "explain": "10⁶ × 500 = 5×10⁸ B/ngày × 1825 ngày ≈ 9,1×10¹¹ B × 3 ≈ 2,74×10¹² B. Chia số nguyên cho 10¹² → 2 (TB). Quyết định: một DB vẫn chứa được, **chưa cần shard**.",
+     "card": 2
     },
     {
      "type": "tf",
      "q": "Với database quan hệ, nên shard ngay từ đầu thay vì scale dọc vì scale dọc có giới hạn trần.",
      "answer": false,
-     "explain": "Sharding đắt và phức tạp. Thứ tự hợp lý: tối ưu query/index → scale dọc primary → read replica → cache → **cuối cùng mới shard**."
+     "explain": "Sharding đắt và phức tạp. Thứ tự hợp lý: tối ưu query/index → scale dọc primary → read replica → cache → **cuối cùng mới shard**.",
+     "card": 4
     },
     {
      "type": "mcq",
@@ -111,7 +117,8 @@
       "L4 luôn chậm hơn L7"
      ],
      "answer": 2,
-     "explain": "**L4** làm việc ở tầng transport nên nhanh nhưng mù HTTP. **L7** phân phối theo từng request và làm được routing nội dung, WAF."
+     "explain": "**L4** làm việc ở tầng transport nên nhanh nhưng mù HTTP. **L7** phân phối theo từng request và làm được routing nội dung, WAF.",
+     "card": 6
     },
     {
      "type": "fill",
@@ -124,7 +131,8 @@
       "live"
      ],
      "answer": 0,
-     "explain": "**Readiness** = sẵn sàng nhận traffic (DB, cache kết nối được); fail thì LB tạm ngừng gửi. **Liveness** chỉ kiểm tra process còn sống, fail thì restart."
+     "explain": "**Readiness** = sẵn sàng nhận traffic (DB, cache kết nối được); fail thì LB tạm ngừng gửi. **Liveness** chỉ kiểm tra process còn sống, fail thì restart.",
+     "card": 6
     },
     {
      "type": "mcq",
@@ -136,7 +144,8 @@
       "Luôn chọn 2 instance khoẻ nhất toàn cụm"
      ],
      "answer": 1,
-     "explain": "Gần tối ưu như **least connections** mà không cần trạng thái toàn cục chính xác, chi phí thấp. Đây là mặc định của YARP."
+     "explain": "Gần tối ưu như **least connections** mà không cần trạng thái toàn cục chính xác, chi phí thấp. Đây là mặc định của YARP.",
+     "card": 6
     },
     {
      "type": "fill",
@@ -149,7 +158,68 @@
       "distributedLock"
      ],
      "answer": 3,
-     "explain": "`lock`, `SemaphoreSlim`, `Monitor` chỉ có tác dụng trong một process. Nhiều instance cần **distributed lock** (Redis, SQL) hoặc scheduler có leader election."
+     "explain": "`lock`, `SemaphoreSlim`, `Monitor` chỉ có tác dụng trong một process. Nhiều instance cần **distributed lock** (Redis, SQL) hoặc scheduler có leader election.",
+     "card": 5
+    },
+    {
+     "type": "match",
+     "card": 0,
+     "q": "Nối phẩm chất của một thiết kế tốt với ý nghĩa",
+     "pairs": [
+      [
+       "Làm rõ yêu cầu",
+       "Chốt chức năng, phạm vi, phi chức năng trước khi vẽ"
+      ],
+      [
+       "Ước lượng",
+       "Dùng con số để ra quyết định thiết kế"
+      ],
+      [
+       "Bắt đầu đơn giản",
+       "Mở rộng dần theo nhu cầu thật"
+      ],
+      [
+       "Đánh đổi",
+       "Mỗi lựa chọn nêu được cái được và cái mất"
+      ],
+      [
+       "Giả định",
+       "Ghi rõ để người khác kiểm chứng được"
+      ]
+     ],
+     "explain": "Không có đáp án đúng duy nhất; thiết kế tốt **làm rõ yêu cầu**, ước lượng bằng số, bắt đầu đơn giản và nêu **đánh đổi**."
+    },
+    {
+     "type": "order",
+     "card": 1,
+     "q": "Sắp xếp khung 6 bước cho buổi system design 45 phút",
+     "items": [
+      "Làm rõ yêu cầu",
+      "Ước lượng QPS, lưu trữ, băng thông",
+      "API + mô hình dữ liệu",
+      "Thiết kế tổng thể, đi qua luồng đọc/ghi",
+      "Đi sâu 1–2 phần khó",
+      "Tổng kết: điểm nghẽn, giám sát, đánh đổi"
+     ],
+     "explain": "Khung **6 bước**: yêu cầu → ước lượng → API/data → tổng thể → **đi sâu** (lâu nhất, 15') → tổng kết."
+    },
+    {
+     "type": "build",
+     "card": 6,
+     "q": "Ghép câu lệnh map endpoint readiness để LB quyết định có gửi traffic",
+     "answer": [
+      "app",
+      ".MapHealthChecks",
+      "(\"/health/ready\"",
+      ")",
+      ";"
+     ],
+     "distractors": [
+      "(\"/health/live\"",
+      ".MapHealthChecks()",
+      ".UseHealthChecks"
+     ],
+     "explain": "**Readiness** trả lời \"sẵn sàng nhận traffic chưa?\" — không thì LB ngừng gửi; **liveness** chỉ hỏi còn sống để quyết định restart."
     }
    ]
   },
@@ -202,7 +272,8 @@
       "80%"
      ],
      "answer": 3,
-     "explain": "Key chỉ giữ node khi `key % 4 == key % 5`, tức `key % 20` ∈ {0,1,2,3} → 4/20 = 20% giữ nguyên, **80% phải dời**. **Consistent hashing** chỉ dời ~1/5."
+     "explain": "Key chỉ giữ node khi `key % 4 == key % 5`, tức `key % 20` ∈ {0,1,2,3} → 4/20 = 20% giữ nguyên, **80% phải dời**. **Consistent hashing** chỉ dời ~1/5.",
+     "card": 5
     },
     {
      "type": "mcq",
@@ -214,13 +285,15 @@
       "Mã hoá key an toàn hơn"
      ],
      "answer": 0,
-     "explain": "Node và key nằm trên **vòng băm**, thêm node chỉ lấy phần key của hàng xóm. Hot key vẫn cần xử lý riêng (tách key, cache L1)."
+     "explain": "Node và key nằm trên **vòng băm**, thêm node chỉ lấy phần key của hàng xóm. Hot key vẫn cần xử lý riêng (tách key, cache L1).",
+     "card": 5
     },
     {
      "type": "tf",
      "q": "Trong `HybridCache`, TTL ở L1 (in-process) nên dài hơn TTL ở L2 (Redis) để tăng hit ratio.",
      "answer": false,
-     "explain": "L1 riêng mỗi instance nên dễ lệch nhau; TTL L1 **ngắn hơn** giúp giảm thời gian các instance phục vụ dữ liệu cũ."
+     "explain": "L1 riêng mỗi instance nên dễ lệch nhau; TTL L1 **ngắn hơn** giúp giảm thời gian các instance phục vụ dữ liệu cũ.",
+     "card": 1
     },
     {
      "type": "mcq",
@@ -232,7 +305,8 @@
       "Tăng TTL cache"
      ],
      "answer": 2,
-     "explain": "Đây là vấn đề **read-your-writes** do **replication lag**. Đọc primary có chọn lọc giải quyết mà vẫn giữ replica cho phần lớn lượt đọc."
+     "explain": "Đây là vấn đề **read-your-writes** do **replication lag**. Đọc primary có chọn lọc giải quyết mà vẫn giữ replica cho phần lớn lượt đọc.",
+     "card": 3
     },
     {
      "type": "fill",
@@ -245,7 +319,8 @@
       "UseRateLimiter"
      ],
      "answer": 1,
-     "explain": "**`RequireRateLimiting(policyName)`** gắn policy cho endpoint; `UseRateLimiter()` bật middleware trong pipeline."
+     "explain": "**`RequireRateLimiting(policyName)`** gắn policy cho endpoint; `UseRateLimiter()` bật middleware trong pipeline.",
+     "card": 6
     },
     {
      "type": "output",
@@ -258,13 +333,15 @@
       "10"
      ],
      "answer": 3,
-     "explain": "59/60 = 0 và 61/60 = 1 là hai cửa sổ khác nhau, mỗi cửa sổ cho 5 → 10 request trong 2 giây, gấp đôi hạn mức. Đó là **burst ranh giới** của fixed window."
+     "explain": "59/60 = 0 và 61/60 = 1 là hai cửa sổ khác nhau, mỗi cửa sổ cho 5 → 10 request trong 2 giây, gấp đôi hạn mức. Đó là **burst ranh giới** của fixed window.",
+     "card": 6
     },
     {
      "type": "tf",
      "q": "Rate limiter tích hợp của ASP.NET Core chạy trên 10 instance sẽ giới hạn chính xác hạn mức toàn cục cho mỗi API key.",
      "answer": false,
-     "explain": "Trạng thái nằm trong bộ nhớ từng instance, nên hạn mức thực tế nhân theo số instance. Cần store chung (**Redis + Lua**) hoặc rate limit ở gateway."
+     "explain": "Trạng thái nằm trong bộ nhớ từng instance, nên hạn mức thực tế nhân theo số instance. Cần store chung (**Redis + Lua**) hoặc rate limit ở gateway.",
+     "card": 6
     },
     {
      "type": "mcq",
@@ -276,7 +353,8 @@
       "Số ngẫu nhiên"
      ],
      "answer": 2,
-     "explain": "**`TenantId`** có trong hầu hết query và gom dữ liệu cần transaction chung vào một shard. `CreatedAt` dồn ghi vào shard mới nhất (**hot shard**). Cần lưu ý tenant cực lớn."
+     "explain": "**`TenantId`** có trong hầu hết query và gom dữ liệu cần transaction chung vào một shard. `CreatedAt` dồn ghi vào shard mới nhất (**hot shard**). Cần lưu ý tenant cực lớn.",
+     "card": 4
     },
     {
      "type": "fill",
@@ -289,7 +367,8 @@
       "no-store"
      ],
      "answer": 0,
-     "explain": "**`immutable`** báo trình duyệt không cần revalidate. An toàn vì đổi nội dung thì hash và URL đổi. `private` cấm CDN cache, `no-store` cấm cache hoàn toàn."
+     "explain": "**`immutable`** báo trình duyệt không cần revalidate. An toàn vì đổi nội dung thì hash và URL đổi. `private` cấm CDN cache, `no-store` cấm cache hoàn toàn.",
+     "card": 2
     },
     {
      "type": "mcq",
@@ -301,7 +380,71 @@
       "Sliding window log"
      ],
      "answer": 1,
-     "explain": "**Token bucket** tích token tới `capacity` cho burst, sau đó giới hạn theo tốc độ nạp — thân thiện với tải không đều của client thật."
+     "explain": "**Token bucket** tích token tới `capacity` cho burst, sau đó giới hạn theo tốc độ nạp — thân thiện với tải không đều của client thật.",
+     "card": 6
+    },
+    {
+     "type": "match",
+     "card": 0,
+     "q": "Nối tầng cache với vị trí/vai trò",
+     "pairs": [
+      [
+       "Cache-Control",
+       "Trình duyệt tự cache theo header"
+      ],
+      [
+       "CDN",
+       "Bản sao ở edge gần người dùng"
+      ],
+      [
+       "L1 IMemoryCache",
+       "Cache in-process trong từng instance"
+      ],
+      [
+       "L2 Redis",
+       "Cache dùng chung giữa các instance"
+      ],
+      [
+       "Buffer pool",
+       "Trang dữ liệu DB giữ sẵn trong RAM"
+      ]
+     ],
+     "explain": "Mỗi tầng chặn request trước tầng đắt hơn: browser → **CDN** → gateway → L1 → **L2** → DB."
+    },
+    {
+     "type": "order",
+     "card": 0,
+     "q": "Sắp xếp các tầng cache từ gần người dùng nhất tới database",
+     "items": [
+      "Browser (Cache-Control)",
+      "CDN edge",
+      "Gateway / output cache",
+      "L1 in-process IMemoryCache",
+      "L2 Redis",
+      "Buffer pool của DB"
+     ],
+     "explain": "Request đi qua **browser → CDN** → gateway → L1 → L2 → DB; hit ở tầng càng sớm càng rẻ, hit ratio 99% giảm tải DB 10 lần so với 90%."
+    },
+    {
+     "type": "build",
+     "card": 1,
+     "q": "Ghép lời gọi HybridCache lấy sản phẩm có gắn tag",
+     "answer": [
+      "cache",
+      ".GetOrCreateAsync",
+      "($\"product:{id}\"",
+      ", async t =>",
+      "await LoadAsync(id, t)",
+      ", tags: [\"products\"]",
+      ")",
+      ";"
+     ],
+     "distractors": [
+      ".GetAsync",
+      ".SetAsync",
+      ", tags: \"products\""
+     ],
+     "explain": "`HybridCache.GetOrCreateAsync` gộp **L1 + L2**, chống stampede và cho xoá theo **tag**; tham số tags là một collection."
     }
    ]
   },
@@ -350,7 +493,8 @@
       "Z 01 12"
      ],
      "answer": 2,
-     "explain": "61 → ký tự cuối 'Z'. 62 = 1×62 + 0 → \"10\". 125 = 2×62 + 1 → \"21\". ID tăng dần cho mã tăng dần — vì vậy cần **hoán vị** để không lộ thứ tự."
+     "explain": "61 → ký tự cuối 'Z'. 62 = 1×62 + 0 → \"10\". 125 = 2×62 + 1 → \"21\". ID tăng dần cho mã tăng dần — vì vậy cần **hoán vị** để không lộ thứ tự.",
+     "card": 0
     },
     {
      "type": "mcq",
@@ -362,13 +506,15 @@
       "Vì base62 nén URL dài thành 7 ký tự"
      ],
      "answer": 0,
-     "explain": "**62⁷** ≈ 3,52 × 10¹² so với 6 × 10⁹ link. Với random code, xác suất trùng vẫn thấp và xử lý bằng thử lại."
+     "explain": "**62⁷** ≈ 3,52 × 10¹² so với 6 × 10⁹ link. Với random code, xác suất trùng vẫn thấp và xử lý bằng thử lại.",
+     "card": 0
     },
     {
      "type": "tf",
      "q": "URL shortener cần thống kê click và cho phép vô hiệu hoá link nên trả 301 để giảm tải server.",
      "answer": false,
-     "explain": "301 bị trình duyệt cache vĩnh viễn → click sau không tới server, mất số liệu và không khoá được link. Chọn **302**, bù hiệu năng bằng cache."
+     "explain": "301 bị trình duyệt cache vĩnh viễn → click sau không tới server, mất số liệu và không khoá được link. Chọn **302**, bù hiệu năng bằng cache.",
+     "card": 2
     },
     {
      "type": "mcq",
@@ -380,7 +526,8 @@
       "Range allocation: mỗi instance xin một dải ID và cấp trong bộ nhớ"
      ],
      "answer": 3,
-     "explain": "Chỉ gọi DB mỗi 1.000 ID bằng một **UPDATE nguyên tử**; các instance không bao giờ trùng dải. Mất dải khi instance chết là chấp nhận được."
+     "explain": "Chỉ gọi DB mỗi 1.000 ID bằng một **UPDATE nguyên tử**; các instance không bao giờ trùng dải. Mất dải khi instance chết là chấp nhận được.",
+     "card": 1
     },
     {
      "type": "output",
@@ -393,13 +540,15 @@
       "2 -1"
      ],
      "answer": 1,
-     "explain": "Cả hai đọc được 1 token nên cả hai cho qua, rồi cùng ghi 0 → hạn mức 1 nhưng 2 request lọt. **Lua script** thực thi nguyên tử loại bỏ khe hở này."
+     "explain": "Cả hai đọc được 1 token nên cả hai cho qua, rồi cùng ghi 0 → hạn mức 1 nhưng 2 request lọt. **Lua script** thực thi nguyên tử loại bỏ khe hở này.",
+     "card": 4
     },
     {
      "type": "tf",
      "q": "Khi Redis của rate limiter chết, nên fail-closed (từ chối mọi request) để đảm bảo không ai vượt hạn mức.",
      "answer": false,
-     "explain": "Fail-closed biến limiter thành điểm sập của cả API. Chọn **fail-open có kiểm soát**: breaker + limiter cục bộ, ghi metric và alert."
+     "explain": "Fail-closed biến limiter thành điểm sập của cả API. Chọn **fail-open có kiểm soát**: breaker + limiter cục bộ, ghi metric và alert.",
+     "card": 5
     },
     {
      "type": "fill",
@@ -412,7 +561,8 @@
       "WWWAuthenticate"
      ],
      "answer": 2,
-     "explain": "**`Retry-After`** báo client bao lâu nữa thử lại, giúp client backoff đúng thay vì dội request. Kèm `RateLimit-Limit`/`RateLimit-Remaining`."
+     "explain": "**`Retry-After`** báo client bao lâu nữa thử lại, giúp client backoff đúng thay vì dội request. Kèm `RateLimit-Limit`/`RateLimit-Remaining`.",
+     "card": 3
     },
     {
      "type": "mcq",
@@ -424,7 +574,8 @@
       "Tắt rate limit cho khách hàng đó"
      ],
      "answer": 0,
-     "explain": "**Lô token** giảm số lời gọi Redis ~100 lần. Đánh đổi: sai lệch hạn mức tăng theo kích thước lô × số gateway."
+     "explain": "**Lô token** giảm số lời gọi Redis ~100 lần. Đánh đổi: sai lệch hạn mức tăng theo kích thước lô × số gateway.",
+     "card": 5
     },
     {
      "type": "fill",
@@ -437,7 +588,8 @@
       "0"
      ],
      "answer": 1,
-     "explain": "**Negative cache** TTL ngắn (vd 60s) chặn kẻ dò mã đánh thẳng vào DB, mà link vừa tạo sẽ sớm hiện ra. TTL 0 thì vô nghĩa, 86400 thì link mới bị 404 cả ngày."
+     "explain": "**Negative cache** TTL ngắn (vd 60s) chặn kẻ dò mã đánh thẳng vào DB, mà link vừa tạo sẽ sớm hiện ra. TTL 0 thì vô nghĩa, 86400 thì link mới bị 404 cả ngày.",
+     "card": 2
     },
     {
      "type": "mcq",
@@ -449,7 +601,67 @@
       "Để không làm chậm redirect và tránh tranh chấp ghi trên một dòng, worker ghi theo lô"
      ],
      "answer": 3,
-     "explain": "Redirect cần p99 < 50 ms. Ghi đồng bộ mỗi click vào một dòng nóng gây **lock contention**; stream + ghi lô theo ngày rẻ hơn nhiều."
+     "explain": "Redirect cần p99 < 50 ms. Ghi đồng bộ mỗi click vào một dòng nóng gây **lock contention**; stream + ghi lô theo ngày rẻ hơn nhiều.",
+     "card": 2
+    },
+    {
+     "type": "match",
+     "card": 6,
+     "q": "Nối con số/lựa chọn trong đề URL shortener với ý nghĩa",
+     "pairs": [
+      [
+       "≈ 40/s",
+       "Tốc độ tạo link trung bình (100M/tháng)"
+      ],
+      [
+       "62⁷ ≈ 3,5 × 10¹²",
+       "Không gian mã base62 7 ký tự"
+      ],
+      [
+       "302",
+       "Trả về để vẫn đếm click và khoá được link"
+      ],
+      [
+       "Range allocation",
+       "Mỗi instance xin dải ID, cấp trong bộ nhớ"
+      ],
+      [
+       "Lua script",
+       "Đọc-tính-ghi token nguyên tử trên Redis"
+      ]
+     ],
+     "explain": "Đọc ≫ ghi nên cache là trọng tâm; **302** để đếm click; **Lua script** loại bỏ race condition đọc-sửa-ghi."
+    },
+    {
+     "type": "order",
+     "card": 2,
+     "q": "Sắp xếp luồng redirect và ghi thống kê click",
+     "items": [
+      "Nhận GET /{code}",
+      "Tra Redis; miss thì đọc DB và cache lại",
+      "Trả 302 kèm Location là URL gốc",
+      "Đẩy sự kiện click vào Kafka",
+      "Worker ghi thống kê theo lô"
+     ],
+     "explain": "Redirect đi qua cache rồi trả **302**; click ghi **bất đồng bộ** qua Kafka để không làm chậm redirect và tránh tranh chấp ghi."
+    },
+    {
+     "type": "build",
+     "card": 3,
+     "q": "Ghép câu lệnh trả mã từ chối khi vượt hạn mức",
+     "answer": [
+      "ctx.Response",
+      ".StatusCode =",
+      "StatusCodes",
+      ".Status429TooManyRequests",
+      ";"
+     ],
+     "distractors": [
+      ".Status503ServiceUnavailable",
+      ".Status401Unauthorized",
+      ".Headers ="
+     ],
+     "explain": "Vượt hạn mức trả **429** kèm `Retry-After` và `RateLimit-Remaining`; 503 dành cho server quá tải, 401 cho chưa xác thực."
     }
    ]
   },
@@ -497,7 +709,8 @@
       "Giảm TTL của OTP"
      ],
      "answer": 1,
-     "explain": "Tách queue theo **kênh × ưu tiên** và cô lập tài nguyên cho p0 để tải marketing không chiếm chỗ. Chiến dịch đẩy vào với tốc độ có kiểm soát."
+     "explain": "Tách queue theo **kênh × ưu tiên** và cô lập tài nguyên cho p0 để tải marketing không chiếm chỗ. Chiến dịch đẩy vào với tốc độ có kiểm soát.",
+     "card": 0
     },
     {
      "type": "output",
@@ -510,13 +723,15 @@
       "Off by 51000"
      ],
      "answer": 2,
-     "explain": "−51.000 + 50.000 + 1.000 = 0 → hợp lệ. Bất biến **tổng bằng 0** đảm bảo tiền không tự sinh ra hay mất đi; đối soát nội bộ kiểm tra đúng điều này."
+     "explain": "−51.000 + 50.000 + 1.000 = 0 → hợp lệ. Bất biến **tổng bằng 0** đảm bảo tiền không tự sinh ra hay mất đi; đối soát nội bộ kiểm tra đúng điều này.",
+     "card": 2
     },
     {
      "type": "tf",
      "q": "Gọi API ngân hàng để rút tiền bị timeout, nên đánh dấu giao dịch Failed và hoàn tiền ngay cho người dùng.",
      "answer": false,
-     "explain": "Timeout nghĩa là không biết — ngân hàng có thể đã chuyển. Đánh dấu **Unknown**, giữ tiền ở tài khoản hold, truy vấn trạng thái; hoàn ngay có thể khiến tiền ra hai lần."
+     "explain": "Timeout nghĩa là không biết — ngân hàng có thể đã chuyển. Đánh dấu **Unknown**, giữ tiền ở tài khoản hold, truy vấn trạng thái; hoàn ngay có thể khiến tiền ra hai lần.",
+     "card": 4
     },
     {
      "type": "output",
@@ -529,7 +744,8 @@
       "False\nFalse"
      ],
      "answer": 0,
-     "explain": "0.1 và 0.2 không biểu diễn chính xác ở dạng nhị phân nên tổng là 0.30000000000000004 ≠ 0.3. Lưu tiền bằng **số nguyên** theo đơn vị nhỏ nhất (hoặc `decimal`)."
+     "explain": "0.1 và 0.2 không biểu diễn chính xác ở dạng nhị phân nên tổng là 0.30000000000000004 ≠ 0.3. Lưu tiền bằng **số nguyên** theo đơn vị nhỏ nhất (hoặc `decimal`).",
+     "card": 2
     },
     {
      "type": "mcq",
@@ -541,7 +757,8 @@
       "Luôn khoá hai tài khoản theo thứ tự Id tăng dần bất kể chiều chuyển"
      ],
      "answer": 3,
-     "explain": "**Thứ tự khoá cố định** loại bỏ chu trình chờ. Tách hai transaction thì mất tính nguyên tử — có thể trừ A mà không cộng B."
+     "explain": "**Thứ tự khoá cố định** loại bỏ chu trình chờ. Tách hai transaction thì mất tính nguyên tử — có thể trừ A mà không cộng B.",
+     "card": 3
     },
     {
      "type": "output",
@@ -554,7 +771,8 @@
       "7->3\n3->7"
      ],
      "answer": 0,
-     "explain": "Cả hai lệnh đều **khoá 3 trước** rồi 7, nên không thể có chuyện mỗi bên giữ một khoá và chờ bên kia."
+     "explain": "Cả hai lệnh đều **khoá 3 trước** rồi 7, nên không thể có chuyện mỗi bên giữ một khoá và chờ bên kia.",
+     "card": 3
     },
     {
      "type": "fill",
@@ -567,13 +785,15 @@
       "Status.Pending"
      ],
      "answer": 3,
-     "explain": "Cập nhật có điều kiện **`Pending → Sending`** là nguyên tử ở DB: chỉ một worker nhận được `claimed == 1`, các worker khác thấy 0 và bỏ qua."
+     "explain": "Cập nhật có điều kiện **`Pending → Sending`** là nguyên tử ở DB: chỉ một worker nhận được `claimed == 1`, các worker khác thấy 0 và bỏ qua.",
+     "card": 1
     },
     {
      "type": "tf",
      "q": "Trong sổ cái kép, sửa một bút toán sai bằng cách UPDATE trực tiếp số tiền của bút toán đó.",
      "answer": false,
-     "explain": "Ledger **chỉ thêm**. Sửa sai bằng giao dịch đảo/điều chỉnh mới có lý do và người duyệt, để giữ dấu vết kiểm toán."
+     "explain": "Ledger **chỉ thêm**. Sửa sai bằng giao dịch đảo/điều chỉnh mới có lý do và người duyệt, để giữ dấu vết kiểm toán.",
+     "card": 2
     },
     {
      "type": "mcq",
@@ -585,7 +805,8 @@
       "Kiểm tra tổng bút toán mỗi giao dịch bằng 0"
      ],
      "answer": 1,
-     "explain": "Hai lựa chọn tổng = 0 và tính lại số dư là **đối soát nội bộ**. Ngoại bộ phát hiện giao dịch Unknown, thiếu hoặc lệch số tiền với phía ngân hàng."
+     "explain": "Hai lựa chọn tổng = 0 và tính lại số dư là **đối soát nội bộ**. Ngoại bộ phát hiện giao dịch Unknown, thiếu hoặc lệch số tiền với phía ngân hàng.",
+     "card": 5
     },
     {
      "type": "fill",
@@ -598,7 +819,67 @@
       "FOREIGN KEY"
      ],
      "answer": 2,
-     "explain": "**`CHECK (Balance >= 0)`** khiến mọi UPDATE làm số dư âm bị DB từ chối, kể cả khi code ứng dụng có bug race condition."
+     "explain": "**`CHECK (Balance >= 0)`** khiến mọi UPDATE làm số dư âm bị DB từ chối, kể cả khi code ứng dụng có bug race condition.",
+     "card": 2
+    },
+    {
+     "type": "match",
+     "card": 6,
+     "q": "Nối khái niệm với ý nghĩa",
+     "pairs": [
+      [
+       "202 Accepted",
+       "Nhận yêu cầu gửi thông báo, xử lý bất đồng bộ"
+      ],
+      [
+       "Sổ cái kép",
+       "Bút toán mỗi giao dịch có tổng bằng 0"
+      ],
+      [
+       "Giao dịch đảo",
+       "Cách sửa bút toán sai, không UPDATE"
+      ],
+      [
+       "Unknown",
+       "Trạng thái khi gọi ngân hàng bị timeout"
+      ],
+      [
+       "Hot account",
+       "Tài khoản nhận quá nhiều ghi → chia sub-account"
+      ]
+     ],
+     "explain": "Ví điện tử: **sổ cái kép** chỉ thêm, sửa bằng giao dịch đảo; timeout ngân hàng là **Unknown ≠ Failed**."
+    },
+    {
+     "type": "order",
+     "card": 4,
+     "q": "Sắp xếp các bước xử lý khi gọi ngân hàng rút tiền bị timeout",
+     "items": [
+      "Giữ tiền vào tài khoản hold",
+      "Gọi API ngân hàng → timeout",
+      "Đánh dấu giao dịch Unknown",
+      "Truy vấn trạng thái theo mã tham chiếu định kỳ",
+      "Vẫn không rõ → chờ file đối soát T+1 để chốt"
+     ],
+     "explain": "Timeout **không** phải thất bại: đánh dấu **Unknown**, truy vấn theo mã tham chiếu, cuối cùng dựa vào **đối soát** T+1 rồi mới xác nhận hoặc hoàn."
+    },
+    {
+     "type": "build",
+     "card": 3,
+     "q": "Ghép câu UPDATE trừ tiền nguyên tử, không cho số dư âm",
+     "answer": [
+      "UPDATE Accounts",
+      "SET Balance = Balance - @x",
+      "WHERE Id = @id",
+      "AND Balance >= @x",
+      ";"
+     ],
+     "distractors": [
+      "AND Balance >= 0",
+      "OR Balance >= @x",
+      "SET Balance = @x"
+     ],
+     "explain": "**Cập nhật nguyên tử** `WHERE Balance >= @x`: không đủ tiền thì không dòng nào đổi; `Balance >= 0` kiểm tra trước khi trừ nên vẫn có thể âm."
     }
    ]
   },
@@ -646,7 +927,8 @@
       "Thread pool starvation do sync-over-async"
      ],
      "answer": 3,
-     "explain": "**CPU thấp** + hàng đợi thread pool tăng = thread bị chặn chờ (`.Result`, `.Wait()`). Xem stack bằng `dotnet-dump` + **`clrstack -all`** để tìm chỗ chặn."
+     "explain": "**CPU thấp** + hàng đợi thread pool tăng = thread bị chặn chờ (`.Result`, `.Wait()`). Xem stack bằng `dotnet-dump` + **`clrstack -all`** để tìm chỗ chặn.",
+     "card": 1
     },
     {
      "type": "output",
@@ -659,13 +941,15 @@
       "avg=545 p50=505 p99=5000"
      ],
      "answer": 1,
-     "explain": "Tổng 10..990 = 49.500, cộng 5000 → 54.500/100 = 545. p50 = phần tử thứ 50 = 500; **p99** = phần tử thứ 99 = 990. Chỉ p100 (max) mới bắt được 5000 — một request chậm cũng kéo trung bình lên."
+     "explain": "Tổng 10..990 = 49.500, cộng 5000 → 54.500/100 = 545. p50 = phần tử thứ 50 = 500; **p99** = phần tử thứ 99 = 990. Chỉ p100 (max) mới bắt được 5000 — một request chậm cũng kéo trung bình lên.",
+     "card": 5
     },
     {
      "type": "tf",
      "q": "Trong flame graph, trục ngang thể hiện dòng thời gian từ trái sang phải.",
      "answer": false,
-     "explain": "Trục ngang là **tỷ lệ số mẫu** đã gộp và sắp xếp (thường theo tên), không phải thứ tự thời gian. Khung rộng = tốn nhiều CPU."
+     "explain": "Trục ngang là **tỷ lệ số mẫu** đã gộp và sắp xếp (thường theo tên), không phải thứ tự thời gian. Khung rộng = tốn nhiều CPU.",
+     "card": 3
     },
     {
      "type": "mcq",
@@ -677,7 +961,8 @@
       "Gọi `GC.Collect()` định kỳ"
      ],
      "answer": 2,
-     "explain": "Heap managed tăng = có đối tượng bị giữ. **So hai gcdump** để thấy kiểu nào tăng và ai giữ chúng. Gọi `GC.Collect` không giải phóng được đối tượng còn root."
+     "explain": "Heap managed tăng = có đối tượng bị giữ. **So hai gcdump** để thấy kiểu nào tăng và ai giữ chúng. Gọi `GC.Collect` không giải phóng được đối tượng còn root.",
+     "card": 2
     },
     {
      "type": "fill",
@@ -690,13 +975,15 @@
       "gcroot"
      ],
      "answer": 0,
-     "explain": "**`clrstack -all`** in managed stack của mọi thread → thấy thread chặn ở `.Result`/lock nào. `dumpheap -stat` dùng cho phân tích bộ nhớ."
+     "explain": "**`clrstack -all`** in managed stack của mọi thread → thấy thread chặn ở `.Result`/lock nào. `dumpheap -stat` dùng cho phân tích bộ nhớ.",
+     "card": 4
     },
     {
      "type": "tf",
      "q": "Load test theo closed model (số VU cố định, chờ response mới gửi tiếp) có thể che giấu latency thật khi server quá tải.",
      "answer": true,
-     "explain": "Server chậm thì VU gửi ít hơn, tải tự giảm — **coordinated omission**. **Open model** giữ tốc độ đến cố định nên lộ rõ hàng đợi và latency đuôi."
+     "explain": "Server chậm thì VU gửi ít hơn, tải tự giảm — **coordinated omission**. **Open model** giữ tốc độ đến cố định nên lộ rõ hàng đợi và latency đuôi.",
+     "card": 5
     },
     {
      "type": "mcq",
@@ -708,7 +995,8 @@
       "Giống nhau, chỉ khác định dạng file"
      ],
      "answer": 2,
-     "explain": "**Dump đầy đủ** để điều tra treo/deadlock/crash bằng SOS, file lớn và nhạy cảm. **Gcdump** nhỏ hơn, cho phân tích heap, gây một lần full GC."
+     "explain": "**Dump đầy đủ** để điều tra treo/deadlock/crash bằng SOS, file lớn và nhạy cảm. **Gcdump** nhỏ hơn, cho phân tích heap, gây một lần full GC.",
+     "card": 0
     },
     {
      "type": "output",
@@ -721,7 +1009,8 @@
       "100 20 5"
      ],
      "answer": 3,
-     "explain": "**Closed model**: rps = VU × 1000 / latency → 100, 20, 5. Server càng chậm tải càng giảm, nên test không bao giờ đẩy server vào quá tải thật."
+     "explain": "**Closed model**: rps = VU × 1000 / latency → 100, 20, 5. Server càng chậm tải càng giảm, nên test không bao giờ đẩy server vào quá tải thật.",
+     "card": 5
     },
     {
      "type": "fill",
@@ -734,7 +1023,8 @@
       "constant-vus"
      ],
      "answer": 0,
-     "explain": "**`constant-arrival-rate`** bắt đầu 500 iteration/giây bất kể response nhanh hay chậm. `constant-vus` là closed model."
+     "explain": "**`constant-arrival-rate`** bắt đầu 500 iteration/giây bất kể response nhanh hay chậm. `constant-vus` là closed model.",
+     "card": 5
     },
     {
      "type": "mcq",
@@ -746,7 +1036,68 @@
       "Vì flame graph chỉ hiển thị GC"
      ],
      "answer": 1,
-     "explain": "Thời gian chờ không tốn CPU nên gần như không xuất hiện. Dùng **distributed tracing** để thấy span chờ DB/HTTP."
+     "explain": "Thời gian chờ không tốn CPU nên gần như không xuất hiện. Dùng **distributed tracing** để thấy span chờ DB/HTTP.",
+     "card": 3
+    },
+    {
+     "type": "match",
+     "card": 0,
+     "q": "Nối công cụ chẩn đoán .NET với mục đích",
+     "pairs": [
+      [
+       "dotnet-counters",
+       "Khoanh vùng: CPU, GC, thread pool, exception"
+      ],
+      [
+       "dotnet-trace",
+       "CPU profile → flame graph"
+      ],
+      [
+       "dotnet-gcdump",
+       "Đồ thị đối tượng managed heap"
+      ],
+      [
+       "dotnet-dump",
+       "Toàn bộ bộ nhớ process: treo, deadlock, crash"
+      ],
+      [
+       "syncblk",
+       "Lệnh SOS xem thread nào đang giữ lock"
+      ]
+     ],
+     "explain": "Đi từ **counters** (khoanh vùng) → trace (CPU) → gcdump (heap) → **dump** (treo/crash)."
+    },
+    {
+     "type": "order",
+     "card": 0,
+     "q": "Sắp xếp quy trình đo trước, tối ưu sau",
+     "items": [
+      "Ghi nhận triệu chứng",
+      "Khoanh vùng bằng số liệu",
+      "Đặt giả thuyết",
+      "Chọn công cụ phù hợp để xác nhận",
+      "Sửa một thứ",
+      "Đo lại"
+     ],
+     "explain": "Không đoán mò: **đo trước**, mỗi lần **sửa một thứ** rồi đo lại để biết thay đổi nào có tác dụng."
+    },
+    {
+     "type": "build",
+     "card": 1,
+     "q": "Ghép câu mô tả dấu hiệu thread pool starvation trên dotnet-counters",
+     "answer": [
+      "Thread pool starvation",
+      "có dấu hiệu",
+      "CPU thấp",
+      ", latency cao",
+      "và Queue Length > 0"
+     ],
+     "distractors": [
+      "CPU 100%",
+      ", latency thấp",
+      "và Queue Length = 0"
+     ],
+     "explain": "**Starvation**: thread bị chặn (thường do sync-over-async `.Result`) nên CPU thấp mà request vẫn xếp hàng — **Queue Length > 0**, số thread tăng từ từ."
     }
    ]
   },
@@ -798,7 +1149,8 @@
       "Vì code ít dòng hơn"
      ],
      "answer": 0,
-     "explain": "GC chạy theo lượng cấp phát. **Ít cấp phát** → ít GC, đặc biệt ít Gen 2 → ít request bị chậm vì trùng lúc GC."
+     "explain": "GC chạy theo lượng cấp phát. **Ít cấp phát** → ít GC, đặc biệt ít Gen 2 → ít request bị chậm vì trùng lúc GC.",
+     "card": 0
     },
     {
      "type": "output",
@@ -811,13 +1163,15 @@
       "True\n128"
      ],
      "answer": 3,
-     "explain": "Shared pool chia bucket theo luỹ thừa 2 nên `Rent(100)` trả mảng 128 phần tử. Vì vậy luôn dùng **độ dài thực tế** bạn cần, không dùng `buf.Length`."
+     "explain": "Shared pool chia bucket theo luỹ thừa 2 nên `Rent(100)` trả mảng 128 phần tử. Vì vậy luôn dùng **độ dài thực tế** bạn cần, không dùng `buf.Length`.",
+     "card": 2
     },
     {
      "type": "tf",
      "q": "`Span<T>` có thể lưu vào field của một class và dùng sau `await`.",
      "answer": false,
-     "explain": "`Span<T>` là **`ref struct`** chỉ sống trên stack: không làm field của class, không vượt qua `await`. Dùng `Memory<T>` trong các trường hợp đó."
+     "explain": "`Span<T>` là **`ref struct`** chỉ sống trên stack: không làm field của class, không vượt qua `await`. Dùng `Memory<T>` trong các trường hợp đó.",
+     "card": 1
     },
     {
      "type": "output",
@@ -830,7 +1184,8 @@
       "2037"
      ],
      "answer": 2,
-     "explain": "year = 2026, month = 11, day = 30 đều là `int` nên `+` là **phép cộng**: 2026 + 11 + 30 = 2067. Cắt bằng span không tạo chuỗi con nào."
+     "explain": "year = 2026, month = 11, day = 30 đều là `int` nên `+` là **phép cộng**: 2026 + 11 + 30 = 2067. Cắt bằng span không tạo chuỗi con nào.",
+     "card": 1
     },
     {
      "type": "mcq",
@@ -842,7 +1197,8 @@
       "Chuyển sang NoSQL"
      ],
      "answer": 1,
-     "explain": "Tăng pool chỉ dời vấn đề sang DB (quá nhiều kết nối). Pool cạn thường do **kết nối bị giữ lâu**; kích thước cần ≈ throughput × thời gian giữ."
+     "explain": "Tăng pool chỉ dời vấn đề sang DB (quá nhiều kết nối). Pool cạn thường do **kết nối bị giữ lâu**; kích thước cần ≈ throughput × thời gian giữ.",
+     "card": 4
     },
     {
      "type": "fill",
@@ -855,7 +1211,8 @@
       "using"
      ],
      "answer": 0,
-     "explain": "**`finally`** chạy cả khi có exception, tránh rò mảng khỏi pool. Không dùng `buffer` sau khi đã `Return`."
+     "explain": "**`finally`** chạy cả khi có exception, tránh rò mảng khỏi pool. Không dùng `buffer` sau khi đã `Return`.",
+     "card": 2
     },
     {
      "type": "output",
@@ -868,13 +1225,15 @@
       "(2, 7) (2, 5)"
      ],
      "answer": 1,
-     "explain": "Điều kiện `(CreatedAt, Id) < (2, 5)` loại (3,9), (2,7), (2,5); hai dòng đầu còn lại là (2, 4) và (1, 8). ValueTuple in dạng `(a, b)`. Id dùng để **phá hoà** khi trùng CreatedAt."
+     "explain": "Điều kiện `(CreatedAt, Id) < (2, 5)` loại (3,9), (2,7), (2,5); hai dòng đầu còn lại là (2, 4) và (1, 8). ValueTuple in dạng `(a, b)`. Id dùng để **phá hoà** khi trùng CreatedAt.",
+     "card": 5
     },
     {
      "type": "tf",
      "q": "Có thể chạy `Task.WhenAll` với nhiều query trên **cùng một** DbContext để tăng tốc.",
      "answer": false,
-     "explain": "DbContext **không thread-safe**; chạy song song sẽ ném `InvalidOperationException`. Mỗi luồng song song cần DbContext riêng (vd `IDbContextFactory`)."
+     "explain": "DbContext **không thread-safe**; chạy song song sẽ ném `InvalidOperationException`. Mỗi luồng song song cần DbContext riêng (vd `IDbContextFactory`).",
+     "card": 3
     },
     {
      "type": "fill",
@@ -887,7 +1246,8 @@
       "PublishAot"
      ],
      "answer": 3,
-     "explain": "**`PublishAot`** biên dịch toàn bộ thành mã máy, không có JIT. `PublishReadyToRun` là biên dịch trước một phần, vẫn có JIT — phương án an toàn hơn."
+     "explain": "**`PublishAot`** biên dịch toàn bộ thành mã máy, không có JIT. `PublishReadyToRun` là biên dịch trước một phần, vẫn có JIT — phương án an toàn hơn.",
+     "card": 6
     },
     {
      "type": "mcq",
@@ -899,7 +1259,67 @@
       "Microservice nhỏ Minimal API scale-to-zero"
      ],
      "answer": 2,
-     "explain": "AOT mất reflection động, không hỗ trợ MVC/Razor; service chạy lâu hưởng lợi từ JIT + Dynamic PGO. Dùng **ReadyToRun** nếu chỉ muốn khởi động nhanh hơn."
+     "explain": "AOT mất reflection động, không hỗ trợ MVC/Razor; service chạy lâu hưởng lợi từ JIT + Dynamic PGO. Dùng **ReadyToRun** nếu chỉ muốn khởi động nhanh hơn.",
+     "card": 6
+    },
+    {
+     "type": "match",
+     "card": 7,
+     "q": "Nối kỹ thuật tối ưu với ý nghĩa",
+     "pairs": [
+      [
+       "Span<T>",
+       "Cửa sổ vào bộ nhớ có sẵn, cắt không sao chép"
+      ],
+      [
+       "Memory<T>",
+       "Dùng được qua await và lưu vào field"
+      ],
+      [
+       "ArrayPool",
+       "Thuê/trả mảng để giảm cấp phát"
+      ],
+      [
+       "Keyset pagination",
+       "Phân trang theo cursor (CreatedAt, Id) + index"
+      ],
+      [
+       "ReadyToRun",
+       "Biên dịch trước, an toàn hơn Native AOT"
+      ]
+     ],
+     "explain": "Giảm cấp phát bằng **Span**/ArrayPool, phân trang sâu bằng **keyset**, cải thiện khởi động bằng ReadyToRun/AOT."
+    },
+    {
+     "type": "order",
+     "card": 2,
+     "q": "Sắp xếp các dòng code dùng ArrayPool đúng cách",
+     "items": [
+      "var buf = ArrayPool<byte>.Shared.Rent(81_920);",
+      "try {",
+      "int n = await stream.ReadAsync(buf);",
+      "Process(buf.AsSpan(0, n));",
+      "} finally {",
+      "ArrayPool<byte>.Shared.Return(buf); }"
+     ],
+     "explain": "Thuê mảng, dùng **độ dài thực** `n` (mảng có thể lớn hơn và chứa dữ liệu cũ), luôn trả trong **`finally`**."
+    },
+    {
+     "type": "build",
+     "card": 1,
+     "q": "Ghép câu lệnh lấy năm từ chuỗi ngày mà không tạo string con",
+     "answer": [
+      "int year =",
+      "int.Parse",
+      "(s[..4])",
+      ";"
+     ],
+     "distractors": [
+      "(s.Substring(0, 4))",
+      "(s[4..])",
+      "int.TryParse"
+     ],
+     "explain": "`s` là `ReadOnlySpan<char>`; `s[..4]` tạo **slice** không sao chép, `int.Parse` nhận span trực tiếp — khác `Substring` cấp phát string mới."
     }
    ]
   },
@@ -943,7 +1363,8 @@
       "Tổng kết"
      ],
      "answer": 0,
-     "explain": "Đi sâu khoảng **15 phút** — nơi thể hiện năng lực Senior: so sánh phương án, đánh đổi, xử lý lỗi."
+     "explain": "Đi sâu khoảng **15 phút** — nơi thể hiện năng lực Senior: so sánh phương án, đánh đổi, xử lý lỗi.",
+     "card": 0
     },
     {
      "type": "output",
@@ -956,13 +1377,15 @@
       "Không xác định"
      ],
      "answer": 1,
-     "explain": "Kiểm tra và trừ trong cùng một **vùng nguyên tử** nên đúng 3 đơn thành công, tồn kho về 0, không bán vượt. Trên nhiều instance, vai trò của `lock` do Redis Lua và ràng buộc DB đảm nhận."
+     "explain": "Kiểm tra và trừ trong cùng một **vùng nguyên tử** nên đúng 3 đơn thành công, tồn kho về 0, không bán vượt. Trên nhiều instance, vai trò của `lock` do Redis Lua và ràng buộc DB đảm nhận.",
+     "card": 2
     },
     {
      "type": "tf",
      "q": "Khi được hỏi \"chịu tải ×10 thế nào?\", câu trả lời tốt nhất là \"shard database ngay\".",
      "answer": false,
-     "explain": "Trước hết xác định **điểm nghẽn** theo số liệu: scale app stateless, cache/replica cho đọc, queue/batch cho ghi; shard là bước cuối."
+     "explain": "Trước hết xác định **điểm nghẽn** theo số liệu: scale app stateless, cache/replica cho đọc, queue/batch cho ghi; shard là bước cuối.",
+     "card": 3
     },
     {
      "type": "mcq",
@@ -974,7 +1397,8 @@
       "Retry với jitter"
      ],
      "answer": 2,
-     "explain": "Redis có thể lệch hoặc lỗi; **ràng buộc trong DB** đảm bảo dù tầng trên có bug cũng không ghi được đơn vượt sức chứa. Đối soát Redis ↔ DB bổ sung thêm."
+     "explain": "Redis có thể lệch hoặc lỗi; **ràng buộc trong DB** đảm bảo dù tầng trên có bug cũng không ghi được đơn vượt sức chứa. Đối soát Redis ↔ DB bổ sung thêm.",
+     "card": 2
     },
     {
      "type": "fill",
@@ -987,7 +1411,8 @@
       "Sold + @q <= Capacity"
      ],
      "answer": 3,
-     "explain": "Điều kiện nằm trong cùng câu UPDATE nên kiểm tra và trừ là một thao tác **nguyên tử**; không còn khe đọc-rồi-ghi."
+     "explain": "Điều kiện nằm trong cùng câu UPDATE nên kiểm tra và trừ là một thao tác **nguyên tử**; không còn khe đọc-rồi-ghi.",
+     "card": 2
     },
     {
      "type": "mcq",
@@ -999,7 +1424,8 @@
       "So metric trước/sau deploy (p99, CPU, allocation, GC, thread pool) để khoanh vùng; sẵn sàng rollback"
      ],
      "answer": 3,
-     "explain": "**Đo trước** để biết loại vấn đề (CPU, bộ nhớ, chờ) rồi mới chọn công cụ. Rollback giảm ảnh hưởng người dùng trong lúc điều tra."
+     "explain": "**Đo trước** để biết loại vấn đề (CPU, bộ nhớ, chờ) rồi mới chọn công cụ. Rollback giảm ảnh hưởng người dùng trong lúc điều tra.",
+     "card": 4
     },
     {
      "type": "output",
@@ -1012,13 +1438,15 @@
       "12"
      ],
      "answer": 0,
-     "explain": "30.000 × 1,3 = 39.000 ÷ 4.000 = 9,75 → làm tròn lên **10 instance**. Con số này biến ước lượng thành quyết định triển khai cụ thể."
+     "explain": "30.000 × 1,3 = 39.000 ÷ 4.000 = 9,75 → làm tròn lên **10 instance**. Con số này biến ước lượng thành quyết định triển khai cụ thể.",
+     "card": 0
     },
     {
      "type": "tf",
      "q": "Khi thiết kế hệ thống, nên ghi rõ các giả định (số người dùng, tỉ lệ đọc/ghi…) trước khi ước lượng.",
      "answer": true,
-     "explain": "**Giả định** ghi ra giúp kiểm chứng và điều chỉnh sớm; ước lượng không có giả định thì không ai đánh giá được đúng sai."
+     "explain": "**Giả định** ghi ra giúp kiểm chứng và điều chỉnh sớm; ước lượng không có giả định thì không ai đánh giá được đúng sai.",
+     "card": 0
     },
     {
      "type": "mcq",
@@ -1030,7 +1458,8 @@
       "CPU 100% → `dotnet-gcdump`"
      ],
      "answer": 2,
-     "explain": "Treo/chờ cần xem **stack mọi thread**. Heap tăng → gcdump; CPU cao → dotnet-trace; latency đuôi cần đo rồi mới kết luận."
+     "explain": "Treo/chờ cần xem **stack mọi thread**. Heap tăng → gcdump; CPU cao → dotnet-trace; latency đuôi cần đo rồi mới kết luận.",
+     "card": 4
     },
     {
      "type": "fill",
@@ -1043,7 +1472,67 @@
       "checks"
      ],
      "answer": 1,
-     "explain": "**`thresholds`** khiến k6 trả exit code khác 0 khi vi phạm → pipeline CI fail. `checks` chỉ ghi nhận kết quả, không tự làm fail."
+     "explain": "**`thresholds`** khiến k6 trả exit code khác 0 khi vi phạm → pipeline CI fail. `checks` chỉ ghi nhận kết quả, không tự làm fail.",
+     "card": 3
+    },
+    {
+     "type": "match",
+     "card": 1,
+     "q": "Nối khối xây dựng với vai trò",
+     "pairs": [
+      [
+       "Cache/CDN",
+       "Phục vụ luồng đọc nhiều, giảm tải DB"
+      ],
+      [
+       "Read replica",
+       "Tách đọc khỏi primary, chấp nhận replication lag"
+      ],
+      [
+       "Shard",
+       "Chia dữ liệu nhiều DB — phương án cuối"
+      ],
+      [
+       "Queue",
+       "San tải ghi, cần idempotency và DLQ"
+      ],
+      [
+       "Rate limiter",
+       "Token bucket + Redis Lua giới hạn theo key"
+      ]
+     ],
+     "explain": "Chọn **khối xây dựng** theo điểm nghẽn: đọc → cache/replica, ghi → queue, cuối cùng mới **shard**."
+    },
+    {
+     "type": "order",
+     "card": 3,
+     "q": "Sắp xếp các bước trả lời \"hệ thống chịu tải ×10 thế nào?\"",
+     "items": [
+      "Xác định thành phần nghẽn đầu tiên theo ước lượng",
+      "App stateless → thêm instance/autoscale",
+      "Đọc → cache nhiều tầng + CDN + replica",
+      "Ghi → batch, queue, tách DB, cuối cùng shard",
+      "Kiểm chứng bằng load test open model, theo dõi SLO"
+     ],
+     "explain": "Bắt đầu từ **điểm nghẽn đầu tiên**, scale phần dễ trước, shard sau cùng và **kiểm chứng** bằng load test open model."
+    },
+    {
+     "type": "build",
+     "card": 2,
+     "q": "Ghép ràng buộc DB làm lưới an toàn cuối chống bán vượt",
+     "answer": [
+      "ALTER TABLE Events",
+      "ADD CONSTRAINT CK_Sold",
+      "CHECK",
+      "(Sold <= Capacity)",
+      ";"
+     ],
+     "distractors": [
+      "(Sold >= Capacity)",
+      "UNIQUE",
+      "DEFAULT"
+     ],
+     "explain": "Dù Redis/Lua đã trừ nguyên tử, **ràng buộc DB** `CHECK (Sold <= Capacity)` là lưới an toàn cuối; sau đó vẫn cần **đối soát** Redis ↔ DB."
     }
    ]
   }

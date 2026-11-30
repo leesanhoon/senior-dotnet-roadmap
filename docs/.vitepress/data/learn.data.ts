@@ -3,7 +3,11 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createMarkdownRenderer } from 'vitepress'
 
-export interface LQ { id: string; type: 'mcq' | 'tf' | 'fill' | 'output'; q: string; code?: string; options?: string[]; answer: number | boolean; explain: string }
+export interface LQ {
+  id: string; type: 'mcq' | 'tf' | 'fill' | 'output' | 'match' | 'order' | 'build'; card: number; q: string; explain: string
+  code?: string; options?: string[]; answer: number | boolean | string[]
+  pairs?: [string, string][]; items?: string[]; distractors?: string[]; mono?: boolean
+}
 export interface LDay { key: string; week: number; day: number; title: string; cards: { title: string; body: string }[]; questions: LQ[] }
 export interface LWeek { week: number; title: string; days: LDay[] }
 declare const data: LWeek[]
@@ -33,10 +37,14 @@ export default {
               key, week: w, day: d.day, title: d.title,
               cards: (d.cards || []).map((c: any) => ({ title: md.renderInline(c.title), body: md.render(c.body) })),
               questions: (d.questions || []).map((q: any, i: number) => ({
-                id: `${key}q${i}`, type: q.type, q: md.renderInline(q.q),
+                id: `${key}q${i}`, type: q.type, card: Number.isInteger(q.card) ? q.card : -1, q: md.renderInline(q.q),
                 code: q.code ? code(q.code) : undefined,
                 options: q.options?.map((o: string) => md.renderInline(String(o))),
                 answer: q.answer, explain: md.render(q.explain || ''),
+                pairs: q.pairs?.map((p: string[]) => [md.renderInline(p[0]), md.renderInline(p[1])]),
+                items: q.items?.map((x: string) => md.renderInline(String(x))),
+                distractors: q.distractors,
+                mono: q.type === 'build' ? [...q.answer, ...(q.distractors || [])].some((x: string) => /[.;(){}<>=\[\]]|^[a-z]+[A-Z]|^[A-Z][a-z]+[A-Z]/.test(x)) : undefined,
               })),
             })
           }

@@ -49,7 +49,8 @@
       "LSP"
      ],
      "answer": 1,
-     "explain": "Ba nhóm actor (Tài chính, Vận hành, Kỹ thuật) = **ba lý do thay đổi** trong một class. Tách thành calculator, renderer, repository."
+     "explain": "Ba nhóm actor (Tài chính, Vận hành, Kỹ thuật) = **ba lý do thay đổi** trong một class. Tách thành calculator, renderer, repository.",
+     "card": 0
     },
     {
      "type": "mcq",
@@ -61,7 +62,8 @@
       "Override `ToString()` để in thêm thông tin"
      ],
      "answer": 2,
-     "explain": "Interface hứa \"Add được\" nhưng **kiểu con ném exception** — caller dùng qua abstraction sẽ vỡ. Sửa bằng cách tách `IReadRepository` / `IWriteRepository`."
+     "explain": "Interface hứa \"Add được\" nhưng **kiểu con ném exception** — caller dùng qua abstraction sẽ vỡ. Sửa bằng cách tách `IReadRepository` / `IWriteRepository`.",
+     "card": 2
     },
     {
      "type": "mcq",
@@ -73,19 +75,22 @@
       "Infrastructure, cạnh `EfOrderRepository`"
      ],
      "answer": 0,
-     "explain": "DIP: abstraction thuộc về **phía cấp cao** dùng nó. Infrastructure tham chiếu Application để cài đặt, nên Application không phụ thuộc EF Core."
+     "explain": "DIP: abstraction thuộc về **phía cấp cao** dùng nó. Infrastructure tham chiếu Application để cài đặt, nên Application không phụ thuộc EF Core.",
+     "card": 3
     },
     {
      "type": "tf",
      "q": "Dùng DI container đồng nghĩa với việc đã tuân thủ Dependency Inversion Principle.",
      "answer": false,
-     "explain": "Sai. Có thể inject class cụ thể (**DI nhưng không DIP**). DIP nói về hướng phụ thuộc vào abstraction do tầng cao sở hữu; container chỉ là công cụ."
+     "explain": "Sai. Có thể inject class cụ thể (**DI nhưng không DIP**). DIP nói về hướng phụ thuộc vào abstraction do tầng cao sở hữu; container chỉ là công cụ.",
+     "card": 4
     },
     {
      "type": "tf",
      "q": "DRY nghĩa là một tri thức/quy tắc nghiệp vụ chỉ nên nằm một chỗ, chứ không phải mọi đoạn code giống nhau đều phải gộp.",
      "answer": true,
-     "explain": "Đúng. Hai đoạn code trông giống nhau nhưng thay đổi vì **lý do khác nhau** thì gộp lại tạo coupling vô cớ. Trùng lặp rẻ hơn abstraction sai."
+     "explain": "Đúng. Hai đoạn code trông giống nhau nhưng thay đổi vì **lý do khác nhau** thì gộp lại tạo coupling vô cớ. Trùng lặp rẻ hơn abstraction sai.",
+     "card": 5
     },
     {
      "type": "mcq",
@@ -97,7 +102,8 @@
       "ISP — tách thành interface nhỏ theo nhu cầu client (`IUserReader`…)"
      ],
      "answer": 3,
-     "explain": "**ISP**: client chỉ phụ thuộc thứ nó dùng. Một class `UserService` vẫn có thể cài cả `IUserReader` lẫn `IUserWriter`."
+     "explain": "**ISP**: client chỉ phụ thuộc thứ nó dùng. Một class `UserService` vẫn có thể cài cả `IUserReader` lẫn `IUserWriter`.",
+     "card": 3
     },
     {
      "type": "mcq",
@@ -109,7 +115,8 @@
       "Cần đổi hành vi lúc chạy"
      ],
      "answer": 2,
-     "explain": "Tái sử dụng code hay tổ hợp hành vi nên dùng **composition/decorator**. Kế thừa hợp khi base class chủ đích cho mở rộng (`DbContext`, `ControllerBase`)."
+     "explain": "Tái sử dụng code hay tổ hợp hành vi nên dùng **composition/decorator**. Kế thừa hợp khi base class chủ đích cho mở rộng (`DbContext`, `ControllerBase`).",
+     "card": 6
     },
     {
      "type": "fill",
@@ -122,7 +129,8 @@
       "IShippingFee"
      ],
      "answer": 0,
-     "explain": "Inject **`IEnumerable<IShippingFee>`** để DI đưa vào mọi cài đặt đã đăng ký. Thêm \"Hoả tốc\" = thêm class + đăng ký, `FeeCalculator` không đổi."
+     "explain": "Inject **`IEnumerable<IShippingFee>`** để DI đưa vào mọi cài đặt đã đăng ký. Thêm \"Hoả tốc\" = thêm class + đăng ký, `FeeCalculator` không đổi.",
+     "card": 1
     },
     {
      "type": "output",
@@ -135,7 +143,8 @@
       "16"
      ],
      "answer": 3,
-     "explain": "Set `Height = 4` ghi đè cả `Width` thành 4, nên diện tích là 16 thay vì 20 như caller kỳ vọng — **vi phạm LSP** kinh điển. Sửa bằng `IShape` với hai record riêng."
+     "explain": "Set `Height = 4` ghi đè cả `Width` thành 4, nên diện tích là 16 thay vì 20 như caller kỳ vọng — **vi phạm LSP** kinh điển. Sửa bằng `IShape` với hai record riêng.",
+     "card": 2
     },
     {
      "type": "output",
@@ -148,7 +157,68 @@
       "Lỗi biên dịch"
      ],
      "answer": 1,
-     "explain": "`ReadOnlyCollection<T>` cài `ICollection<T>.Add` nhưng ném **`NotSupportedException`** — ví dụ vi phạm LSP ngay trong BCL. Caller dùng qua `ICollection<T>` sẽ bất ngờ."
+     "explain": "`ReadOnlyCollection<T>` cài `ICollection<T>.Add` nhưng ném **`NotSupportedException`** — ví dụ vi phạm LSP ngay trong BCL. Caller dùng qua `ICollection<T>` sẽ bất ngờ.",
+     "card": 2
+    },
+    {
+     "type": "match",
+     "card": 4,
+     "q": "Nối khái niệm với vai trò",
+     "pairs": [
+      [
+       "DIP",
+       "Nguyên tắc về hướng phụ thuộc"
+      ],
+      [
+       "DI",
+       "Kỹ thuật truyền dependency từ ngoài vào"
+      ],
+      [
+       "IoC container",
+       "Công cụ tự tạo, nối dependency, quản lý lifetime"
+      ],
+      [
+       "Pure DI",
+       "DIP + DI mà không cần container"
+      ],
+      [
+       "Service Locator",
+       "Anti-pattern vì giấu dependency"
+      ]
+     ],
+     "explain": "**DIP** là nguyên tắc, **DI** là kỹ thuật, container là công cụ. Có thể DI mà không DIP; Service Locator giấu dependency nên bị coi là anti-pattern."
+    },
+    {
+     "type": "order",
+     "card": 7,
+     "q": "Sắp xếp ý chính theo đúng thứ tự chữ cái S-O-L-I-D",
+     "items": [
+      "Chỉ chịu trách nhiệm trước một actor",
+      "Thêm hành vi bằng class mới thay vì sửa switch",
+      "Kiểu con thay được kiểu cha mà không gây bất ngờ",
+      "Nhiều interface nhỏ theo nhu cầu client",
+      "Phụ thuộc abstraction do tầng cao sở hữu"
+     ],
+     "explain": "**S**RP – **O**CP – **L**SP – **I**SP – **D**IP. Mỗi chữ là một quy tắc về cohesion và hướng phụ thuộc."
+    },
+    {
+     "type": "build",
+     "card": 1,
+     "q": "Ghép câu lệnh đăng ký phí giao hàng \"Hoả tốc\" mới theo OCP",
+     "answer": [
+      "builder.Services",
+      ".AddScoped",
+      "<IShippingFee,",
+      "ExpressFee>",
+      "()",
+      ";"
+     ],
+     "distractors": [
+      "<ExpressFee,",
+      "IShippingFee>",
+      ".AddShipping"
+     ],
+     "explain": "Theo **OCP**, thêm phương thức mới = thêm class `ExpressFee` và **đăng ký DI**; `FeeCalculator` nhận `IEnumerable<IShippingFee>` nên không phải sửa."
     }
    ]
   },
@@ -200,7 +270,8 @@
       "Facade"
      ],
      "answer": 0,
-     "explain": "Adapter **đổi** interface có sẵn thành interface client cần. Decorator và Proxy giữ nguyên interface; Facade gom nhiều subsystem thành một API đơn giản."
+     "explain": "Adapter **đổi** interface có sẵn thành interface client cần. Decorator và Proxy giữ nguyên interface; Facade gom nhiều subsystem thành một API đơn giản.",
+     "card": 2
     },
     {
      "type": "mcq",
@@ -212,7 +283,8 @@
       "Decorator"
      ],
      "answer": 3,
-     "explain": "Giữ interface, thêm hành vi, xếp chồng nhiều lớp — đặc trưng **Decorator**. Chuỗi handler đồng thời cũng mang dáng dấp Chain of Responsibility."
+     "explain": "Giữ interface, thêm hành vi, xếp chồng nhiều lớp — đặc trưng **Decorator**. Chuỗi handler đồng thời cũng mang dáng dấp Chain of Responsibility.",
+     "card": 2
     },
     {
      "type": "mcq",
@@ -224,19 +296,22 @@
       "Singleton"
      ],
      "answer": 2,
-     "explain": "Mỗi middleware nhận `HttpContext` và **`next`**: xử lý trước, gọi `next`, xử lý sau, hoặc không gọi `next` để dừng chuỗi (vd trả 401). **Thứ tự đăng ký** quyết định thứ tự chạy."
+     "explain": "Mỗi middleware nhận `HttpContext` và **`next`**: xử lý trước, gọi `next`, xử lý sau, hoặc không gọi `next` để dừng chuỗi (vd trả 401). **Thứ tự đăng ký** quyết định thứ tự chạy.",
+     "card": 5
     },
     {
      "type": "tf",
      "q": "Mediator pattern bắt buộc phải dùng thư viện MediatR.",
      "answer": false,
-     "explain": "Sai. **Mediator là pattern**; có thể tự viết dispatcher đơn giản. MediatR chỉ là một cài đặt phổ biến (và đã chuyển sang giấy phép thương mại)."
+     "explain": "Sai. **Mediator là pattern**; có thể tự viết dispatcher đơn giản. MediatR chỉ là một cài đặt phổ biến (và đã chuyển sang giấy phép thương mại).",
+     "card": 5
     },
     {
      "type": "tf",
      "q": "Subscriber đăng ký C# `event` của một publisher sống lâu mà quên `-=` có thể bị memory leak.",
      "answer": true,
-     "explain": "Đúng. Delegate của publisher giữ tham chiếu tới subscriber, nên GC không thu hồi được subscriber. **Hủy đăng ký** trong `Dispose` hoặc dùng weak event."
+     "explain": "Đúng. Delegate của publisher giữ tham chiếu tới subscriber, nên GC không thu hồi được subscriber. **Hủy đăng ký** trong `Dispose` hoặc dùng weak event.",
+     "card": 4
     },
     {
      "type": "mcq",
@@ -248,7 +323,8 @@
       "Singleton thủ công không chạy được trên .NET 8"
      ],
      "answer": 1,
-     "explain": "`AddSingleton` giữ ưu điểm một instance mà không ghép cứng vào `static Instance`. Nhưng DI **không** tự làm class thread-safe — vẫn phải tự đảm bảo."
+     "explain": "`AddSingleton` giữ ưu điểm một instance mà không ghép cứng vào `static Instance`. Nhưng DI **không** tự làm class thread-safe — vẫn phải tự đảm bảo.",
+     "card": 1
     },
     {
      "type": "mcq",
@@ -260,7 +336,8 @@
       "`Predicate<T>`"
      ],
      "answer": 1,
-     "explain": "EF chỉ dịch được **expression tree**. Truyền `Func` vào `Where` sẽ chọn overload `IEnumerable` → kéo cả bảng về rồi lọc trong bộ nhớ."
+     "explain": "EF chỉ dịch được **expression tree**. Truyền `Func` vào `Where` sẽ chọn overload `IEnumerable` → kéo cả bảng về rồi lọc trong bộ nhớ.",
+     "card": 6
     },
     {
      "type": "fill",
@@ -273,7 +350,8 @@
       "GetRequiredKeyedService"
      ],
      "answer": 3,
-     "explain": "**`GetRequiredKeyedService<T>(key)`** lấy cài đặt đăng ký với key tương ứng — Strategy được chọn lúc chạy mà không cần `switch`."
+     "explain": "**`GetRequiredKeyedService<T>(key)`** lấy cài đặt đăng ký với key tương ứng — Strategy được chọn lúc chạy mà không cần `switch`.",
+     "card": 0
     },
     {
      "type": "output",
@@ -286,7 +364,8 @@
       "!HI"
      ],
      "answer": 2,
-     "explain": "`Upper` gọi `Exclaim` → `Basic` trả \"hi\", `Exclaim` thêm \"!\" thành \"hi!\", `Upper` viết hoa thành \"HI!\". Mỗi lớp **giữ nguyên interface** và thêm một hành vi."
+     "explain": "`Upper` gọi `Exclaim` → `Basic` trả \"hi\", `Exclaim` thêm \"!\" thành \"hi!\", `Upper` viết hoa thành \"HI!\". Mỗi lớp **giữ nguyên interface** và thêm một hành vi.",
+     "card": 3
     },
     {
      "type": "output",
@@ -299,7 +378,63 @@
       "Hoá đơn"
      ],
      "answer": 0,
-     "explain": "Không gọi `To(...)` nên `_to` null; **`Build()` validate** tổng thể và ném exception trước khi tạo object không hợp lệ — lợi ích chính của Builder."
+     "explain": "Không gọi `To(...)` nên `_to` null; **`Build()` validate** tổng thể và ném exception trước khi tạo object không hợp lệ — lợi ích chính của Builder.",
+     "card": 0
+    },
+    {
+     "type": "match",
+     "card": 2,
+     "q": "Nối pattern với ý định",
+     "pairs": [
+      [
+       "Adapter",
+       "Đổi interface có sẵn sang interface client cần"
+      ],
+      [
+       "Decorator",
+       "Giữ interface, thêm hành vi, xếp chồng được"
+      ],
+      [
+       "Proxy",
+       "Giữ interface, kiểm soát truy cập"
+      ],
+      [
+       "Facade",
+       "Interface mới, đơn giản, che nhiều subsystem"
+      ]
+     ],
+     "explain": "Cả bốn đều bọc object khác; khác nhau ở **ý định**. Adapter đổi interface, **Decorator** thêm hành vi, Proxy kiểm soát truy cập, Facade đơn giản hoá."
+    },
+    {
+     "type": "order",
+     "card": 3,
+     "q": "Sắp xếp luồng gọi khi IProductRepository được bọc bởi CachedProductRepository",
+     "items": [
+      "Caller gọi IProductRepository",
+      "CachedProductRepository kiểm tra cache",
+      "Cache miss → gọi EfProductRepository bên trong",
+      "Lưu kết quả vào cache rồi trả về caller"
+     ],
+     "explain": "**Decorator** nhận implementation gốc qua constructor, thêm cache rồi **gọi tiếp**. Caller không biết có lớp bọc — đúng tinh thần OCP."
+    },
+    {
+     "type": "build",
+     "card": 3,
+     "q": "Ghép câu lệnh Scrutor bọc cache quanh repository đã đăng ký",
+     "answer": [
+      "services",
+      ".Decorate",
+      "<IProductRepository,",
+      "CachedProductRepository>",
+      "()",
+      ";"
+     ],
+     "distractors": [
+      "<CachedProductRepository,",
+      "IProductRepository>",
+      ".AddDecorator"
+     ],
+     "explain": "`Decorate<TService, TDecorator>` của **Scrutor** thay đăng ký hiện có bằng decorator, decorator nhận bản gốc qua constructor."
     }
    ]
   },
@@ -351,7 +486,8 @@
       "Infrastructure"
      ],
      "answer": 1,
-     "explain": "**Domain ở trung tâm**, không phụ thuộc gì. Application phụ thuộc Domain; Infrastructure và Presentation phụ thuộc vào trong."
+     "explain": "**Domain ở trung tâm**, không phụ thuộc gì. Application phụ thuộc Domain; Infrastructure và Presentation phụ thuộc vào trong.",
+     "card": 1
     },
     {
      "type": "mcq",
@@ -363,19 +499,22 @@
       "Presentation"
      ],
      "answer": 2,
-     "explain": "**Port** do phía sử dụng (Application) định nghĩa; Infrastructure cài đặt `SmtpEmailSender`. Đặt ở Infrastructure sẽ bắt Application tham chiếu hạ tầng."
+     "explain": "**Port** do phía sử dụng (Application) định nghĩa; Infrastructure cài đặt `SmtpEmailSender`. Đặt ở Infrastructure sẽ bắt Application tham chiếu hạ tầng.",
+     "card": 2
     },
     {
      "type": "tf",
      "q": "Trong Clean Architecture, nên đặt `[Table]`, `[Key]` của EF Core trực tiếp lên entity ở Domain cho tiện.",
      "answer": false,
-     "explain": "Sai. Domain giữ C# thuần; cấu hình map bằng **Fluent API** (`IEntityTypeConfiguration<T>`) ở Infrastructure để Domain không phụ thuộc EF Core."
+     "explain": "Sai. Domain giữ C# thuần; cấu hình map bằng **Fluent API** (`IEntityTypeConfiguration<T>`) ở Infrastructure để Domain không phụ thuộc EF Core.",
+     "card": 3
     },
     {
      "type": "tf",
      "q": "Với EF Core, `DbSet<T>` đã đóng vai trò repository và `DbContext` đã đóng vai trò Unit of Work.",
      "answer": true,
-     "explain": "Đúng. Vì vậy **generic repository** bọc thêm thường thừa. Repository chuyên biệt theo aggregate vẫn hữu ích khi làm DDD/Clean."
+     "explain": "Đúng. Vì vậy **generic repository** bọc thêm thường thừa. Repository chuyên biệt theo aggregate vẫn hữu ích khi làm DDD/Clean.",
+     "card": 5
     },
     {
      "type": "mcq",
@@ -387,7 +526,8 @@
       "Che mất `Include`, projection, `AsNoTracking`, `ExecuteUpdate` → load thừa hoặc rò rỉ `IQueryable`"
      ],
      "answer": 3,
-     "explain": "Lớp bọc chung không biểu đạt được nhu cầu truy vấn cụ thể. Nếu trả **`IQueryable`** cho tiện thì lớp bọc trở nên vô nghĩa."
+     "explain": "Lớp bọc chung không biểu đạt được nhu cầu truy vấn cụ thể. Nếu trả **`IQueryable`** cho tiện thì lớp bọc trở nên vô nghĩa.",
+     "card": 5
     },
     {
      "type": "mcq",
@@ -399,7 +539,8 @@
       "Bắt buộc dùng microservices"
      ],
      "answer": 0,
-     "explain": "Thêm tính năng chỉ chạm **một thư mục**. Đánh đổi: cần kỷ luật để tránh trùng lặp và logic nghiệp vụ rơi vãi; thường kết hợp với Domain project giàu."
+     "explain": "Thêm tính năng chỉ chạm **một thư mục**. Đánh đổi: cần kỷ luật để tránh trùng lặp và logic nghiệp vụ rơi vãi; thường kết hợp với Domain project giàu.",
+     "card": 4
     },
     {
      "type": "mcq",
@@ -411,7 +552,8 @@
       "Tool nội bộ CRUD vài màn hình"
      ],
      "answer": 3,
-     "explain": "Với **CRUD đơn giản**, chi phí nhiều project và mapping lớn hơn lợi ích. Một project + feature folder + `DbContext` trực tiếp là đủ, nâng cấp khi domain phức tạp lên."
+     "explain": "Với **CRUD đơn giản**, chi phí nhiều project và mapping lớn hơn lợi ích. Một project + feature folder + `DbContext` trực tiếp là đủ, nâng cấp khi domain phức tạp lên.",
+     "card": 6
     },
     {
      "type": "mcq",
@@ -423,7 +565,8 @@
       "Ghi chú trong README"
      ],
      "answer": 2,
-     "explain": "**Architecture test** biến quy tắc tầng thành test tự động, fail build khi bị vi phạm. README và review dễ bị bỏ sót."
+     "explain": "**Architecture test** biến quy tắc tầng thành test tự động, fail build khi bị vi phạm. README và review dễ bị bỏ sót.",
+     "card": 6
     },
     {
      "type": "fill",
@@ -436,7 +579,8 @@
       "AddHostedService"
      ],
      "answer": 0,
-     "explain": "Repository dùng `DbContext` (Scoped) nên cũng phải Scoped. Đăng ký Singleton sẽ gây **captive dependency**."
+     "explain": "Repository dùng `DbContext` (Scoped) nên cũng phải Scoped. Đăng ký Singleton sẽ gây **captive dependency**.",
+     "card": 2
     },
     {
      "type": "fill",
@@ -449,7 +593,63 @@
       "IModelBuilder"
      ],
      "answer": 1,
-     "explain": "**`IEntityTypeConfiguration<T>`** chứa Fluent API cho một entity, nạp bằng `ApplyConfigurationsFromAssembly`. Domain không cần biết gì về EF."
+     "explain": "**`IEntityTypeConfiguration<T>`** chứa Fluent API cho một entity, nạp bằng `ApplyConfigurationsFromAssembly`. Domain không cần biết gì về EF.",
+     "card": 3
+    },
+    {
+     "type": "match",
+     "card": 1,
+     "q": "Nối tầng với thứ nằm trong tầng đó",
+     "pairs": [
+      [
+       "Domain",
+       "Entity, value object, aggregate, invariant"
+      ],
+      [
+       "Application",
+       "Use case handler, port, DTO, validation đầu vào"
+      ],
+      [
+       "Infrastructure",
+       "EF Core, cache, email, broker cài đặt port"
+      ],
+      [
+       "Presentation",
+       "Endpoint, middleware, auth, composition root"
+      ]
+     ],
+     "explain": "**Dependency rule**: phụ thuộc chỉ hướng vào trong. **Domain** ở trung tâm, không phụ thuộc gì; Infrastructure và Presentation ở ngoài cùng."
+    },
+    {
+     "type": "order",
+     "card": 3,
+     "q": "Sắp xếp đường đi của một request qua endpoint mỏng",
+     "items": [
+      "Endpoint nhận request DTO",
+      "Application kiểm tra validation đầu vào",
+      "Handler gọi use case trên aggregate",
+      "Domain kiểm tra invariant",
+      "Map kết quả sang DTO trả về"
+     ],
+     "explain": "Endpoint **mỏng**: nhận → gọi use case → map kết quả. Validation hai lớp: đầu vào ở Application, **invariant** trong Domain; không lộ entity ra API."
+    },
+    {
+     "type": "build",
+     "card": 0,
+     "q": "Ghép câu mô tả điều Clean Architecture thay đổi so với 3 tầng",
+     "answer": [
+      "Clean Architecture",
+      "đặt nghiệp vụ",
+      "ở trung tâm,",
+      "hạ tầng là",
+      "chi tiết cắm vào"
+     ],
+     "distractors": [
+      "phụ thuộc hạ tầng",
+      "ở ngoài cùng,",
+      "tham chiếu EF Core"
+     ],
+     "explain": "Ở 3 tầng truyền thống, nghiệp vụ **phụ thuộc hạ tầng**. Clean Architecture **đảo** hướng đó để test nghiệp vụ không cần DB thật."
     }
    ]
   },
@@ -501,7 +701,8 @@
       "`Order` có mã đơn và trạng thái thay đổi theo thời gian"
      ],
      "answer": 0,
-     "explain": "`Money` định nghĩa hoàn toàn bằng **giá trị**, bất biến, so sánh theo giá trị. Các lựa chọn còn lại có danh tính và vòng đời nên là entity."
+     "explain": "`Money` định nghĩa hoàn toàn bằng **giá trị**, bất biến, so sánh theo giá trị. Các lựa chọn còn lại có danh tính và vòng đời nên là entity.",
+     "card": 2
     },
     {
      "type": "mcq",
@@ -513,19 +714,22 @@
       "Anti-Corruption Layer"
      ],
      "answer": 3,
-     "explain": "**ACL** là lớp adapter + translator: mọi khái niệm lạ dừng ở đó, bên trong chỉ thấy mô hình của mình. Conformist là chấp nhận nguyên mô hình upstream."
+     "explain": "**ACL** là lớp adapter + translator: mọi khái niệm lạ dừng ở đó, bên trong chỉ thấy mô hình của mình. Conformist là chấp nhận nguyên mô hình upstream.",
+     "card": 1
     },
     {
      "type": "tf",
      "q": "Nên để aggregate `Order` giữ tham chiếu object đầy đủ tới aggregate `Customer` để tiện truy cập.",
      "answer": false,
-     "explain": "Sai. Tham chiếu aggregate khác **bằng Id** (`CustomerId`) để không vô tình load/sửa aggregate khác và giữ ranh giới transaction rõ ràng."
+     "explain": "Sai. Tham chiếu aggregate khác **bằng Id** (`CustomerId`) để không vô tình load/sửa aggregate khác và giữ ranh giới transaction rõ ràng.",
+     "card": 3
     },
     {
      "type": "tf",
      "q": "Integration event là hợp đồng công khai giữa các service nên cần chứa dữ liệu đơn giản và có versioning.",
      "answer": true,
-     "explain": "Đúng. Domain event nội bộ một context có thể dùng kiểu domain; **integration event** đi qua broker nên phải ổn định, tuần tự hoá được và tương thích ngược."
+     "explain": "Đúng. Domain event nội bộ một context có thể dùng kiểu domain; **integration event** đi qua broker nên phải ổn định, tuần tự hoá được và tương thích ngược.",
+     "card": 4
     },
     {
      "type": "mcq",
@@ -537,7 +741,8 @@
       "Trong `Account.Transfer(Account other)`"
      ],
      "answer": 1,
-     "explain": "Quy tắc liên quan hai aggregate, không thuộc riêng tài khoản nào; **domain service** giữ logic nghiệp vụ trong Domain thay vì rò ra handler/controller."
+     "explain": "Quy tắc liên quan hai aggregate, không thuộc riêng tài khoản nào; **domain service** giữ logic nghiệp vụ trong Domain thay vì rò ra handler/controller.",
+     "card": 5
     },
     {
      "type": "mcq",
@@ -549,7 +754,8 @@
       "Entity có method `Submit()` kiểm tra trạng thái"
      ],
      "answer": 2,
-     "explain": "Khi entity chỉ là **túi dữ liệu**, bất kỳ ai cũng có thể đặt trạng thái sai và invariant không được bảo vệ."
+     "explain": "Khi entity chỉ là **túi dữ liệu**, bất kỳ ai cũng có thể đặt trạng thái sai và invariant không được bảo vệ.",
+     "card": 6
     },
     {
      "type": "mcq",
@@ -561,7 +767,8 @@
       "Để dễ dùng generic repository"
      ],
      "answer": 2,
-     "explain": "Toàn bộ aggregate được load và khoá lạc quan trên root; càng lớn càng dễ va chạm. Nhất quán giữa aggregate dùng **domain event + eventual consistency**."
+     "explain": "Toàn bộ aggregate được load và khoá lạc quan trên root; càng lớn càng dễ va chạm. Nhất quán giữa aggregate dùng **domain event + eventual consistency**.",
+     "card": 3
     },
     {
      "type": "fill",
@@ -574,7 +781,8 @@
       "ICollection<OrderLine>"
      ],
      "answer": 1,
-     "explain": "Lộ **`IReadOnlyList`** buộc mọi thay đổi đi qua method của aggregate root (`AddLine`) nơi invariant được kiểm tra. `List`/`ICollection` cho phép `Add` thẳng."
+     "explain": "Lộ **`IReadOnlyList`** buộc mọi thay đổi đi qua method của aggregate root (`AddLine`) nơi invariant được kiểm tra. `List`/`ICollection` cho phép `Add` thẳng.",
+     "card": 3
     },
     {
      "type": "output",
@@ -587,7 +795,8 @@
       "True False"
      ],
      "answer": 3,
-     "explain": "`record` **so sánh theo giá trị** nên `a == b` là `True`, dù là hai object khác nhau (`ReferenceEquals` là `False`). Đúng ngữ nghĩa Value Object."
+     "explain": "`record` **so sánh theo giá trị** nên `a == b` là `True`, dù là hai object khác nhau (`ReferenceEquals` là `False`). Đúng ngữ nghĩa Value Object.",
+     "card": 2
     },
     {
      "type": "output",
@@ -600,7 +809,66 @@
       "Draft"
      ],
      "answer": 0,
-     "explain": "Lần `Submit` đầu bị chặn vì chưa có dòng; sau `AddLine` thì `Submit` thành công. `Status` có **`private set`** nên chỉ đổi qua method nghiệp vụ — **rich model**."
+     "explain": "Lần `Submit` đầu bị chặn vì chưa có dòng; sau `AddLine` thì `Submit` thành công. `Status` có **`private set`** nên chỉ đổi qua method nghiệp vụ — **rich model**.",
+     "card": 3
+    },
+    {
+     "type": "match",
+     "card": 7,
+     "q": "Nối khái niệm DDD với ý nghĩa",
+     "pairs": [
+      [
+       "Ubiquitous language",
+       "Ngôn ngữ chung dùng nhất quán cả trong code"
+      ],
+      [
+       "Bounded context",
+       "Ranh giới mà mô hình có nghĩa nhất quán"
+      ],
+      [
+       "Anti-Corruption Layer",
+       "Lớp dịch chặn mô hình xấu của upstream"
+      ],
+      [
+       "Value Object",
+       "Định nghĩa bằng giá trị, bất biến"
+      ],
+      [
+       "Aggregate",
+       "Đơn vị nhất quán, truy cập qua root"
+      ]
+     ],
+     "explain": "**Bounded context** là ranh giới mô hình; **Aggregate** là ranh giới nhất quán transaction. Value Object so sánh theo giá trị, ACL bảo vệ mô hình của bạn."
+    },
+    {
+     "type": "order",
+     "card": 4,
+     "q": "Sắp xếp luồng domain event bền nhất (qua outbox)",
+     "items": [
+      "Aggregate ghi nhận event OrderSubmitted",
+      "Lưu aggregate và event vào outbox",
+      "Commit cùng một transaction",
+      "Worker đọc outbox và dispatch event",
+      "Handler idempotent xử lý side effect"
+     ],
+     "explain": "Lưu event vào **outbox** cùng transaction nên không mất side effect; dispatch sau commit, handler phải **idempotent** vì có thể nhận lặp."
+    },
+    {
+     "type": "build",
+     "card": 0,
+     "q": "Ghép câu lệnh huỷ đơn đúng ngôn ngữ chung của nghiệp vụ",
+     "answer": [
+      "order",
+      ".Cancel",
+      "(reason)",
+      ";"
+     ],
+     "distractors": [
+      ".Status = 3",
+      ".UpdateOrder",
+      ".SetStatus"
+     ],
+     "explain": "Nghiệp vụ nói \"huỷ đơn\" thì code là `order.Cancel(reason)` — **ngôn ngữ chung** xuất hiện trong code, không phải `Status = 3`."
     }
    ]
   },
@@ -646,7 +914,8 @@
      "type": "tf",
      "q": "Áp dụng CQRS bắt buộc phải có hai database riêng cho đọc và ghi.",
      "answer": false,
-     "explain": "Sai. Mức cơ bản nhất là **cùng DB**, chỉ tách code path đọc/ghi. Read DB riêng (eventual consistency) chỉ khi có nhu cầu đo được."
+     "explain": "Sai. Mức cơ bản nhất là **cùng DB**, chỉ tách code path đọc/ghi. Read DB riêng (eventual consistency) chỉ khi có nhu cầu đo được.",
+     "card": 1
     },
     {
      "type": "mcq",
@@ -658,7 +927,8 @@
       "Gọi command handler để lấy dữ liệu"
      ],
      "answer": 2,
-     "explain": "Query trả **DTO** tối ưu cho màn hình và không thay đổi trạng thái. Load aggregate là việc của phía command để kiểm tra invariant."
+     "explain": "Query trả **DTO** tối ưu cho màn hình và không thay đổi trạng thái. Load aggregate là việc của phía command để kiểm tra invariant.",
+     "card": 0
     },
     {
      "type": "mcq",
@@ -670,7 +940,8 @@
       "Logging → Validation → Transaction"
      ],
      "answer": 3,
-     "explain": "**Logging ngoài cùng** ghi nhận mọi kết quả kể cả lỗi validation; validation chạy trước để không mở transaction cho request sai; transaction sát handler để ngắn nhất."
+     "explain": "**Logging ngoài cùng** ghi nhận mọi kết quả kể cả lỗi validation; validation chạy trước để không mở transaction cho request sai; transaction sát handler để ngắn nhất.",
+     "card": 4
     },
     {
      "type": "mcq",
@@ -682,13 +953,15 @@
       "FluentValidation trong pipeline"
      ],
      "answer": 1,
-     "explain": "Đây là **invariant** phụ thuộc trạng thái aggregate, phải được bảo vệ dù gọi từ API, job hay consumer. Validation đầu vào chỉ kiểm tra định dạng, bắt buộc."
+     "explain": "Đây là **invariant** phụ thuộc trạng thái aggregate, phải được bảo vệ dù gọi từ API, job hay consumer. Validation đầu vào chỉ kiểm tra định dạng, bắt buộc.",
+     "card": 5
     },
     {
      "type": "tf",
      "q": "Result pattern phù hợp cho lỗi nghiệp vụ dự kiến; exception phù hợp cho lỗi bất thường/kỹ thuật.",
      "answer": true,
-     "explain": "Đúng. **Result** làm chữ ký trung thực và không tốn stack trace; exception dành cho tình huống không nên xảy ra. Điều quan trọng là nhất quán và map ra ProblemDetails ở một chỗ."
+     "explain": "Đúng. **Result** làm chữ ký trung thực và không tốn stack trace; exception dành cho tình huống không nên xảy ra. Điều quan trọng là nhất quán và map ra ProblemDetails ở một chỗ.",
+     "card": 6
     },
     {
      "type": "mcq",
@@ -700,7 +973,8 @@
       "Hiển thị trạng thái \"đang xử lý\""
      ],
      "answer": 0,
-     "explain": "**2PC** đi ngược mục đích tách read model và gây lock, phụ thuộc chéo. Read-your-own-writes được xử lý ở UX, dữ liệu trả về hoặc đọc tạm từ write DB."
+     "explain": "**2PC** đi ngược mục đích tách read model và gây lock, phụ thuộc chéo. Read-your-own-writes được xử lý ở UX, dữ liệu trả về hoặc đọc tạm từ write DB.",
+     "card": 1
     },
     {
      "type": "mcq",
@@ -712,7 +986,8 @@
       "401 và 403"
      ],
      "answer": 1,
-     "explain": "Đầu vào sai định dạng → **400** kèm lỗi theo field; dữ liệu hợp lệ nhưng vi phạm quy tắc nghiệp vụ → **409 hoặc 422**. 500 chỉ dành cho lỗi ngoài dự kiến."
+     "explain": "Đầu vào sai định dạng → **400** kèm lỗi theo field; dữ liệu hợp lệ nhưng vi phạm quy tắc nghiệp vụ → **409 hoặc 422**. 500 chỉ dành cho lỗi ngoài dự kiến.",
+     "card": 5
     },
     {
      "type": "fill",
@@ -725,7 +1000,8 @@
       "UseBehavior"
      ],
      "answer": 0,
-     "explain": "**`AddOpenBehavior`** đăng ký generic mở `<,>` cho mọi request; thứ tự đăng ký là thứ tự bọc, nên Logging đăng ký trước sẽ ở ngoài cùng."
+     "explain": "**`AddOpenBehavior`** đăng ký generic mở `<,>` cho mọi request; thứ tự đăng ký là thứ tự bọc, nên Logging đăng ký trước sẽ ở ngoài cùng.",
+     "card": 4
     },
     {
      "type": "output",
@@ -738,7 +1014,8 @@
       "Log> Val> H <Val <Log"
      ],
      "answer": 3,
-     "explain": "Behavior **ngoài cùng** (`Log`) chạy phần \"trước\" đầu tiên và phần \"sau\" cuối cùng, giống middleware. Handler nằm ở giữa."
+     "explain": "Behavior **ngoài cùng** (`Log`) chạy phần \"trước\" đầu tiên và phần \"sau\" cuối cùng, giống middleware. Handler nằm ở giữa.",
+     "card": 3
     },
     {
      "type": "output",
@@ -751,7 +1028,65 @@
       "OK | OK"
      ],
      "answer": 2,
-     "explain": "Đơn 0 dòng trả **`Result`** thất bại với mã lỗi ổn định `Order.Empty` thay vì ném exception; đơn 3 dòng thành công. Caller buộc phải kiểm tra `IsSuccess`."
+     "explain": "Đơn 0 dòng trả **`Result`** thất bại với mã lỗi ổn định `Order.Empty` thay vì ném exception; đơn 3 dòng thành công. Caller buộc phải kiểm tra `IsSuccess`.",
+     "card": 6
+    },
+    {
+     "type": "match",
+     "card": 0,
+     "q": "Nối khái niệm với ý nghĩa",
+     "pairs": [
+      [
+       "CQS",
+       "Mức method: đổi trạng thái hoặc trả dữ liệu, không cả hai"
+      ],
+      [
+       "CQRS",
+       "Mức kiến trúc: tách mô hình ghi khỏi mô hình đọc"
+      ],
+      [
+       "Command",
+       "Qua aggregate, kiểm tra invariant, trả tối thiểu"
+      ],
+      [
+       "Query",
+       "Projection sang DTO, không side effect"
+      ]
+     ],
+     "explain": "**CQS** ở mức method, **CQRS** ở mức kiến trúc. Command đi qua aggregate và transaction; query chiếu thẳng sang DTO cho màn hình."
+    },
+    {
+     "type": "order",
+     "card": 4,
+     "q": "Sắp xếp pipeline behavior từ ngoài vào trong",
+     "items": [
+      "LoggingBehavior",
+      "AuthorizationBehavior",
+      "ValidationBehavior",
+      "TransactionBehavior",
+      "Handler"
+     ],
+     "explain": "Đăng ký trước = **ngoài cùng**: logging ghi nhận mọi kết quả, auth chặn sớm, validation trước khi mở transaction; **transaction** sát handler để ngắn."
+    },
+    {
+     "type": "build",
+     "card": 2,
+     "q": "Ghép câu lệnh gửi command qua ISender của MediatR",
+     "answer": [
+      "var id = await",
+      "sender",
+      ".Send",
+      "(new CreateProductCommand",
+      "(\"Bút\", 10_000m)",
+      ", ct)",
+      ";"
+     ],
+     "distractors": [
+      ".Publish",
+      ".SendAsync",
+      ".Handle"
+     ],
+     "explain": "Mỗi use case là một **request** + một **handler**; endpoint chỉ gọi `sender.Send(...)`. `Publish` dành cho notification, không trả kết quả."
     }
    ]
   },
@@ -803,7 +1138,8 @@
       "JOIN thẳng sang bảng `catalog.Products` trong query của Ordering"
      ],
      "answer": 2,
-     "explain": "Module chỉ phụ thuộc API công khai (**`Contracts`**) của module khác. JOIN chéo schema hay dùng `DbContext` của module khác phá vỡ ranh giới sở hữu dữ liệu."
+     "explain": "Module chỉ phụ thuộc API công khai (**`Contracts`**) của module khác. JOIN chéo schema hay dùng `DbContext` của module khác phá vỡ ranh giới sở hữu dữ liệu.",
+     "card": 1
     },
     {
      "type": "mcq",
@@ -815,19 +1151,22 @@
       "Sửa service A bắt buộc phải deploy cùng service B, các service dùng chung database"
      ],
      "answer": 3,
-     "explain": "Microservices có giá trị vì **deploy độc lập**. Ghép chặt về deploy và dữ liệu nghĩa là chịu chi phí phân tán mà không có lợi ích."
+     "explain": "Microservices có giá trị vì **deploy độc lập**. Ghép chặt về deploy và dữ liệu nghĩa là chịu chi phí phân tán mà không có lợi ích.",
+     "card": 3
     },
     {
      "type": "tf",
      "q": "Với team 5 người làm sản phẩm mới, domain chưa ổn định, modular monolith thường là lựa chọn hợp lý hơn microservices.",
      "answer": true,
-     "explain": "Đúng. Ranh giới domain chưa rõ nên tách service sẽ sai, và sửa ranh giới giữa service đắt hơn nhiều so với refactor trong monolith. **Monolith first**."
+     "explain": "Đúng. Ranh giới domain chưa rõ nên tách service sẽ sai, và sửa ranh giới giữa service đắt hơn nhiều so với refactor trong monolith. **Monolith first**.",
+     "card": 5
     },
     {
      "type": "tf",
      "q": "Sau khi ADR được Accepted, nếu đổi quyết định thì sửa trực tiếp nội dung ADR đó.",
      "answer": false,
-     "explain": "Sai. ADR **bất biến** sau khi accepted để giữ lịch sử lý do. Đổi quyết định thì viết ADR mới và ghi \"**supersedes** ADR-00X\"."
+     "explain": "Sai. ADR **bất biến** sau khi accepted để giữ lịch sử lý do. Đổi quyết định thì viết ADR mới và ghi \"**supersedes** ADR-00X\".",
+     "card": 6
     },
     {
      "type": "mcq",
@@ -839,7 +1178,8 @@
       "Copy toàn bộ code sang repo mới rồi tắt monolith"
      ],
      "answer": 0,
-     "explain": "**Strangler Fig** đặt proxy (vd YARP) phía trước, chuyển `/payments/*` sang service mới, phần còn lại vẫn vào monolith; monolith co dần."
+     "explain": "**Strangler Fig** đặt proxy (vd YARP) phía trước, chuyển `/payments/*` sang service mới, phần còn lại vẫn vào monolith; monolith co dần.",
+     "card": 5
     },
     {
      "type": "mcq",
@@ -851,7 +1191,8 @@
       "Microservices đang là xu hướng"
      ],
      "answer": 1,
-     "explain": "Tách khi có **lý do đo được**: tải khác biệt, team riêng bị nghẽn release chung, yêu cầu cô lập bảo mật/tuân thủ."
+     "explain": "Tách khi có **lý do đo được**: tải khác biệt, team riêng bị nghẽn release chung, yêu cầu cô lập bảo mật/tuân thủ.",
+     "card": 5
     },
     {
      "type": "mcq",
@@ -863,7 +1204,8 @@
       "Integration event `OrderPlaced` (lưu outbox) + handler idempotent ở Billing"
      ],
      "answer": 3,
-     "explain": "Integration event giảm coupling: bên gửi chỉ thông báo \"đã xảy ra\". **Outbox** chống mất event khi crash; handler **idempotent** vì có thể nhận trùng."
+     "explain": "Integration event giảm coupling: bên gửi chỉ thông báo \"đã xảy ra\". **Outbox** chống mất event khi crash; handler **idempotent** vì có thể nhận trùng.",
+     "card": 2
     },
     {
      "type": "mcq",
@@ -875,7 +1217,8 @@
       "Liệt kê công nghệ mới nhất"
      ],
      "answer": 0,
-     "explain": "Thể hiện bạn hiểu **đánh đổi** và biết khi nào bối cảnh thay đổi. ADR tốt cần ít nhất 2–3 lựa chọn thật, không dựng \"người rơm\"."
+     "explain": "Thể hiện bạn hiểu **đánh đổi** và biết khi nào bối cảnh thay đổi. ADR tốt cần ít nhất 2–3 lựa chọn thật, không dựng \"người rơm\".",
+     "card": 6
     },
     {
      "type": "output",
@@ -888,7 +1231,8 @@
       "99.0 %"
      ],
      "answer": 1,
-     "explain": "0,999⁴ ≈ 0,996 → **99,6%**. Gọi đồng bộ chuỗi dài nhân rủi ro: khả dụng tổng thấp hơn từng service, thêm vài giờ downtime mỗi năm nếu không có fallback."
+     "explain": "0,999⁴ ≈ 0,996 → **99,6%**. Gọi đồng bộ chuỗi dài nhân rủi ro: khả dụng tổng thấp hơn từng service, thêm vài giờ downtime mỗi năm nếu không có fallback.",
+     "card": 4
     },
     {
      "type": "output",
@@ -901,7 +1245,62 @@
       "2 2"
      ],
      "answer": 2,
-     "explain": "Event của đơn 1 bị giao lại (**at-least-once**). Handler hoá đơn **idempotent** nên chỉ có 2 hoá đơn; handler email không idempotent nên gửi 3 lần — lý do mọi handler cần chống trùng."
+     "explain": "Event của đơn 1 bị giao lại (**at-least-once**). Handler hoá đơn **idempotent** nên chỉ có 2 hoá đơn; handler email không idempotent nên gửi 3 lần — lý do mọi handler cần chống trùng.",
+     "card": 2
+    },
+    {
+     "type": "match",
+     "card": 0,
+     "q": "Nối kiểu kiến trúc với đặc điểm",
+     "pairs": [
+      [
+       "Monolith",
+       "Một deploy, ranh giới mờ, JOIN tự do"
+      ],
+      [
+       "Modular monolith",
+       "Một deploy, module theo bounded context, schema riêng"
+      ],
+      [
+       "Microservices",
+       "Nhiều deploy độc lập, mỗi service một DB"
+      ],
+      [
+       "Distributed monolith",
+       "Phải deploy cùng nhau, dùng chung DB"
+      ]
+     ],
+     "explain": "**Modular monolith** lấy lợi ích ranh giới mà không trả chi phí phân tán. **Distributed monolith** chịu chi phí phân tán mà không có lợi ích."
+    },
+    {
+     "type": "order",
+     "card": 6,
+     "q": "Sắp xếp các phần của một ADR",
+     "items": [
+      "Bối cảnh (có số liệu)",
+      "Các lựa chọn với ưu/nhược",
+      "Quyết định",
+      "Hệ quả tiêu cực chấp nhận",
+      "Điều kiện xem xét lại"
+     ],
+     "explain": "ADR ghi quyết định **khó đảo ngược** theo trình tự bối cảnh → lựa chọn → quyết định → hệ quả → **điều kiện xem xét lại**."
+    },
+    {
+     "type": "build",
+     "card": 5,
+     "q": "Ghép câu mô tả cách tách dần khỏi monolith",
+     "answer": [
+      "Strangler Fig:",
+      "gateway (YARP)",
+      "chuyển dần từng route",
+      "sang service mới"
+     ],
+     "distractors": [
+      "big bang rewrite",
+      "dùng chung database",
+      "tắt monolith ngay"
+     ],
+     "explain": "**Strangler Fig** tách dần: gateway định tuyến từng route sang service mới, tránh **big bang rewrite** rủi ro cao."
     }
    ]
   },
@@ -945,7 +1344,8 @@
       "Serverless cho từng endpoint"
      ],
      "answer": 0,
-     "explain": "Domain chưa ổn định và team nhỏ: **modular monolith** cho ranh giới rõ mà không trả chi phí phân tán, vẫn có đường tách service sau này."
+     "explain": "Domain chưa ổn định và team nhỏ: **modular monolith** cho ranh giới rõ mà không trả chi phí phân tán, vẫn có đường tách service sau này.",
+     "card": 1
     },
     {
      "type": "mcq",
@@ -957,7 +1357,8 @@
       "Viết characterization test ghi lại hành vi hiện tại"
      ],
      "answer": 3,
-     "explain": "Cần **lưới an toàn** trước khi thay đổi. Sau đó tách theo lý do thay đổi từng bước nhỏ; big bang rewrite là rủi ro cao nhất."
+     "explain": "Cần **lưới an toàn** trước khi thay đổi. Sau đó tách theo lý do thay đổi từng bước nhỏ; big bang rewrite là rủi ro cao nhất.",
+     "card": 2
     },
     {
      "type": "mcq",
@@ -969,19 +1370,22 @@
       "Hai tên gọi của cùng một khái niệm"
      ],
      "answer": 2,
-     "explain": "Bounded context ở cấp **chiến lược**, thường ứng với module/service/team. Aggregate ở cấp **chiến thuật**, bảo vệ invariant qua aggregate root."
+     "explain": "Bounded context ở cấp **chiến lược**, thường ứng với module/service/team. Aggregate ở cấp **chiến thuật**, bảo vệ invariant qua aggregate root.",
+     "card": 4
     },
     {
      "type": "tf",
      "q": "Theo DDD, khi đặt hàng nên luôn sửa cả `Order` và `StockItem` trong cùng một transaction để đảm bảo nhất quán.",
      "answer": false,
-     "explain": "Sai. Mặc định **một transaction một aggregate**, nhất quán qua domain event/saga. Trừ kho đồng bộ chỉ là ngoại lệ có chủ đích (flash sale) và nên ghi ADR."
+     "explain": "Sai. Mặc định **một transaction một aggregate**, nhất quán qua domain event/saga. Trừ kho đồng bộ chỉ là ngoại lệ có chủ đích (flash sale) và nên ghi ADR.",
+     "card": 3
     },
     {
      "type": "tf",
      "q": "Trong MediatR pipeline, validation nên chạy trước transaction behavior.",
      "answer": true,
-     "explain": "Đúng. Request sai bị trả **400** trước khi mở transaction, tiết kiệm tài nguyên. Transaction đặt sát handler để ngắn nhất."
+     "explain": "Đúng. Request sai bị trả **400** trước khi mở transaction, tiết kiệm tài nguyên. Transaction đặt sát handler để ngắn nhất.",
+     "card": 5
     },
     {
      "type": "mcq",
@@ -993,7 +1397,8 @@
       "Facade"
      ],
      "answer": 1,
-     "explain": "Mỗi phương thức thanh toán là một cài đặt của **interface chung**; thêm phương thức = thêm class + đăng ký DI, không sửa code có sẵn."
+     "explain": "Mỗi phương thức thanh toán là một cài đặt của **interface chung**; thêm phương thức = thêm class + đăng ký DI, không sửa code có sẵn.",
+     "card": 2
     },
     {
      "type": "mcq",
@@ -1005,7 +1410,8 @@
       "Codebase vượt 50.000 dòng"
      ],
      "answer": 0,
-     "explain": "Tách khi có **lý do đo được** về tổ chức (team, nhịp release) hoặc kỹ thuật (tải, cô lập), kèm nền tảng DevOps. Kích thước code không phải lý do."
+     "explain": "Tách khi có **lý do đo được** về tổ chức (team, nhịp release) hoặc kỹ thuật (tải, cô lập), kèm nền tảng DevOps. Kích thước code không phải lý do.",
+     "card": 1
     },
     {
      "type": "mcq",
@@ -1017,7 +1423,8 @@
       "Không bao giờ dùng repository dưới bất kỳ hình thức nào"
      ],
      "answer": 2,
-     "explain": "`DbSet`/`DbContext` đã là repository/UoW; **generic repository** che tính năng EF. Repository theo aggregate vẫn có giá trị để giữ Domain độc lập."
+     "explain": "`DbSet`/`DbContext` đã là repository/UoW; **generic repository** che tính năng EF. Repository theo aggregate vẫn có giá trị để giữ Domain độc lập.",
+     "card": 5
     },
     {
      "type": "fill",
@@ -1030,7 +1437,8 @@
       "public"
      ],
      "answer": 1,
-     "explain": "**`private set`** buộc mọi thay đổi trạng thái đi qua method nghiệp vụ `Submit()` nơi invariant được kiểm tra — chuyển từ anemic sang rich model."
+     "explain": "**`private set`** buộc mọi thay đổi trạng thái đi qua method nghiệp vụ `Submit()` nơi invariant được kiểm tra — chuyển từ anemic sang rich model.",
+     "card": 2
     },
     {
      "type": "output",
@@ -1043,7 +1451,66 @@
       "90.0 70.0"
      ],
      "answer": 3,
-     "explain": "`100m * 0.9m` = `90.0`, `100m * 0.8m - 10` = `70.0`. Phép nhân decimal giữ số chữ số thập phân (**scale**) nên in ra `90.0 70.0`, không phải `90 70`."
+     "explain": "`100m * 0.9m` = `90.0`, `100m * 0.8m - 10` = `70.0`. Phép nhân decimal giữ số chữ số thập phân (**scale**) nên in ra `90.0 70.0`, không phải `90 70`.",
+     "card": 2
+    },
+    {
+     "type": "match",
+     "card": 4,
+     "q": "Nối khái niệm dễ nhầm với ý nghĩa",
+     "pairs": [
+      [
+       "Bounded context",
+       "Ranh giới mô hình và ngôn ngữ (chiến lược)"
+      ],
+      [
+       "Aggregate",
+       "Ranh giới nhất quán transaction (chiến thuật)"
+      ],
+      [
+       "Domain event",
+       "Sự kiện nội bộ một context"
+      ],
+      [
+       "Integration event",
+       "Hợp đồng công khai giữa các service"
+      ],
+      [
+       "Decorator",
+       "Giữ interface, thêm hành vi"
+      ]
+     ],
+     "explain": "Bounded context **chứa nhiều aggregate**; domain event nội bộ còn **integration event** là hợp đồng công khai, cần versioning."
+    },
+    {
+     "type": "order",
+     "card": 0,
+     "q": "Sắp xếp khung trả lời một câu hỏi kiến trúc",
+     "items": [
+      "Hỏi lại bối cảnh",
+      "Nêu các lựa chọn và đánh đổi",
+      "Quyết định kèm lý do",
+      "Nêu điều kiện xem xét lại"
+     ],
+     "explain": "Kiến trúc không có đáp án tuyệt đối: đi từ **bối cảnh** → lựa chọn → quyết định → **điều kiện xem xét lại**."
+    },
+    {
+     "type": "build",
+     "card": 3,
+     "q": "Ghép câu quy tắc transaction theo DDD",
+     "answer": [
+      "Một transaction",
+      "chỉ sửa",
+      "một aggregate;",
+      "nhất quán giữa aggregate",
+      "dùng domain event"
+     ],
+     "distractors": [
+      "mọi aggregate;",
+      "distributed transaction",
+      "khoá toàn bảng"
+     ],
+     "explain": "`Order` và `StockItem` là hai aggregate: **một transaction một aggregate**, phối hợp qua domain event và chấp nhận **eventual consistency**."
     }
    ]
   }

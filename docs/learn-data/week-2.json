@@ -46,7 +46,8 @@
       "A1 B1 R B2 A2"
      ],
      "answer": 3,
-     "explain": "Code trước `await next()` chạy theo chiều vào (A1, B1), `Run` là điểm cuối (R), rồi phần sau `next()` chạy theo **chiều ngược ra** (B2, A2)."
+     "explain": "Code trước `await next()` chạy theo chiều vào (A1, B1), `Run` là điểm cuối (R), rồi phần sau `next()` chạy theo **chiều ngược ra** (B2, A2).",
+     "card": 3
     },
     {
      "type": "output",
@@ -59,7 +60,8 @@
       "B A'"
      ],
      "answer": 0,
-     "explain": "Middleware B **short-circuit** nên `Run` (R) không bao giờ chạy. Response vẫn đi ngược ra qua A, nên phần sau `next` của A vẫn in A'."
+     "explain": "Middleware B **short-circuit** nên `Run` (R) không bao giờ chạy. Response vẫn đi ngược ra qua A, nên phần sau `next` của A vẫn in A'.",
+     "card": 3
     },
     {
      "type": "mcq",
@@ -71,7 +73,8 @@
       "Không sao, thứ tự không quan trọng"
      ],
      "answer": 0,
-     "explain": "Khi authorization chạy, `HttpContext.User` **chưa được điền** nên user là **anonymous**. App vẫn chạy bình thường, chỉ là luôn từ chối — lỗi rất khó nhận ra."
+     "explain": "Khi authorization chạy, `HttpContext.User` **chưa được điền** nên user là **anonymous**. App vẫn chạy bình thường, chỉ là luôn từ chối — lỗi rất khó nhận ra.",
+     "card": 4
     },
     {
      "type": "mcq",
@@ -83,19 +86,22 @@
       "`UseWhen` chỉ dùng cho static file"
      ],
      "answer": 1,
-     "explain": "`Map` tạo nhánh riêng: request đã vào nhánh thì không đi tiếp pipeline chính. **`UseWhen`** chạy thêm middleware cho request khớp điều kiện rồi quay lại pipeline chính."
+     "explain": "`Map` tạo nhánh riêng: request đã vào nhánh thì không đi tiếp pipeline chính. **`UseWhen`** chạy thêm middleware cho request khớp điều kiện rồi quay lại pipeline chính.",
+     "card": 3
     },
     {
      "type": "tf",
      "q": "Generic Host chạy web server như một hosted service, nên worker nền và web API có thể chạy chung một process.",
      "answer": true,
-     "explain": "Đúng. **Generic Host** quản lý vòng đời mọi `IHostedService`; Kestrel/web server chỉ là một trong số đó."
+     "explain": "Đúng. **Generic Host** quản lý vòng đời mọi `IHostedService`; Kestrel/web server chỉ là một trong số đó.",
+     "card": 0
     },
     {
      "type": "tf",
      "q": "Có thể gọi `builder.Services.AddScoped<...>()` sau `builder.Build()` để đăng ký thêm service.",
      "answer": false,
-     "explain": "Sai. `Build()` **đóng băng** service collection; đăng ký sau đó sẽ ném exception. Mọi đăng ký DI phải xong trước `Build()`."
+     "explain": "Sai. `Build()` **đóng băng** service collection; đăng ký sau đó sẽ ném exception. Mọi đăng ký DI phải xong trước `Build()`.",
+     "card": 1
     },
     {
      "type": "fill",
@@ -108,7 +114,8 @@
       "Redirect"
      ],
      "answer": 0,
-     "explain": "**`OnStarting`** chạy ngay trước khi header gửi đi. `OnCompleted` chạy sau khi response đã gửi xong, lúc đó sửa header là quá muộn."
+     "explain": "**`OnStarting`** chạy ngay trước khi header gửi đi. `OnCompleted` chạy sau khi response đã gửi xong, lúc đó sửa header là quá muộn.",
+     "card": 5
     },
     {
      "type": "fill",
@@ -121,7 +128,8 @@
       "[FromServices] static AppDbContext db"
      ],
      "answer": 1,
-     "explain": "Tham số thêm vào `InvokeAsync` được resolve từ **request scope** mỗi lần gọi. Inject qua constructor sẽ biến DbContext thành **captive dependency** của singleton."
+     "explain": "Tham số thêm vào `InvokeAsync` được resolve từ **request scope** mỗi lần gọi. Inject qua constructor sẽ biến DbContext thành **captive dependency** của singleton.",
+     "card": 5
     },
     {
      "type": "mcq",
@@ -133,7 +141,8 @@
       "Tắt HTTPS redirection"
      ],
      "answer": 2,
-     "explain": "Proxy gửi thông tin gốc qua `X-Forwarded-For`/`X-Forwarded-Proto`. **`UseForwardedHeaders`** đọc chúng, và giới hạn **KnownProxies** để client không giả mạo được."
+     "explain": "Proxy gửi thông tin gốc qua `X-Forwarded-For`/`X-Forwarded-Proto`. **`UseForwardedHeaders`** đọc chúng, và giới hạn **KnownProxies** để client không giả mạo được.",
+     "card": 2
     },
     {
      "type": "mcq",
@@ -145,7 +154,70 @@
       "Để chạy nhanh hơn"
      ],
      "answer": 2,
-     "explain": "Middleware chỉ bắt được exception của các thành phần **đứng sau nó**. Đặt sớm thì mọi lỗi phía sau đều được chuyển thành response thống nhất."
+     "explain": "Middleware chỉ bắt được exception của các thành phần **đứng sau nó**. Đặt sớm thì mọi lỗi phía sau đều được chuyển thành response thống nhất.",
+     "card": 4
+    },
+    {
+     "type": "match",
+     "card": 3,
+     "q": "Nối cách gắn middleware với hành vi",
+     "pairs": [
+      [
+       "Use",
+       "Middleware có thể gọi next để chuyển tiếp"
+      ],
+      [
+       "Run",
+       "Middleware cuối, không có next"
+      ],
+      [
+       "Map",
+       "Rẽ nhánh theo path prefix, không quay lại pipeline chính"
+      ],
+      [
+       "UseWhen",
+       "Rẽ theo điều kiện rồi nối lại pipeline chính"
+      ],
+      [
+       "Short-circuit",
+       "Không gọi next, trả response ngay"
+      ]
+     ],
+     "explain": "**Map** rẽ hẳn sang nhánh riêng còn **UseWhen** nối lại; không gọi `next` là short-circuit."
+    },
+    {
+     "type": "order",
+     "card": 4,
+     "q": "Sắp xếp middleware theo thứ tự khuyến nghị",
+     "items": [
+      "UseForwardedHeaders",
+      "UseExceptionHandler",
+      "UseStaticFiles",
+      "UseRouting",
+      "UseAuthentication",
+      "UseAuthorization"
+     ],
+     "explain": "**ExceptionHandler đứng sớm** để bọc mọi thứ phía sau; **Authentication trước Authorization** để `User` đã được điền."
+    },
+    {
+     "type": "build",
+     "card": 1,
+     "q": "Ghép câu lệnh dựng host cho một web app",
+     "answer": [
+      "var",
+      "builder",
+      "=",
+      "WebApplication",
+      ".CreateBuilder",
+      "(args)",
+      ";"
+     ],
+     "distractors": [
+      ".Build",
+      ".CreateHost",
+      "Host"
+     ],
+     "explain": "`WebApplication.CreateBuilder(args)` dựng **Generic Host**; đăng ký DI qua `builder.Services` trước khi gọi `Build()`."
     }
    ]
   },
@@ -194,7 +266,8 @@
       "False True"
      ],
      "answer": 1,
-     "explain": "Scoped: **cùng scope** trả cùng instance (a, b), khác scope là instance khác (a, c)."
+     "explain": "Scoped: **cùng scope** trả cùng instance (a, b), khác scope là instance khác (a, c).",
+     "card": 0
     },
     {
      "type": "output",
@@ -207,7 +280,8 @@
       "Lỗi scope"
      ],
      "answer": 3,
-     "explain": "Singleton `Cache` phụ thuộc scoped `Repo` là **captive dependency**. Với `ValidateScopes = true`, resolve từ root ném `InvalidOperationException`."
+     "explain": "Singleton `Cache` phụ thuộc scoped `Repo` là **captive dependency**. Với `ValidateScopes = true`, resolve từ root ném `InvalidOperationException`.",
+     "card": 1
     },
     {
      "type": "mcq",
@@ -219,7 +293,8 @@
       "Một DbContext dùng chung mọi request: lỗi concurrency, change tracker phình, dữ liệu cũ"
      ],
      "answer": 3,
-     "explain": "Đây là **captive dependency**: scoped bị giữ sống suốt đời singleton. DbContext không thread-safe và tích tụ entity được track."
+     "explain": "Đây là **captive dependency**: scoped bị giữ sống suốt đời singleton. DbContext không thread-safe và tích tụ entity được track.",
+     "card": 1
     },
     {
      "type": "mcq",
@@ -231,19 +306,22 @@
       "`IOptions<T>`"
      ],
      "answer": 0,
-     "explain": "**`IOptionsMonitor<T>`** là singleton, `CurrentValue` luôn mới và có `OnChange`. `IOptionsSnapshot` là scoped nên không inject vào singleton được; `IOptions` chỉ đọc một lần."
+     "explain": "**`IOptionsMonitor<T>`** là singleton, `CurrentValue` luôn mới và có `OnChange`. `IOptionsSnapshot` là scoped nên không inject vào singleton được; `IOptions` chỉ đọc một lần.",
+     "card": 4
     },
     {
      "type": "tf",
      "q": "Exception không được bắt trong `ExecuteAsync` của `BackgroundService` mặc định sẽ dừng cả host (.NET 6+).",
      "answer": true,
-     "explain": "Đúng. Hành vi mặc định **`BackgroundServiceExceptionBehavior.StopHost`**. Hãy bọc từng vòng lặp bằng try/catch và log lỗi."
+     "explain": "Đúng. Hành vi mặc định **`BackgroundServiceExceptionBehavior.StopHost`**. Hãy bọc từng vòng lặp bằng try/catch và log lỗi.",
+     "card": 2
     },
     {
      "type": "tf",
      "q": "`IOptionsSnapshot<T>` là singleton nên có thể inject vào bất kỳ service nào.",
      "answer": false,
-     "explain": "Sai. `IOptionsSnapshot<T>` là **scoped**, tính lại mỗi request. Inject vào singleton sẽ bị validate scope chặn."
+     "explain": "Sai. `IOptionsSnapshot<T>` là **scoped**, tính lại mỗi request. Inject vào singleton sẽ bị validate scope chặn.",
+     "card": 4
     },
     {
      "type": "fill",
@@ -256,7 +334,8 @@
       "CreateInstance"
      ],
      "answer": 2,
-     "explain": "**`IServiceScopeFactory.CreateAsyncScope()`** tạo scope mới để resolve service scoped, và `await using` dispose bất đồng bộ khi xong việc."
+     "explain": "**`IServiceScopeFactory.CreateAsyncScope()`** tạo scope mới để resolve service scoped, và `await using` dispose bất đồng bộ khi xong việc.",
+     "card": 2
     },
     {
      "type": "fill",
@@ -269,7 +348,8 @@
       "FromKeyedServices"
      ],
      "answer": 3,
-     "explain": "**`[FromKeyedServices(key)]`** (.NET 8) lấy đúng implementation đã đăng ký bằng `AddKeyed…` với key đó."
+     "explain": "**`[FromKeyedServices(key)]`** (.NET 8) lấy đúng implementation đã đăng ký bằng `AddKeyed…` với key đó.",
+     "card": 3
     },
     {
      "type": "mcq",
@@ -281,7 +361,8 @@
       "Reload options khi file thay đổi"
      ],
      "answer": 0,
-     "explain": "Không có **`ValidateOnStart`**, options chỉ được validate khi lần đầu được resolve — có thể là giữa giờ cao điểm. **Fail fast** bắt lỗi ngay lúc deploy."
+     "explain": "Không có **`ValidateOnStart`**, options chỉ được validate khi lần đầu được resolve — có thể là giữa giờ cao điểm. **Fail fast** bắt lỗi ngay lúc deploy.",
+     "card": 5
     },
     {
      "type": "mcq",
@@ -293,7 +374,66 @@
       "Không có vấn đề"
      ],
      "answer": 2,
-     "explain": "Container theo dõi mọi disposable nó tạo để dispose khi scope kết thúc. **Root scope** chỉ kết thúc khi tắt app, nên các instance tích tụ mãi."
+     "explain": "Container theo dõi mọi disposable nó tạo để dispose khi scope kết thúc. **Root scope** chỉ kết thúc khi tắt app, nên các instance tích tụ mãi.",
+     "card": 0
+    },
+    {
+     "type": "match",
+     "card": 6,
+     "q": "Nối vòng đời/options với đặc điểm",
+     "pairs": [
+      [
+       "Singleton",
+       "Một instance cả app, phải thread-safe"
+      ],
+      [
+       "Scoped",
+       "Một instance mỗi request, như DbContext"
+      ],
+      [
+       "Transient",
+       "Tạo mới mỗi lần resolve"
+      ],
+      [
+       "IOptionsSnapshot<T>",
+       "Tính lại cấu hình mỗi request"
+      ],
+      [
+       "IOptionsMonitor<T>",
+       "CurrentValue luôn mới, dùng được trong singleton"
+      ]
+     ],
+     "explain": "**Singleton** phải thread-safe; `IOptionsSnapshot<T>` là **scoped** nên không inject vào singleton."
+    },
+    {
+     "type": "order",
+     "card": 2,
+     "q": "Sắp xếp các dòng xử lý một lô việc trong BackgroundService",
+     "items": [
+      "await using var scope = _scopeFactory.CreateAsyncScope();",
+      "var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();",
+      "await ProcessBatchAsync(db, stoppingToken);"
+     ],
+     "explain": "BackgroundService là **singleton**: tạo **scope** cho mỗi đơn vị việc rồi mới resolve `DbContext` từ scope đó."
+    },
+    {
+     "type": "build",
+     "card": 3,
+     "q": "Ghép câu lệnh đăng ký cổng Momo theo key (.NET 8)",
+     "answer": [
+      "builder.Services",
+      ".AddKeyedScoped",
+      "<IPaymentGateway,",
+      "MomoGateway>",
+      "(\"momo\")",
+      ";"
+     ],
+     "distractors": [
+      ".AddScoped",
+      "<MomoGateway,",
+      "[FromKeyedServices]"
+     ],
+     "explain": "**Keyed services** đăng ký bằng `AddKeyed…` (interface trước, implementation sau) và inject bằng `[FromKeyedServices]`."
     }
    ]
   },
@@ -342,7 +482,8 @@
       "True 0"
      ],
      "answer": 1,
-     "explain": "`Name` rỗng vi phạm `[Required]` (chuỗi rỗng bị coi là thiếu) và `Age = 200` vi phạm `[Range(1,120)]` → **2 lỗi**. Cần **`validateAllProperties: true`** thì `Range` mới được kiểm."
+     "explain": "`Name` rỗng vi phạm `[Required]` (chuỗi rỗng bị coi là thiếu) và `Age = 200` vi phạm `[Range(1,120)]` → **2 lỗi**. Cần **`validateAllProperties: true`** thì `Range` mới được kiểm.",
+     "card": 2
     },
     {
      "type": "output",
@@ -355,7 +496,8 @@
       "500 500"
      ],
      "answer": 1,
-     "explain": "Switch chọn **nhánh đầu tiên khớp** kiểu: `ArgumentNullException` kế thừa `ArgumentException` → 400; `ObjectDisposedException` kế thừa `InvalidOperationException` → 409."
+     "explain": "Switch chọn **nhánh đầu tiên khớp** kiểu: `ArgumentNullException` kế thừa `ArgumentException` → 400; `ObjectDisposedException` kế thừa `InvalidOperationException` → 409.",
+     "card": 5
     },
     {
      "type": "mcq",
@@ -367,7 +509,8 @@
       "Trả 500"
      ],
      "answer": 2,
-     "explain": "**`[ApiController]`** thêm filter tự kiểm ModelState và trả 400 với ProblemDetails liệt kê lỗi theo field."
+     "explain": "**`[ApiController]`** thêm filter tự kiểm ModelState và trả 400 với ProblemDetails liệt kê lỗi theo field.",
+     "card": 1
     },
     {
      "type": "mcq",
@@ -379,19 +522,22 @@
       "Không bind được route"
      ],
      "answer": 0,
-     "explain": "Model binding gán mọi field khớp tên. Dùng **DTO input** chỉ chứa field được phép, rồi map tường minh sang entity."
+     "explain": "Model binding gán mọi field khớp tên. Dùng **DTO input** chỉ chứa field được phép, rồi map tường minh sang entity.",
+     "card": 0
     },
     {
      "type": "tf",
      "q": "Filter MVC khác middleware ở chỗ filter biết action nào sẽ chạy và các tham số đã được bind.",
      "answer": true,
-     "explain": "Đúng. Middleware chạy ở tầng HTTP chung; filter chạy trong MVC nên có **`ActionArguments`**, attribute của action… phù hợp cho validate/audit."
+     "explain": "Đúng. Middleware chạy ở tầng HTTP chung; filter chạy trong MVC nên có **`ActionArguments`**, attribute của action… phù hợp cho validate/audit.",
+     "card": 3
     },
     {
      "type": "tf",
      "q": "Ở production nên trả stack trace trong ProblemDetails để client dễ debug.",
      "answer": false,
-     "explain": "Sai. **Stack trace** lộ cấu trúc nội bộ, là thông tin cho kẻ tấn công. Trả thông điệp chung + **`traceId`**, log chi tiết phía server."
+     "explain": "Sai. **Stack trace** lộ cấu trúc nội bộ, là thông tin cho kẻ tấn công. Trả thông điệp chung + **`traceId`**, log chi tiết phía server.",
+     "card": 5
     },
     {
      "type": "mcq",
@@ -403,7 +549,8 @@
       "Resource → Authorization → Action → Result"
      ],
      "answer": 0,
-     "explain": "**Authorization chạy đầu** để chặn sớm; Resource bọc quanh model binding; Action bọc quanh action; Exception bắt lỗi; Result bọc việc ghi kết quả."
+     "explain": "**Authorization chạy đầu** để chặn sớm; Resource bọc quanh model binding; Action bọc quanh action; Exception bắt lỗi; Result bọc việc ghi kết quả.",
+     "card": 3
     },
     {
      "type": "fill",
@@ -416,7 +563,8 @@
       "ActionResult"
      ],
      "answer": 0,
-     "explain": "**`Results<T1, T2>`** là union type cho Minimal API: OpenAPI đọc được cả 200 lẫn 404, compiler chặn trả kiểu khác."
+     "explain": "**`Results<T1, T2>`** là union type cho Minimal API: OpenAPI đọc được cả 200 lẫn 404, compiler chặn trả kiểu khác.",
+     "card": 4
     },
     {
      "type": "fill",
@@ -429,7 +577,8 @@
       "MapGroup"
      ],
      "answer": 3,
-     "explain": "**`MapGroup`** tạo route group: mọi endpoint con thừa hưởng prefix, authorization, filter. `Map` là rẽ nhánh middleware theo path, không phải endpoint routing."
+     "explain": "**`MapGroup`** tạo route group: mọi endpoint con thừa hưởng prefix, authorization, filter. `Map` là rẽ nhánh middleware theo path, không phải endpoint routing.",
+     "card": 4
     },
     {
      "type": "mcq",
@@ -441,7 +590,70 @@
       "Ném lại exception cho client"
      ],
      "answer": 1,
-     "explain": "Các handler chạy theo **thứ tự đăng ký**. `false` = không xử lý loại lỗi này; handler cuối cùng thường bắt mọi thứ và trả 500."
+     "explain": "Các handler chạy theo **thứ tự đăng ký**. `false` = không xử lý loại lỗi này; handler cuối cùng thường bắt mọi thứ và trả 500.",
+     "card": 5
+    },
+    {
+     "type": "match",
+     "card": 0,
+     "q": "Nối attribute với nguồn dữ liệu được bind",
+     "pairs": [
+      [
+       "[FromRoute]",
+       "Giá trị trong đường dẫn, như /orders/{id}"
+      ],
+      [
+       "[FromQuery]",
+       "Tham số sau dấu ? trên URL"
+      ],
+      [
+       "[FromHeader]",
+       "Header của request"
+      ],
+      [
+       "[FromBody]",
+       "JSON trong body, chỉ một tham số mỗi request"
+      ],
+      [
+       "[FromServices]",
+       "Lấy từ DI container"
+      ]
+     ],
+     "explain": "Kiểu phức tạp mặc định bind từ **body**, kiểu đơn giản từ route/query; ghi rõ nguồn khi cần."
+    },
+    {
+     "type": "order",
+     "card": 3,
+     "q": "Sắp xếp các loại filter MVC theo thứ tự chạy",
+     "items": [
+      "Authorization filter",
+      "Resource filter",
+      "Action filter",
+      "Exception filter",
+      "Result filter"
+     ],
+     "explain": "**Resource** filter chạy trước model binding (hợp cho cache); filter khác middleware vì biết **tham số đã bind**."
+    },
+    {
+     "type": "build",
+     "card": 4,
+     "q": "Ghép câu lệnh gom các endpoint đơn hàng dưới một prefix, yêu cầu đăng nhập",
+     "answer": [
+      "var",
+      "orders",
+      "=",
+      "app",
+      ".MapGroup",
+      "(\"/api/orders\")",
+      ".RequireAuthorization()",
+      ";"
+     ],
+     "distractors": [
+      ".UseWhen",
+      ".MapControllers",
+      ".Map"
+     ],
+     "explain": "**MapGroup** gom prefix và cấu hình chung như `RequireAuthorization()`, endpoint filter cho cả nhóm."
     }
    ]
   },
@@ -490,7 +702,8 @@
       "False False"
      ],
      "answer": 1,
-     "explain": "`IsAuthenticated` chỉ true khi identity có **`authenticationType`**. `id1` không truyền nên là anonymous dù có claim Name."
+     "explain": "`IsAuthenticated` chỉ true khi identity có **`authenticationType`**. `id1` không truyền nên là anonymous dù có claim Name.",
+     "card": 0
     },
     {
      "type": "output",
@@ -503,7 +716,8 @@
       "True False"
      ],
      "answer": 3,
-     "explain": "`IsInRole` so sánh với claim role theo kiểu **phân biệt hoa thường** (ordinal), nên \"Admin\" không khớp \"admin\"."
+     "explain": "`IsInRole` so sánh với claim role theo kiểu **phân biệt hoa thường** (ordinal), nên \"Admin\" không khớp \"admin\".",
+     "card": 0
     },
     {
      "type": "mcq",
@@ -515,13 +729,15 @@
       "401"
      ],
      "answer": 2,
-     "explain": "Danh tính đã xác định (authentication thành công), chỉ là không đủ quyền → **403 Forbidden**. 401 dành cho chưa xác thực hoặc token không hợp lệ."
+     "explain": "Danh tính đã xác định (authentication thành công), chỉ là không đủ quyền → **403 Forbidden**. 401 dành cho chưa xác thực hoặc token không hợp lệ.",
+     "card": 0
     },
     {
      "type": "tf",
      "q": "Payload của JWT (JWS thông thường) được mã hoá nên có thể chứa số CMND của user.",
      "answer": false,
-     "explain": "Sai. JWS chỉ được ký để chống sửa; payload chỉ là **base64url**, ai có token cũng giải mã đọc được."
+     "explain": "Sai. JWS chỉ được ký để chống sửa; payload chỉ là **base64url**, ai có token cũng giải mã đọc được.",
+     "card": 1
     },
     {
      "type": "mcq",
@@ -533,13 +749,15 @@
       "XSS đánh cắp cookie"
      ],
      "answer": 1,
-     "explain": "Kẻ chặn code không có **`code_verifier`** gốc nên server từ chối khi đổi code. Rất quan trọng cho **public client** (SPA, mobile) không giữ được secret."
+     "explain": "Kẻ chặn code không có **`code_verifier`** gốc nên server từ chối khi đổi code. Rất quan trọng cho **public client** (SPA, mobile) không giữ được secret.",
+     "card": 4
     },
     {
      "type": "tf",
      "q": "Client Credentials flow không cấp refresh token; khi access token hết hạn, service xin token mới bằng client_id/secret.",
      "answer": true,
-     "explain": "Đúng. Không có người dùng nên không cần phiên dài. Nên **cache token** tới gần hết hạn để không xin lại mỗi request."
+     "explain": "Đúng. Không có người dùng nên không cần phiên dài. Nên **cache token** tới gần hết hạn để không xin lại mỗi request.",
+     "card": 4
     },
     {
      "type": "mcq",
@@ -551,7 +769,8 @@
       "CSRF"
      ],
      "answer": 1,
-     "explain": "Insecure Direct Object Reference. Sửa bằng **resource-based authorization**: tải hoá đơn rồi kiểm tra chủ sở hữu qua `IAuthorizationService.AuthorizeAsync`."
+     "explain": "Insecure Direct Object Reference. Sửa bằng **resource-based authorization**: tải hoá đơn rồi kiểm tra chủ sở hữu qua `IAuthorizationService.AuthorizeAsync`.",
+     "card": 5
     },
     {
      "type": "fill",
@@ -564,7 +783,8 @@
       "AuthenticateAsync"
      ],
      "answer": 2,
-     "explain": "**`IAuthorizationService.AuthorizeAsync(user, resource, policy)`** truyền tài nguyên cho handler để so chủ sở hữu/vai trò."
+     "explain": "**`IAuthorizationService.AuthorizeAsync(user, resource, policy)`** truyền tài nguyên cho handler để so chủ sở hữu/vai trò.",
+     "card": 5
     },
     {
      "type": "fill",
@@ -577,7 +797,8 @@
       "HttpOnly"
      ],
      "answer": 3,
-     "explain": "**`HttpOnly`** khiến `document.cookie` không đọc được cookie, nên script độc không lấy được token. `Secure` chỉ gửi qua HTTPS; `SameSite` giảm CSRF."
+     "explain": "**`HttpOnly`** khiến `document.cookie` không đọc được cookie, nên script độc không lấy được token. `Secure` chỉ gửi qua HTTPS; `SameSite` giảm CSRF.",
+     "card": 2
     },
     {
      "type": "mcq",
@@ -589,7 +810,65 @@
       "Refresh token là JWT không lưu gì phía server"
      ],
      "answer": 0,
-     "explain": "**Rotation** + phát hiện tái sử dụng cho phép phát hiện token bị đánh cắp; **lưu hash** để lộ DB cũng không dùng được token."
+     "explain": "**Rotation** + phát hiện tái sử dụng cho phép phát hiện token bị đánh cắp; **lưu hash** để lộ DB cũng không dùng được token.",
+     "card": 2
+    },
+    {
+     "type": "match",
+     "card": 3,
+     "q": "Nối khái niệm OAuth2/OIDC với ý nghĩa",
+     "pairs": [
+      [
+       "OAuth2",
+       "Ủy quyền: cấp access token để gọi API"
+      ],
+      [
+       "OpenID Connect",
+       "Xác thực, xây trên OAuth2"
+      ],
+      [
+       "ID token",
+       "Cho client biết user là ai"
+      ],
+      [
+       "Access token",
+       "Gửi lên API để được phép gọi"
+      ],
+      [
+       "Client Credentials",
+       "Machine-to-machine, không có user"
+      ]
+     ],
+     "explain": "**ID token** dành cho client, **access token** dành cho API; đừng gửi ID token lên API."
+    },
+    {
+     "type": "order",
+     "card": 4,
+     "q": "Sắp xếp các bước Authorization Code + PKCE",
+     "items": [
+      "Client tạo code_verifier ngẫu nhiên",
+      "Gửi code_challenge = BASE64URL(SHA256(verifier)) khi xin code",
+      "Nhận authorization code qua redirect",
+      "Đổi code lấy token, gửi kèm code_verifier",
+      "Server kiểm SHA256(verifier) khớp challenge rồi cấp token"
+     ],
+     "explain": "Chỉ client giữ **code_verifier**, nên kẻ chặn được **authorization code** cũng không đổi được token."
+    },
+    {
+     "type": "build",
+     "card": 1,
+     "q": "Ghép cấu trúc ba phần của một JWT",
+     "answer": [
+      "header",
+      ".payload",
+      ".signature"
+     ],
+     "distractors": [
+      ".secret",
+      ".encryption",
+      ".password"
+     ],
+     "explain": "JWT gồm `header.payload.signature` dạng base64url; chỉ **được ký**, **không mã hoá** nên ai cũng đọc được payload."
     }
    ]
   },
@@ -638,7 +917,8 @@
       "5,6,7"
      ],
      "answer": 1,
-     "explain": "Điều kiện `x < lastId` loại bỏ 8 và mọi id lớn hơn, sắp giảm dần rồi lấy 3 phần tử: 7, 6, 5. Đây là bản chất của **`WHERE Id < @last ORDER BY Id DESC`**."
+     "explain": "Điều kiện `x < lastId` loại bỏ 8 và mọi id lớn hơn, sắp giảm dần rồi lấy 3 phần tử: 7, 6, 5. Đây là bản chất của **`WHERE Id < @last ORDER BY Id DESC`**.",
+     "card": 1
     },
     {
      "type": "output",
@@ -651,7 +931,8 @@
       "5,6,7,8"
      ],
      "answer": 1,
-     "explain": "Skip (3-1)*4 = 8 phần tử, còn 9 và 10; **Take(4)** chỉ lấy được 2 vì hết dữ liệu."
+     "explain": "Skip (3-1)*4 = 8 phần tử, còn 9 và 10; **Take(4)** chỉ lấy được 2 vì hết dữ liệu.",
+     "card": 1
     },
     {
      "type": "output",
@@ -664,7 +945,8 @@
       "201 Created / 200 (trả response cũ) / 200 (trả response cũ)"
      ],
      "answer": 1,
-     "explain": "**`HashSet.Add`** trả false khi phần tử đã có. Lần 2 cùng key k-1 trả response cũ; k-2 là key mới nên xử lý bình thường."
+     "explain": "**`HashSet.Add`** trả false khi phần tử đã có. Lần 2 cùng key k-1 trả response cũ; k-2 là key mới nên xử lý bình thường.",
+     "card": 2
     },
     {
      "type": "mcq",
@@ -676,7 +958,8 @@
       "Sửa bug trả sai status 500 thành 400 cho input sai"
      ],
      "answer": 0,
-     "explain": "Đổi tên field làm client cũ đọc không ra dữ liệu → **breaking change**. Thêm field/endpoint là thay đổi tương thích ngược."
+     "explain": "Đổi tên field làm client cũ đọc không ra dữ liệu → **breaking change**. Thêm field/endpoint là thay đổi tương thích ngược.",
+     "card": 0
     },
     {
      "type": "mcq",
@@ -688,19 +971,22 @@
       "304"
      ],
      "answer": 2,
-     "explain": "`If-Match` không khớp phiên bản hiện tại → **412**, client phải tải lại và áp thay đổi. 304 dành cho `If-None-Match` khi đọc."
+     "explain": "`If-Match` không khớp phiên bản hiện tại → **412**, client phải tải lại và áp thay đổi. 304 dành cho `If-None-Match` khi đọc.",
+     "card": 3
     },
     {
      "type": "tf",
      "q": "Kiểm tra kết nối database trong liveness probe là thực hành tốt.",
      "answer": false,
-     "explain": "Sai. DB chậm làm liveness fail, K8s restart mọi pod đồng loạt mà không sửa được DB. Đưa phụ thuộc vào **readiness**."
+     "explain": "Sai. DB chậm làm liveness fail, K8s restart mọi pod đồng loạt mà không sửa được DB. Đưa phụ thuộc vào **readiness**.",
+     "card": 5
     },
     {
      "type": "tf",
      "q": "Rate limiter tích hợp của ASP.NET Core đếm trong bộ nhớ từng instance, nên 3 instance với giới hạn 100 req/phút thực tế cho phép tới ~300 req/phút.",
      "answer": true,
-     "explain": "Đúng. Mỗi instance có **bộ đếm riêng**. Giới hạn toàn cục chính xác cần làm ở API gateway hoặc limiter dùng **Redis**."
+     "explain": "Đúng. Mỗi instance có **bộ đếm riêng**. Giới hạn toàn cục chính xác cần làm ở API gateway hoặc limiter dùng **Redis**.",
+     "card": 4
     },
     {
      "type": "fill",
@@ -713,7 +999,8 @@
       "If-Match"
      ],
      "answer": 1,
-     "explain": "Server dùng **`Idempotency-Key`** để nhận ra lần gửi lại và trả response cũ. Correlation id chỉ để truy vết log, không chống xử lý trùng."
+     "explain": "Server dùng **`Idempotency-Key`** để nhận ra lần gửi lại và trả response cũ. Correlation id chỉ để truy vết log, không chống xử lý trùng.",
+     "card": 2
     },
     {
      "type": "fill",
@@ -726,7 +1013,8 @@
       "StatusCodes.Status503ServiceUnavailable"
      ],
      "answer": 1,
-     "explain": "**429 Too Many Requests** là mã chuẩn cho rate limit. Mặc định middleware trả 503, nên thường phải cấu hình lại."
+     "explain": "**429 Too Many Requests** là mã chuẩn cho rate limit. Mặc định middleware trả 503, nên thường phải cấu hình lại.",
+     "card": 4
     },
     {
      "type": "mcq",
@@ -738,7 +1026,65 @@
       "Keyset theo `(CreatedAt, Id)` có index"
      ],
      "answer": 3,
-     "explain": "**Keyset** dùng index nhảy thẳng tới vị trí, ổn định mọi độ sâu và không trùng/sót khi dữ liệu mới chèn vào. Feed không cần nhảy trang N nên nhược điểm của keyset không ảnh hưởng."
+     "explain": "**Keyset** dùng index nhảy thẳng tới vị trí, ổn định mọi độ sâu và không trùng/sót khi dữ liệu mới chèn vào. Feed không cần nhảy trang N nên nhược điểm của keyset không ảnh hưởng.",
+     "card": 1
+    },
+    {
+     "type": "match",
+     "card": 6,
+     "q": "Nối status code với tình huống",
+     "pairs": [
+      [
+       "304 Not Modified",
+       "If-None-Match khớp, không gửi lại body"
+      ],
+      [
+       "412 Precondition Failed",
+       "If-Match không khớp phiên bản hiện tại"
+      ],
+      [
+       "429 Too Many Requests",
+       "Vượt rate limit, kèm Retry-After"
+      ],
+      [
+       "409 Conflict",
+       "Cùng Idempotency-Key đang được xử lý"
+      ],
+      [
+       "422 Unprocessable Content",
+       "Cùng Idempotency-Key nhưng body khác"
+      ]
+     ],
+     "explain": "**ETag** cho 304/412, rate limiter trả **429**, idempotency trả 409/422 khi key bị dùng sai."
+    },
+    {
+     "type": "order",
+     "card": 5,
+     "q": "Sắp xếp quá trình graceful shutdown",
+     "items": [
+      "Process nhận SIGTERM",
+      "Kestrel ngừng nhận kết nối mới",
+      "Chờ các request đang chạy hoàn tất",
+      "Gọi StopAsync, stoppingToken bị huỷ"
+     ],
+     "explain": "**Graceful shutdown** cho request đang chạy hoàn tất; trên K8s giữ `ShutdownTimeout` < **terminationGracePeriodSeconds**."
+    },
+    {
+     "type": "build",
+     "card": 0,
+     "q": "Ghép câu nguyên tắc versioning API",
+     "answer": [
+      "Chỉ tạo",
+      "version mới",
+      "khi có",
+      "breaking change"
+     ],
+     "distractors": [
+      "mỗi lần deploy",
+      "khi thêm field",
+      "khi sửa bug"
+     ],
+     "explain": "Thêm field/endpoint **không** cần version mới; chỉ **breaking change** như xoá/đổi tên field mới cần."
     }
    ]
   },
@@ -787,7 +1133,8 @@
       "0,200,400,800"
      ],
      "answer": 0,
-     "explain": "Delay = 200 × 2^i với i = 0..3 → 200, 400, 800, 1600. Thực tế còn cộng **jitter** ngẫu nhiên để các client không retry cùng lúc."
+     "explain": "Delay = 200 × 2^i với i = 0..3 → 200, 400, 800, 1600. Thực tế còn cộng **jitter** ngẫu nhiên để các client không retry cùng lúc.",
+     "card": 4
     },
     {
      "type": "output",
@@ -800,7 +1147,8 @@
       "err err X X X X X "
      ],
      "answer": 0,
-     "explain": "Lỗi đếm lại về 0 sau `ok`, nên phải tới lỗi thứ 3 **liên tiếp** (vị trí 6) mới mở. Khi Open, request cuối fail ngay (X) dù dịch vụ có thể đã ổn."
+     "explain": "Lỗi đếm lại về 0 sau `ok`, nên phải tới lỗi thứ 3 **liên tiếp** (vị trí 6) mới mở. Khi Open, request cuối fail ngay (X) dù dịch vụ có thể đã ổn.",
+     "card": 5
     },
     {
      "type": "mcq",
@@ -812,7 +1160,8 @@
       "Không khác gì nhau"
      ],
      "answer": 2,
-     "explain": "**Interpolation** tạo chuỗi phẳng ngay lập tức, mất khả năng lọc theo `OrderId` trong hệ thống log và tốn cấp phát kể cả khi log bị tắt."
+     "explain": "**Interpolation** tạo chuỗi phẳng ngay lập tức, mất khả năng lọc theo `OrderId` trong hệ thống log và tốn cấp phát kể cả khi log bị tắt.",
+     "card": 0
     },
     {
      "type": "mcq",
@@ -824,19 +1173,22 @@
       "DNS cache"
      ],
      "answer": 0,
-     "explain": "Mỗi HttpClient mới mở connection mới; dispose xong socket vẫn chiếm port vài phút ở **TIME_WAIT**. Dùng **`IHttpClientFactory`** hoặc client dùng chung."
+     "explain": "Mỗi HttpClient mới mở connection mới; dispose xong socket vẫn chiếm port vài phút ở **TIME_WAIT**. Dùng **`IHttpClientFactory`** hoặc client dùng chung.",
+     "card": 2
     },
     {
      "type": "tf",
      "q": "Dùng một `static HttpClient` duy nhất (không cấu hình gì thêm) có thể khiến app không nhận ra khi DNS của service đích đổi IP.",
      "answer": true,
-     "explain": "Đúng. Connection được giữ mãi nên không phân giải DNS lại. Đặt **`PooledConnectionLifetime`** cho `SocketsHttpHandler` hoặc dùng `IHttpClientFactory`."
+     "explain": "Đúng. Connection được giữ mãi nên không phân giải DNS lại. Đặt **`PooledConnectionLifetime`** cho `SocketsHttpHandler` hoặc dùng `IHttpClientFactory`.",
+     "card": 2
     },
     {
      "type": "tf",
      "q": "Nên retry mọi lỗi HTTP, kể cả 400 và 401, để tăng tỉ lệ thành công.",
      "answer": false,
-     "explain": "Sai. 4xx (trừ 408, 429) là lỗi phía client, gửi lại y hệt vẫn lỗi và chỉ tăng tải. Chỉ retry **lỗi tạm thời**: 5xx, 408, 429, lỗi mạng."
+     "explain": "Sai. 4xx (trừ 408, 429) là lỗi phía client, gửi lại y hệt vẫn lỗi và chỉ tăng tải. Chỉ retry **lỗi tạm thời**: 5xx, 408, 429, lỗi mạng.",
+     "card": 4
     },
     {
      "type": "mcq",
@@ -848,7 +1200,8 @@
       "Closed"
      ],
      "answer": 2,
-     "explain": "**Half-open** cho vài request thử sau BreakDuration: thành công thì đóng lại (Closed), thất bại thì mở lại (Open)."
+     "explain": "**Half-open** cho vài request thử sau BreakDuration: thành công thì đóng lại (Closed), thất bại thì mở lại (Open).",
+     "card": 5
     },
     {
      "type": "fill",
@@ -861,7 +1214,8 @@
       "LogInformation"
      ],
      "answer": 2,
-     "explain": "**`BeginScope`** gắn thuộc tính cho mọi log trong khối, kể cả qua await. Với Serilog cần **`Enrich.FromLogContext()`** để thuộc tính xuất hiện."
+     "explain": "**`BeginScope`** gắn thuộc tính cho mọi log trong khối, kể cả qua await. Với Serilog cần **`Enrich.FromLogContext()`** để thuộc tính xuất hiện.",
+     "card": 1
     },
     {
      "type": "fill",
@@ -874,7 +1228,8 @@
       "ConfigurePrimaryHttpMessageHandler"
      ],
      "answer": 2,
-     "explain": "**`AddStandardResilienceHandler`** (Microsoft.Extensions.Http.Resilience) thêm pipeline: rate limiter, total timeout, retry, circuit breaker, attempt timeout với giá trị mặc định hợp lý."
+     "explain": "**`AddStandardResilienceHandler`** (Microsoft.Extensions.Http.Resilience) thêm pipeline: rate limiter, total timeout, retry, circuit breaker, attempt timeout với giá trị mặc định hợp lý.",
+     "card": 4
     },
     {
      "type": "mcq",
@@ -886,7 +1241,69 @@
       "Làm mất log"
      ],
      "answer": 1,
-     "explain": "Factory xoay vòng handler theo **`HandlerLifetime`**, nhưng singleton giữ một instance mãi. Trong singleton hãy dùng `IHttpClientFactory.CreateClient` mỗi lần hoặc cấu hình `PooledConnectionLifetime`."
+     "explain": "Factory xoay vòng handler theo **`HandlerLifetime`**, nhưng singleton giữ một instance mãi. Trong singleton hãy dùng `IHttpClientFactory.CreateClient` mỗi lần hoặc cấu hình `PooledConnectionLifetime`.",
+     "card": 3
+    },
+    {
+     "type": "match",
+     "card": 6,
+     "q": "Nối cách dùng với hệ quả/tác dụng",
+     "pairs": [
+      [
+       "new HttpClient() mỗi request",
+       "Socket exhaustion vì socket nằm ở TIME_WAIT"
+      ],
+      [
+       "static HttpClient dùng mãi",
+       "Không phân giải lại DNS khi IP đích đổi"
+      ],
+      [
+       "IHttpClientFactory",
+       "Xoay vòng handler theo HandlerLifetime"
+      ],
+      [
+       "DelegatingHandler",
+       "Cross-cutting như gắn token, log"
+      ],
+      [
+       "BeginScope",
+       "Gắn thuộc tính chung cho mọi log trong khối"
+      ]
+     ],
+     "explain": "**IHttpClientFactory** giải quyết cả socket exhaustion lẫn **DNS cũ** nhờ xoay vòng handler."
+    },
+    {
+     "type": "order",
+     "card": 4,
+     "q": "Sắp xếp các lớp của standard resilience handler từ ngoài vào trong",
+     "items": [
+      "Rate limiter",
+      "Total timeout",
+      "Retry",
+      "Circuit breaker",
+      "Attempt timeout"
+     ],
+     "explain": "**Total timeout** bọc mọi lần thử; **attempt timeout** nằm trong cùng, giới hạn từng lần gọi."
+    },
+    {
+     "type": "build",
+     "card": 0,
+     "q": "Ghép câu lệnh log có cấu trúc bằng message template",
+     "answer": [
+      "_logger",
+      ".LogInformation",
+      "(\"Order {OrderId} paid\"",
+      ",",
+      "id",
+      ")",
+      ";"
+     ],
+     "distractors": [
+      ".WriteLine",
+      ".Log",
+      "+ id"
+     ],
+     "explain": "**Message template** giữ `OrderId` là thuộc tính có cấu trúc; không format chuỗi khi level bị tắt."
     }
    ]
   },
@@ -927,7 +1344,8 @@
       "False False"
      ],
      "answer": 0,
-     "explain": "**Singleton** `Holder` chỉ tạo một lần nên `h1.Dep` và `h2.Dep` là cùng một Dep. Transient `d1` resolve riêng là instance mới."
+     "explain": "**Singleton** `Holder` chỉ tạo một lần nên `h1.Dep` và `h2.Dep` là cùng một Dep. Transient `d1` resolve riêng là instance mới.",
+     "card": 1
     },
     {
      "type": "output",
@@ -940,7 +1358,8 @@
       "M R | API "
      ],
      "answer": 1,
-     "explain": "`UseWhen` chạy nhánh rồi nối lại pipeline chính (M, R). **`Map`** rẽ hẳn sang nhánh riêng; nhánh không có endpoint nên M và R không chạy."
+     "explain": "`UseWhen` chạy nhánh rồi nối lại pipeline chính (M, R). **`Map`** rẽ hẳn sang nhánh riêng; nhánh không có endpoint nên M và R không chạy.",
+     "card": 0
     },
     {
      "type": "mcq",
@@ -952,7 +1371,8 @@
       "Cấu hình rate limiter"
      ],
      "answer": 2,
-     "explain": "401 với token hợp lệ thường do authentication không chạy trước authorization, hoặc validate **issuer/audience**/clock sai. Hai chỗ này nằm trên đường đi của request."
+     "explain": "401 với token hợp lệ thường do authentication không chạy trước authorization, hoặc validate **issuer/audience**/clock sai. Hai chỗ này nằm trên đường đi của request.",
+     "card": 0
     },
     {
      "type": "mcq",
@@ -964,7 +1384,8 @@
       "Singleton service nhận `AppDbContext` qua constructor"
      ],
      "answer": 3,
-     "explain": "**Captive dependency**: DbContext scoped bị giữ suốt đời singleton, dùng chung giữa các request → lỗi concurrency và dữ liệu cũ. Ba lựa chọn còn lại là thực hành tốt."
+     "explain": "**Captive dependency**: DbContext scoped bị giữ suốt đời singleton, dùng chung giữa các request → lỗi concurrency và dữ liệu cũ. Ba lựa chọn còn lại là thực hành tốt.",
+     "card": 3
     },
     {
      "type": "mcq",
@@ -976,19 +1397,22 @@
       "Rollback mọi thứ không cần xem"
      ],
      "answer": 0,
-     "explain": "Quy trình xử lý sự cố: **làm rõ → giả thuyết → kiểm chứng** → sửa → phòng ngừa. Nhảy thẳng vào giải pháp dễ sửa sai chỗ."
+     "explain": "Quy trình xử lý sự cố: **làm rõ → giả thuyết → kiểm chứng** → sửa → phòng ngừa. Nhảy thẳng vào giải pháp dễ sửa sai chỗ.",
+     "card": 2
     },
     {
      "type": "tf",
      "q": "Trong hành trình request, model binding và validation diễn ra sau khi authentication/authorization middleware đã chạy.",
      "answer": true,
-     "explain": "Đúng. Authentication và Authorization là middleware **chạy trước endpoint**; binding, validation và filter thuộc giai đoạn thực thi endpoint."
+     "explain": "Đúng. Authentication và Authorization là middleware **chạy trước endpoint**; binding, validation và filter thuộc giai đoạn thực thi endpoint.",
+     "card": 0
     },
     {
      "type": "tf",
      "q": "Retry nên được cấu hình ở mọi tầng (client, gateway, service) để tăng độ tin cậy tối đa.",
      "answer": false,
-     "explain": "Sai. Retry nhiều tầng nhân số request lên theo cấp số (3×3×3 = 27), dễ đánh sập dịch vụ đang yếu. Chỉ retry ở **một tầng**, kết hợp circuit breaker."
+     "explain": "Sai. Retry nhiều tầng nhân số request lên theo cấp số (3×3×3 = 27), dễ đánh sập dịch vụ đang yếu. Chỉ retry ở **một tầng**, kết hợp circuit breaker.",
+     "card": 1
     },
     {
      "type": "fill",
@@ -1001,7 +1425,8 @@
       "Authorization"
      ],
      "answer": 2,
-     "explain": "`If-Match` gửi ETag phiên bản client đã đọc; server so với rowversion hiện tại, không khớp thì trả **412**. `If-None-Match` dùng cho cache khi GET."
+     "explain": "`If-Match` gửi ETag phiên bản client đã đọc; server so với rowversion hiện tại, không khớp thì trả **412**. `If-None-Match` dùng cho cache khi GET.",
+     "card": 4
     },
     {
      "type": "fill",
@@ -1014,7 +1439,8 @@
       "Services"
      ],
      "answer": 2,
-     "explain": "**`IServiceScope.ServiceProvider`** là provider của scope vừa tạo; resolve từ đây cho DbContext riêng, bị dispose khi scope kết thúc."
+     "explain": "**`IServiceScope.ServiceProvider`** là provider của scope vừa tạo; resolve từ đây cho DbContext riêng, bị dispose khi scope kết thúc.",
+     "card": 1
     },
     {
      "type": "mcq",
@@ -1026,7 +1452,66 @@
       "Retry với backoff + jitter"
      ],
      "answer": 1,
-     "explain": "**Keyed services** là tính năng DI để chọn implementation theo tên. Retry, circuit breaker, idempotency đều phục vụ việc gọi service khác an toàn."
+     "explain": "**Keyed services** là tính năng DI để chọn implementation theo tên. Retry, circuit breaker, idempotency đều phục vụ việc gọi service khác an toàn.",
+     "card": 1
+    },
+    {
+     "type": "match",
+     "card": 1,
+     "q": "Nối khái niệm với vấn đề nó liên quan",
+     "pairs": [
+      [
+       "Captive dependency",
+       "Service sống dài giữ service sống ngắn"
+      ],
+      [
+       "PKCE",
+       "Kẻ chặn authorization code không đổi được token"
+      ],
+      [
+       "IDOR",
+       "Đổi id trên URL là xem được dữ liệu người khác"
+      ],
+      [
+       "Idempotency-Key",
+       "Retry POST thanh toán không trừ tiền hai lần"
+      ],
+      [
+       "Circuit breaker",
+       "Fail ngay khi dịch vụ phía sau đang hỏng"
+      ]
+     ],
+     "explain": "Ba trụ cột **DI**, **bảo mật**, gọi ra ngoài an toàn đều có một lỗi điển hình cần nhận ra ngay."
+    },
+    {
+     "type": "order",
+     "card": 2,
+     "q": "Sắp xếp khung xử lý một câu tình huống sự cố",
+     "items": [
+      "Làm rõ phạm vi, từ khi nào",
+      "Đưa giả thuyết",
+      "Kiểm chứng bằng log/metric/trace",
+      "Sửa",
+      "Phòng ngừa tái diễn"
+     ],
+     "explain": "Đừng nhảy ngay vào giải pháp: **giả thuyết → kiểm chứng** trước khi sửa, rồi **phòng ngừa** bằng test, alert."
+    },
+    {
+     "type": "build",
+     "card": 0,
+     "q": "Ghép câu mô tả hành trình của một request",
+     "answer": [
+      "Request đi qua",
+      "reverse proxy,",
+      "Kestrel,",
+      "middleware",
+      "rồi tới endpoint"
+     ],
+     "distractors": [
+      "BackgroundService,",
+      "health check,"
+     ],
+     "explain": "Request đi **reverse proxy → Kestrel → middleware → endpoint**; BackgroundService chạy song song, không nằm trên đường đi."
     }
    ]
   }

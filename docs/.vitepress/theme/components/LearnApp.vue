@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { withBase } from 'vitepress'
 import type { LWeek, LDay, LQ } from '../../data/learn.data'
+import { sfx, soundOn, setSound } from '../sfx'
 import { load, save, grade, addXp, streak, autoFreeze, dueIds, dayKey, xpForLesson, starsFor, emptyState, type LearnState } from '../learn-store'
 
 const props = defineProps<{ weeks: LWeek[] }>()
@@ -24,106 +25,195 @@ const due = computed(() => dueIds(s.value).filter(id => qIndex.value.has(id)))
 const doneCount = computed(() => allDays.value.filter(isDone).length)
 const last7 = computed(() => Array.from({ length: 7 }, (_, i) => { const t = Date.now() - (6 - i) * 86400000; const k = dayKey(t); return { k, xp: s.value.days[k] || 0, frozen: s.value.frozen.includes(k), d: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][new Date(t).getDay()] } }))
 
-// ---------- phiên học ----------
-type Mode = 'path' | 'cards' | 'quiz' | 'end'
+// ---------- phiên học (xen kẽ: thẻ → câu về thẻ đó → thẻ tiếp …) ----------
+type Mode = 'path' | 'learn' | 'end' | 'fail'
 const mode = ref<Mode>('path')
 const lesson = ref<LDay | null>(null)
 const isReview = ref(false)
-const cardIdx = ref(0)
-interface Item { q: LQ; order: number[]; firstTry: boolean }
-const queue = ref<Item[]>([])
-const total = ref(0)
+const MAX_HEARTS = 5
+interface Item {
+  q: LQ; order: number[]; firstTry: boolean
+  tokens?: string[]; bank?: number[]          // order / build
+  left?: number[]; right?: number[]           // match
+}
+type Step = { kind: 'card'; idx: number } | { kind: 'q'; item: Item }
+const steps = ref<Step[]>([])
+const stepIdx = ref(0)
+const step = computed(() => steps.value[stepIdx.value])
+const item = computed(() => step.value?.kind === 'q' ? step.value.item : null)
+const cardIdx = computed(() => step.value?.kind === 'card' ? step.value.idx : -1)
+const totalQ = ref(0)
 const correctFirst = ref(0)
-const finished = ref(0)
-const picked = ref<number | null>(null)
+const doneQ = ref(0)
+const hearts = ref(MAX_HEARTS)
+const heartLost = ref(false)
+const combo = ref(0)
+const maxCombo = ref(0)
+const toast = ref('')
 const checked = ref(false)
 const lastCorrect = ref(false)
-const combo = ref(0)
-const result = ref<{ xp: number; stars: number; acc: number; streakUp: boolean; review: boolean } | null>(null)
-const item = computed(() => queue.value[0])
+const result = ref<{ xp: number; stars: number; acc: number; streakUp: boolean; review: boolean; combo: number; hearts: number } | null>(null)
 const frozeMsg = ref('')
+// trạng thái từng loại câu
+const picked = ref<number | null>(null)
+const seq = ref<number[]>([])
+const mSel = ref<{ side: 'l' | 'r'; i: number } | null>(null)
+const mDone = ref<number[]>([])
+const mBad = ref<[number, number] | null>(null)
+const mMistakes = ref(0)
 
 const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]] } return b }
+const notSorted = (n: number) => { if (n < 2) return [...Array(n).keys()]; let o; do { o = shuffle([...Array(n).keys()]) } while (o.every((v, i) => v === i)); return o }
+const GAMES = ['match', 'order', 'build']
 function makeItem(q: LQ): Item {
+  if (q.type === 'match') return { q, order: [], firstTry: true, left: notSorted(q.pairs!.length), right: notSorted(q.pairs!.length) }
+  if (q.type === 'order') return { q, order: [], firstTry: true, tokens: q.items!, bank: notSorted(q.items!.length) }
+  if (q.type === 'build') { const t = [...(q.answer as string[]), ...(q.distractors || [])]; return { q, order: [], firstTry: true, tokens: t, bank: shuffle([...t.keys()]) } }
   const n = q.type === 'tf' ? 2 : q.options!.length
   return { q, order: q.type === 'tf' ? [0, 1] : shuffle([...Array(n).keys()]), firstTry: true }
 }
 const optLabel = (it: Item, i: number) => it.q.type === 'tf' ? (i === 0 ? 'Đúng' : 'Sai') : it.q.options![i]
 const isRight = (it: Item, i: number) => it.q.type === 'tf' ? (i === 0) === it.q.answer : i === it.q.answer
-const typeLabel: Record<string, string> = { mcq: 'Chọn đáp án đúng', tf: 'Đúng hay sai?', fill: 'Điền vào chỗ trống', output: 'Đoạn code in ra gì?' }
+const typeLabel: Record<string, string> = { mcq: 'Chọn đáp án đúng', tf: 'Đúng hay sai?', fill: 'Điền vào chỗ trống', output: 'Đoạn code in ra gì?', match: 'Nối các cặp tương ứng', order: 'Sắp xếp đúng thứ tự', build: 'Ghép các mảnh thành câu đúng' }
+const NOSPACE_BEFORE = /^[.,;:)\]}>?!]|^\(|^<|^\[/
+const NOSPACE_AFTER = /[([{<.]$/
+function joinPieces(p: string[]) { return p.reduce((acc, x, i) => i === 0 ? x : acc + (NOSPACE_BEFORE.test(x) || NOSPACE_AFTER.test(p[i - 1]) ? '' : ' ') + x, '') }
+const buildAnswer = computed(() => item.value?.q.type === 'build' ? joinPieces(item.value.q.answer as string[]) : '')
 
 function top() { window.scrollTo({ top: 0 }) }
+function resetStepState() { picked.value = null; seq.value = []; mSel.value = null; mDone.value = []; mBad.value = null; mMistakes.value = 0; checked.value = false; heartLost.value = false }
+function buildSteps(d: LDay): Step[] {
+  const out: Step[] = []
+  const byCard = (i: number) => d.questions.filter(q => q.card === i)
+  const sortQ = (qs: LQ[]) => [...shuffle(qs.filter(q => !GAMES.includes(q.type))), ...qs.filter(q => GAMES.includes(q.type))]
+  d.cards.forEach((_, i) => {
+    out.push({ kind: 'card', idx: i })
+    for (const q of sortQ(byCard(i))) out.push({ kind: 'q', item: makeItem(q) })
+  })
+  const rest = d.questions.filter(q => q.card < 0 || q.card >= d.cards.length) // dữ liệu chưa gắn thẻ
+  for (const q of sortQ(rest)) out.push({ kind: 'q', item: makeItem(q) })
+  return out
+}
+function begin(st: Step[], review: boolean) {
+  steps.value = st; stepIdx.value = 0; isReview.value = review
+  totalQ.value = st.filter(x => x.kind === 'q').length
+  correctFirst.value = 0; doneQ.value = 0; combo.value = 0; maxCombo.value = 0; hearts.value = MAX_HEARTS; toast.value = ''
+  resetStepState(); mode.value = 'learn'; top()
+}
 function startLesson(d: LDay) {
   if (!unlocked(d)) return
-  lesson.value = d; isReview.value = false; cardIdx.value = 0; mode.value = d.cards.length ? 'cards' : 'quiz'
-  beginQuiz(d.questions); top()
-}
-function beginQuiz(qs: LQ[]) {
-  queue.value = qs.map(makeItem); total.value = qs.length; correctFirst.value = 0; finished.value = 0
-  picked.value = null; checked.value = false; combo.value = 0
+  lesson.value = d; begin(buildSteps(d), false)
 }
 function startReview() {
   let ids = due.value.slice(0, 10)
-  if (!ids.length) { // không có câu đến hạn: lấy câu hay sai nhất trong các chặng đã học
-    ids = Object.entries(s.value.q).filter(([id]) => qIndex.value.has(id)).sort((a, b) => b[1].wrong - a[1].wrong || a[1].box - b[1].box).slice(0, 10).map(([id]) => id)
-  }
+  if (!ids.length) ids = Object.entries(s.value.q).filter(([id]) => qIndex.value.has(id)).sort((a, b) => b[1].wrong - a[1].wrong || a[1].box - b[1].box).slice(0, 10).map(([id]) => id)
   if (!ids.length) return
-  lesson.value = null; isReview.value = true; mode.value = 'quiz'
-  beginQuiz(shuffle(ids).map(id => qIndex.value.get(id)!.q)); top()
+  lesson.value = null
+  begin(shuffle(ids).map(id => ({ kind: 'q', item: makeItem(qIndex.value.get(id)!.q) }) as Step), true)
 }
 function skipTo(d: LDay) {
   if (!confirm(`Nhảy cóc tới "${d.title}"? Các chặng trước vẫn học lại được bất cứ lúc nào.`)) return
   s.value.skip[d.key] = true; persist(); startLesson(d)
 }
 
-function pick(i: number) { if (!checked.value) picked.value = i }
+// ----- thao tác từng loại câu -----
+function pick(i: number) { if (!checked.value) { picked.value = i; sfx.tap() } }
+function addTok(i: number) { if (!checked.value && !seq.value.includes(i)) { seq.value.push(i); sfx.tap() } }
+function removeTok(k: number) { if (!checked.value) { seq.value.splice(k, 1); sfx.tap() } }
+function mClick(side: 'l' | 'r', i: number) {
+  if (checked.value || mDone.value.includes(i)) return
+  if (!mSel.value || mSel.value.side === side) { mSel.value = { side, i }; sfx.tap(); return }
+  const l = side === 'l' ? i : mSel.value.i, r = side === 'r' ? i : mSel.value.i
+  mSel.value = null
+  if (l === r) {
+    mDone.value.push(l); sfx.match()
+    if (mDone.value.length === item.value!.q.pairs!.length) setTimeout(() => settle(mMistakes.value === 0, true), 250)
+  } else {
+    mMistakes.value++; mBad.value = [l, r]; sfx.wrong(); setTimeout(() => { mBad.value = null }, 450)
+  }
+}
+const canCheck = computed(() => {
+  const it = item.value; if (!it) return false
+  if (it.q.type === 'order') return seq.value.length === it.tokens!.length
+  if (it.q.type === 'build') return seq.value.length > 0
+  if (it.q.type === 'match') return false
+  return picked.value !== null
+})
 function check() {
-  const it = item.value; if (!it || picked.value === null) return
-  checked.value = true
-  lastCorrect.value = isRight(it, picked.value)
-  grade(s.value, it.q.id, lastCorrect.value)
-  if (lastCorrect.value) { combo.value++; if (it.firstTry) correctFirst.value++ } else combo.value = 0
+  const it = item.value; if (!it || checked.value || !canCheck.value) return
+  let ok: boolean
+  if (it.q.type === 'order') ok = seq.value.every((v, k) => v === k)
+  else if (it.q.type === 'build') { const ans = it.q.answer as string[]; ok = seq.value.length === ans.length && seq.value.every((v, k) => it.tokens![v] === ans[k]) }
+  else ok = isRight(it, picked.value!)
+  settle(ok, false)
+}
+/** chốt kết quả 1 câu. matchDone: câu nối cặp đã xong (không bị hỏi lại) */
+function settle(ok: boolean, matchDone: boolean) {
+  const it = item.value!; checked.value = true; lastCorrect.value = ok
+  grade(s.value, it.q.id, ok)
+  if (ok) {
+    combo.value++; maxCombo.value = Math.max(maxCombo.value, combo.value)
+    if (it.firstTry) correctFirst.value++
+    if ([3, 5, 10, 15].includes(combo.value)) { toast.value = `${combo.value} câu đúng liên tiếp!`; sfx.combo(); setTimeout(() => { toast.value = '' }, 1600) } else sfx.correct()
+  } else {
+    combo.value = 0; sfx.wrong()
+    if (!isReview.value && !matchDone) { hearts.value--; heartLost.value = true; setTimeout(() => sfx.heart(), 200) }
+  }
+  if (matchDone) lastCorrect.value = true // nối xong rồi, coi như qua, chỉ không được điểm "đúng ngay lần đầu"
   persist()
 }
 function next() {
-  const it = queue.value.shift()!
-  if (!lastCorrect.value) { it.firstTry = false; it.order = it.q.type === 'tf' ? [0, 1] : shuffle(it.order); queue.value.push(it) } // sai thì làm lại ở cuối
-  else finished.value++
-  picked.value = null; checked.value = false
-  if (!queue.value.length) finish()
-  else nextTick(() => document.querySelector('.lq-quiz')?.scrollIntoView({ block: 'start' }))
+  const st = step.value
+  if (st?.kind === 'q') {
+    if (!lastCorrect.value) { // sai: đưa câu xuống cuối để làm lại
+      const it = st.item; it.firstTry = false
+      steps.value.push({ kind: 'q', item: { ...makeItem(it.q), firstTry: false } })
+    } else doneQ.value++
+    if (hearts.value <= 0) { mode.value = 'fail'; sfx.fail(); top(); return }
+  }
+  stepIdx.value++
+  resetStepState()
+  if (stepIdx.value >= steps.value.length) finish()
+  else top()
 }
 function finish() {
   const before = streakN.value
-  const acc = Math.round(correctFirst.value / total.value * 100)
+  const acc = totalQ.value ? Math.round(correctFirst.value / totalQ.value * 100) : 100
   let xp: number
+  const bonus = (maxCombo.value >= 5 ? 3 : 0) + (hearts.value === MAX_HEARTS ? 2 : 0)
   if (isReview.value) xp = 5 + correctFirst.value
   else {
-    xp = xpForLesson(correctFirst.value, total.value)
-    const st = starsFor(correctFirst.value, total.value)
+    xp = xpForLesson(correctFirst.value, totalQ.value) + bonus
+    const st = starsFor(correctFirst.value, totalQ.value)
     const prev = s.value.done[lesson.value!.key]
-    if (prev) xp = Math.ceil(xp / 2) // học lại: nửa XP
+    if (prev) xp = Math.ceil(xp / 2)
     s.value.done[lesson.value!.key] = { stars: Math.max(st, prev?.stars || 0), best: Math.max(acc, prev?.best || 0), at: Date.now() }
   }
-  addXp(s.value, xp); persist()
-  result.value = { xp, stars: isReview.value ? 0 : starsFor(correctFirst.value, total.value), acc, streakUp: streakN.value > before, review: isReview.value }
+  addXp(s.value, xp); persist(); sfx.finish()
+  result.value = { xp, stars: isReview.value ? 0 : starsFor(correctFirst.value, totalQ.value), acc, streakUp: streakN.value > before, review: isReview.value, combo: maxCombo.value, hearts: hearts.value }
   mode.value = 'end'; top()
 }
-function quit() { if (mode.value === 'end' || confirm('Thoát bài? Tiến độ của bài này sẽ không được lưu.')) { mode.value = 'path'; nextTick(scrollToCurrent) } }
+function quit() { if (mode.value !== 'learn' || confirm('Thoát bài? Tiến độ của chặng này sẽ không được lưu.')) { mode.value = 'path'; nextTick(scrollToCurrent) } }
 function scrollToCurrent() { document.querySelector('.node.current')?.scrollIntoView({ block: 'center', behavior: 'smooth' }) }
 function setGoal(g: number) { s.value.goal = g; persist() }
+const sound = ref(true)
+function toggleSound() { sound.value = !sound.value; setSound(sound.value); if (sound.value) sfx.correct() }
 
 function onKey(e: KeyboardEvent) {
-  if (mode.value === 'cards') { if (e.key === 'Enter' || e.key === 'ArrowRight') nextCard(); if (e.key === 'ArrowLeft' && cardIdx.value) cardIdx.value-- }
-  if (mode.value !== 'quiz' || !item.value) return
-  const n = item.value.order.length
-  if (!checked.value && /^[1-4]$/.test(e.key) && +e.key <= n) pick(item.value.order[+e.key - 1])
+  if (mode.value !== 'learn' || !step.value) return
+  if ((e.target as HTMLElement)?.tagName === 'SELECT') return
+  if (step.value.kind === 'card') { if (e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); next() } return }
+  const it = item.value!
+  if (!checked.value && ['mcq', 'tf', 'fill', 'output'].includes(it.q.type) && /^[1-4]$/.test(e.key) && +e.key <= it.order.length) pick(it.order[+e.key - 1])
+  if (!checked.value && e.key === 'Backspace' && seq.value.length) removeTok(seq.value.length - 1)
   if (e.key === 'Enter') { e.preventDefault(); checked.value ? next() : check() }
 }
-function nextCard() { if (lesson.value && cardIdx.value < lesson.value.cards.length - 1) { cardIdx.value++; top() } else { mode.value = 'quiz'; top() } }
+const progressPct = computed(() => { const t = steps.value.length; return t ? Math.round(stepIdx.value / t * 100) : 0 })
 
 onMounted(() => {
   s.value = load()
+  sound.value = soundOn()
+  if (localStorage.getItem('senior-net:debug')) (window as any).__learn = { item, isRight }
   if (autoFreeze(s.value)) { persist(); frozeMsg.value = 'Hôm qua bạn nghỉ — đã dùng 1 🧊 đá giữ chuỗi để giữ nguyên chuỗi ngày.' }
   // thưởng 1 đá mỗi 7 ngày liên tiếp (tối đa 2)
   ready.value = true
@@ -152,7 +242,6 @@ function keywords(html: string) {
   return out.slice(0, 6)
 }
 const nodeOffset = (i: number) => [0, 44, 66, 44, 0, -44, -66][i % 7]
-const pct = computed(() => total.value ? Math.round(finished.value / total.value * 100) : 0)
 const goalPct = computed(() => Math.min(100, Math.round(todayXp.value / s.value.goal * 100)))
 </script>
 
@@ -202,9 +291,10 @@ const goalPct = computed(() => Math.min(100, Math.round(todayXp.value / s.value.
       <div class="card tips">
         <p class="navtitle">Cách học</p>
         <ul>
-          <li>Mỗi chặng: đọc thẻ ngắn → 10 câu hỏi (5–10 phút).</li>
+          <li>Học xen kẽ: đọc 1 thẻ → làm ngay câu về thẻ đó → thẻ tiếp. Có nối cặp, sắp thứ tự, ghép mảnh.</li>
+          <li>Mỗi chặng có 5 tim, sai mất 1 tim; hết tim thì làm lại chặng.</li>
           <li>Câu sai được hỏi lại cuối bài và trong mục <b>Ôn tập</b>.</li>
-          <li>Phím tắt: <kbd>1</kbd>–<kbd>4</kbd> chọn đáp án, <kbd>Enter</kbd> kiểm tra / tiếp tục, <kbd>←</kbd> <kbd>→</kbd> lật thẻ.</li>
+          <li>Phím tắt: <kbd>1</kbd>–<kbd>4</kbd> chọn đáp án, <kbd>Enter</kbd> kiểm tra / tiếp tục, <kbd>Backspace</kbd> gỡ mảnh vừa ghép.</li>
         </ul>
       </div>
       </aside>
@@ -240,76 +330,118 @@ const goalPct = computed(() => Math.min(100, Math.round(todayXp.value / s.value.
       </main>
     </div>
 
-    <!-- ======== THẺ LÝ THUYẾT ======== -->
-    <div v-else-if="mode === 'cards' && lesson" class="session cards-mode" :class="'u' + lesson.week">
+    <!-- ======== PHIÊN HỌC XEN KẼ ======== -->
+    <div v-else-if="mode === 'learn' && step" class="session play" :class="'u' + (lesson?.week || item?.q.id.match(/^w(\d)/)?.[1] || 1)">
       <div class="shead">
         <button class="x" aria-label="Thoát" @click="quit">✕</button>
-        <div class="segs" aria-hidden="true">
-          <i v-for="(c, i) in lesson.cards" :key="i" :class="{ on: i <= cardIdx }" />
-          <i class="quiz" />
-        </div>
+        <div class="bar"><i :style="{ width: progressPct + '%' }" /></div>
+        <span v-if="!isReview" class="hearts" :class="{ hit: heartLost }" :title="`Còn ${hearts} tim`">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-10-9.2C.3 8.6 2.1 4.5 6 4.5c2.3 0 3.7 1.3 4.5 2.6h3C14.3 5.8 15.7 4.5 18 4.5c3.9 0 5.7 4.1 4 7.3-2.5 4.6-10 9.2-10 9.2z"/></svg>{{ hearts }}
+        </span>
+        <button class="snd" :aria-label="sound ? 'Tắt âm thanh' : 'Bật âm thanh'" @click="toggleSound">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path v-if="sound" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/><path v-else fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9l5 6M21 9l-5 6"/></svg>
+        </button>
       </div>
-      <div class="cards-grid">
-        <aside class="toc">
-          <p class="navtitle">Tuần {{ lesson.week }} · Ngày {{ lesson.day }}</p>
-          <h4>{{ lesson.title }}</h4>
-          <button v-for="(c, i) in lesson.cards" :key="i" class="tocitem" :class="{ on: i === cardIdx, seen: i < cardIdx }" @click="cardIdx = i">
-            <span class="n">{{ i + 1 }}</span><span v-html="c.title" />
-          </button>
-          <div class="tocitem quizitem"><span class="n">?</span>10 câu hỏi</div>
-        </aside>
-        <div class="cardcol">
-          <transition name="flip" mode="out-in">
-            <article :key="cardIdx" class="lcard">
-              <div class="lc-top">
-                <span class="lc-badge">{{ isSummary(lesson.cards[cardIdx].title) ? 'Nhớ nhanh' : `Thẻ ${cardIdx + 1}/${lesson.cards.length}` }}</span>
-                <span class="lc-day">Tuần {{ lesson.week }} · Ngày {{ lesson.day }}</span>
-              </div>
-              <h3 v-html="lesson.cards[cardIdx].title" />
-              <div class="vp-doc body" v-html="lesson.cards[cardIdx].body" />
-              <div v-if="keywords(lesson.cards[cardIdx].body).length" class="kw">
-                <span class="kw-l">Từ khoá cần nhớ</span>
-                <span v-for="k in keywords(lesson.cards[cardIdx].body)" :key="k" class="chip" v-html="k" />
-              </div>
-            </article>
-          </transition>
-          <div class="sfoot">
-            <button v-if="cardIdx" class="btn ghost" @click="cardIdx--">← Trước</button>
-            <button class="btn ghost skipq" @click="mode = 'quiz'; top()">Bỏ qua, làm câu hỏi</button>
-            <button class="btn primary" @click="nextCard">{{ cardIdx < lesson.cards.length - 1 ? 'Tiếp →' : 'Làm 10 câu hỏi →' }}</button>
+      <transition name="pop"><div v-if="toast" class="toast">🔥 {{ toast }}</div></transition>
+
+      <transition name="flip" mode="out-in">
+        <!-- thẻ kiến thức -->
+        <div v-if="step.kind === 'card' && lesson" :key="'c' + stepIdx" class="stage">
+          <article class="lcard">
+            <div class="lc-top">
+              <span class="lc-badge">{{ isSummary(lesson.cards[cardIdx].title) ? 'Nhớ nhanh' : 'Kiến thức mới' }}</span>
+              <span class="lc-day">Thẻ {{ cardIdx + 1 }}/{{ lesson.cards.length }}</span>
+            </div>
+            <h3 v-html="lesson.cards[cardIdx].title" />
+            <div class="vp-doc body" v-html="lesson.cards[cardIdx].body" />
+            <div v-if="keywords(lesson.cards[cardIdx].body).length" class="kw">
+              <span class="kw-l">Từ khoá cần nhớ</span>
+              <span v-for="k in keywords(lesson.cards[cardIdx].body)" :key="k" class="chip" v-html="k" />
+            </div>
+          </article>
+        </div>
+
+        <!-- câu hỏi / trò chơi -->
+        <div v-else-if="item" :key="'q' + stepIdx" class="stage" :class="{ shake: checked && !lastCorrect }">
+          <p class="kicker">{{ typeLabel[item.q.type] }}<span v-if="!item.firstTry" class="again"> · làm lại</span></p>
+          <h3 class="qtext" v-html="item.q.q" />
+          <div v-if="item.q.code" class="vp-doc code" v-html="item.q.code" />
+
+          <!-- chọn đáp án -->
+          <div v-if="['mcq', 'tf', 'fill', 'output'].includes(item.q.type)" class="opts" :class="{ tf: item.q.type === 'tf' }">
+            <button v-for="(oi, k) in item.order" :key="oi" class="opt" :data-oi="oi"
+              :class="{ sel: picked === oi, right: checked && isRight(item, oi), wrong: checked && picked === oi && !isRight(item, oi) }"
+              :disabled="checked" @click="pick(oi)">
+              <span class="k">{{ k + 1 }}</span><span v-html="optLabel(item, oi)" />
+            </button>
           </div>
-          <p v-if="lesson.week <= 7" class="hint center"><a :href="withBase(`/weeks/week-${lesson.week}-day-${lesson.day}`)" target="_blank">Đọc bài đầy đủ của ngày này ↗</a></p>
+
+          <!-- nối cặp -->
+          <div v-else-if="item.q.type === 'match'" class="match">
+            <div class="mcol">
+              <button v-for="i in item.left" :key="'l' + i" class="mt" :data-i="i"
+                :class="{ sel: mSel?.side === 'l' && mSel.i === i, done: mDone.includes(i), bad: mBad?.[0] === i }"
+                :disabled="mDone.includes(i)" @click="mClick('l', i)" v-html="item.q.pairs![i][0]" />
+            </div>
+            <div class="mcol">
+              <button v-for="i in item.right" :key="'r' + i" class="mt r" :data-i="i"
+                :class="{ sel: mSel?.side === 'r' && mSel.i === i, done: mDone.includes(i), bad: mBad?.[1] === i }"
+                :disabled="mDone.includes(i)" @click="mClick('r', i)" v-html="item.q.pairs![i][1]" />
+            </div>
+          </div>
+
+          <!-- sắp thứ tự / ghép mảnh -->
+          <div v-else class="tokens" :class="item.q.type">
+            <div class="answer-line" :class="{ empty: !seq.length, ok: checked && lastCorrect, no: checked && !lastCorrect }">
+              <template v-if="item.q.type === 'order'">
+                <button v-for="(t, k) in seq" :key="t" class="tok placed row" :disabled="checked" @click="removeTok(k)"><span class="k">{{ k + 1 }}</span><span v-html="item.tokens![t]" /></button>
+                <span v-if="!seq.length" class="ph">Chạm lần lượt các bước bên dưới theo đúng thứ tự</span>
+              </template>
+              <template v-else>
+                <button v-for="(t, k) in seq" :key="t" class="tok placed" :class="{ mono: item.q.mono }" :disabled="checked" @click="removeTok(k)">{{ item.tokens![t] }}</button>
+                <span v-if="!seq.length" class="ph">Chạm các mảnh bên dưới để ghép</span>
+              </template>
+            </div>
+            <div class="bank" :class="{ col: item.q.type === 'order' }" :data-n="item.q.type === 'build' ? (item.q.answer as string[]).length : item.tokens!.length">
+              <button v-for="t in item.bank" :key="t" class="tok" :data-t="t" :class="{ used: seq.includes(t), mono: item.q.mono, row: item.q.type === 'order' }"
+                :disabled="checked || seq.includes(t)" @click="addTok(t)">
+                <span v-if="item.q.type === 'order'" v-html="item.tokens![t]" /><template v-else>{{ item.tokens![t] }}</template>
+              </button>
+            </div>
+          </div>
+        </div>
+      </transition>
+
+      <!-- thanh dưới -->
+      <div class="feedback" :class="{ show: step.kind === 'q' && checked, ok: lastCorrect, bad: !lastCorrect }">
+        <div class="fb-in">
+          <template v-if="step.kind === 'q' && checked">
+            <p class="fb-title">
+              <template v-if="lastCorrect">{{ item?.q.type === 'match' && mMistakes ? `Xong! (nhầm ${mMistakes} lần)` : ['Chính xác!', 'Tuyệt vời!', 'Đúng rồi!', 'Xuất sắc!'][doneQ % 4] }}</template>
+              <template v-else>Chưa đúng{{ isReview ? '' : ' — mất 1 tim' }}, câu này sẽ quay lại sau</template>
+            </p>
+            <div v-if="!lastCorrect && item?.q.type === 'order'" class="fb-ans">Thứ tự đúng: <ol><li v-for="(t, k) in item.q.items" :key="k" v-html="t" /></ol></div>
+            <div v-if="!lastCorrect && item?.q.type === 'build'" class="fb-ans">Đáp án: <code>{{ buildAnswer }}</code></div>
+            <div class="vp-doc fb-ex" v-html="item?.q.explain" />
+          </template>
+          <button v-if="step.kind === 'card'" class="btn primary" @click="next">{{ stepIdx === 0 ? 'Bắt đầu' : 'Đã hiểu, tiếp tục' }}</button>
+          <button v-else-if="item?.q.type === 'match' && !checked" class="btn" disabled>Nối hết các cặp để tiếp tục</button>
+          <button v-else class="btn" :class="checked ? (lastCorrect ? 'okb' : 'badb') : 'primary'" :disabled="!checked && !canCheck" @click="checked ? next() : check()">
+            {{ checked ? 'Tiếp tục' : 'Kiểm tra' }}
+          </button>
         </div>
       </div>
     </div>
 
-    <!-- ======== CÂU HỎI ======== -->
-    <div v-else-if="mode === 'quiz' && item" class="session lq-quiz" :class="'u' + (lesson?.week || 1)">
-      <div class="shead">
-        <button class="x" aria-label="Thoát" @click="quit">✕</button>
-        <div class="bar"><i :style="{ width: pct + '%' }" /></div>
-        <span v-if="combo >= 3" class="combo">🔥 {{ combo }}</span>
-      </div>
-      <p class="kicker">{{ isReview ? 'Ôn tập' : typeLabel[item.q.type] }}<span v-if="!item.firstTry" class="again"> · làm lại câu sai</span></p>
-      <h3 class="qtext" v-html="item.q.q" />
-      <div v-if="item.q.code" class="vp-doc code" v-html="item.q.code" />
-      <div class="opts" :class="{ tf: item.q.type === 'tf' }">
-        <button v-for="(oi, k) in item.order" :key="oi" class="opt"
-          :class="{ sel: picked === oi, right: checked && isRight(item, oi), wrong: checked && picked === oi && !isRight(item, oi) }"
-          :disabled="checked" @click="pick(oi)">
-          <span class="k">{{ k + 1 }}</span><span v-html="optLabel(item, oi)" />
-        </button>
-      </div>
-      <div class="feedback" :class="{ show: checked, ok: lastCorrect, bad: !lastCorrect }">
-        <div class="fb-in">
-          <template v-if="checked">
-            <p class="fb-title">{{ lastCorrect ? ['Chính xác!', 'Tuyệt vời!', 'Đúng rồi!'][finished % 3] : 'Chưa đúng — câu này sẽ hỏi lại cuối bài' }}</p>
-            <div class="vp-doc fb-ex" v-html="item.q.explain" />
-          </template>
-          <button class="btn" :class="checked ? (lastCorrect ? 'okb' : 'badb') : 'primary'" :disabled="picked === null" @click="checked ? next() : check()">
-            {{ checked ? 'Tiếp tục' : 'Kiểm tra' }}
-          </button>
-        </div>
+    <!-- ======== HẾT TIM ======== -->
+    <div v-else-if="mode === 'fail'" class="session end">
+      <div class="big">💔</div>
+      <h2>Hết tim rồi!</h2>
+      <p class="kicker" v-if="lesson">Tuần {{ lesson.week }} · Ngày {{ lesson.day }} — {{ lesson.title }}</p>
+      <p class="note">Bạn đã trả lời sai 5 lần trong chặng này. Không sao — làm lại từ đầu, lần này bạn đã biết các bẫy rồi. Những câu sai đã được ghi vào mục <b>Ôn tập</b>.</p>
+      <div class="sfoot">
+        <button class="btn ghost" @click="mode = 'path'; nextTick(scrollToCurrent)">Về lộ trình</button>
+        <button v-if="lesson" class="btn primary" @click="startLesson(lesson!)">Làm lại chặng</button>
       </div>
     </div>
 
@@ -322,7 +454,8 @@ const goalPct = computed(() => Math.min(100, Math.round(todayXp.value / s.value.
       <div class="tiles">
         <div class="tile xp"><small>XP</small><b>+{{ result.xp }}</b></div>
         <div class="tile acc"><small>Chính xác</small><b>{{ result.acc }}%</b></div>
-        <div class="tile st"><small>Chuỗi</small><b>🔥 {{ streakN }}</b></div>
+        <div class="tile st"><small>Combo</small><b>{{ result.combo }}</b></div>
+        <div v-if="!result.review" class="tile hp"><small>Tim còn</small><b>{{ result.hearts }}/5</b></div>
       </div>
       <p v-if="result.streakUp" class="note">Chuỗi ngày tăng lên {{ streakN }}! Giữ nhịp mỗi ngày nhé.</p>
       <p v-if="todayXp >= s.goal" class="note">✅ Đã đạt mục tiêu hôm nay ({{ todayXp }}/{{ s.goal }} XP).</p>
@@ -337,7 +470,7 @@ const goalPct = computed(() => Math.min(100, Math.round(todayXp.value / s.value.
 <style scoped>
 .lq { --ok: #58a700; --okbg: #d7ffb8; --bad: #ea2b2b; --badbg: #ffdfe0; --gold: #ffc800; max-width: 640px; margin: 0 auto; padding: 8px 0 40px; }
 .lq.m-path { max-width: 1440px; }
-.lq.m-cards, .lq.m-quiz, .lq.m-end { max-width: 860px; }
+.lq.m-learn, .lq.m-end, .lq.m-fail { max-width: 860px; }
 
 /* bố cục con đường: mobile 1 cột, desktop 3 cột */
 .pathgrid { display: grid; grid-template-columns: minmax(0, 1fr); }
@@ -445,12 +578,6 @@ kbd { border: 1px solid var(--vp-c-divider); border-bottom-width: 2px; border-ra
 .kicker { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; opacity: .6; margin: 4px 0; }
 .again { color: var(--bad); }
 /* thẻ lý thuyết */
-.segs { flex: 1; display: flex; gap: 6px; }
-.segs i { flex: 1; height: 8px; border-radius: 4px; background: var(--vp-c-default-soft); transition: background .3s; }
-.segs i.on { background: var(--acc); }
-.segs i.quiz { flex: 2; opacity: .5; }
-.cards-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
-.toc { display: none; }
 /* màu nhấn: 1 màu theo tuần, dịu lại cho đỡ chói (nhất là nền tối) */
 .session { --acc: color-mix(in srgb, var(--u, #58cc02) 78%, var(--vp-c-text-1)); --acc-soft: color-mix(in srgb, var(--u, #58cc02) 12%, transparent);
   --kw-fg: #8a4b00; --kw-bg: #fff1c2; }
@@ -479,16 +606,6 @@ kbd { border: 1px solid var(--vp-c-divider); border-bottom-width: 2px; border-ra
 .chip :deep(code) { font-size: 13px; color: inherit; background: transparent; padding: 0; }
 .flip-enter-active, .flip-leave-active { transition: opacity .15s, transform .15s; }
 .flip-enter-from { opacity: 0; transform: translateX(12px); } .flip-leave-to { opacity: 0; transform: translateX(-12px); }
-.toc .navtitle { color: var(--vp-c-text-3); opacity: 1; }
-.toc h4 { margin: 0 0 14px; font-size: 18px; line-height: 1.35; font-weight: 700; }
-.tocitem { position: relative; display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; padding: 9px 12px; border-radius: 10px; font-size: 14.5px; line-height: 1.45; color: var(--vp-c-text-2); }
-.tocitem:hover { background: var(--vp-c-default-soft); }
-.tocitem .n { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--vp-c-text-3); background: var(--vp-c-default-soft); }
-.tocitem.seen .n { background: var(--acc-soft); color: var(--acc); }
-.tocitem.on { background: var(--acc-soft); color: var(--vp-c-text-1); font-weight: 600; }
-.tocitem.on::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 2px; background: var(--acc); }
-.tocitem.on .n { background: var(--acc); color: var(--vp-c-bg); }
-.quizitem { opacity: .55; cursor: default; }
 .sfoot { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
 .sfoot .btn.primary { flex: 1; max-width: 320px; }
 .qtext { font-size: 20px; line-height: 1.5; margin: 6px 0 14px; font-weight: 700; }
@@ -530,9 +647,6 @@ kbd { border: 1px solid var(--vp-c-divider); border-bottom-width: 2px; border-ra
 .tile.st { border-color: #ff9600; } .tile.st small { background: #ff9600; }
 .end .sfoot { justify-content: center; margin-top: 20px; }
 @media (min-width: 1024px) {
-  .lq.m-cards { max-width: 1160px; }
-  .cards-grid { grid-template-columns: 260px minmax(0, 1fr); }
-  .toc { display: block; position: sticky; top: calc(var(--vp-nav-height, 64px) + 16px); align-self: start; }
   .lcard { padding: 30px 36px 26px; }
   .lcard h3 { font-size: 25px; }
   .lcard .body :deep(p) { font-size: 17.5px; }
@@ -551,5 +665,57 @@ kbd { border: 1px solid var(--vp-c-divider); border-bottom-width: 2px; border-ra
   .nodewrap { width: 200px; }
   .qtext { font-size: 18px; }
   .tile { width: 31%; }
+}
+
+/* ===== phiên học xen kẽ ===== */
+.play { padding-bottom: 150px; }
+.stage { min-height: 50vh; }
+.shead .hearts { display: inline-flex; align-items: center; gap: 4px; color: #ff4b4b; font-weight: 800; font-size: 17px; }
+.shead .hearts svg { width: 24px; height: 24px; }
+.shead .hearts.hit svg { animation: hit .5s; }
+@keyframes hit { 30% { transform: scale(1.35); } 60% { transform: scale(.85); } }
+.snd { width: 34px; height: 34px; border-radius: 10px; color: var(--vp-c-text-3); display: grid; place-items: center; }
+.snd:hover { background: var(--vp-c-default-soft); color: var(--vp-c-text-1); }
+.snd svg { width: 22px; height: 22px; }
+.toast { position: fixed; top: 84px; left: 50%; transform: translateX(-50%); z-index: 50; background: #ff9600; color: #fff; font-weight: 800; padding: 10px 20px; border-radius: 999px; box-shadow: 0 6px 20px rgba(255,150,0,.35); }
+.pop-enter-active, .pop-leave-active { transition: all .25s; }
+.pop-enter-from, .pop-leave-to { opacity: 0; transform: translate(-50%, -12px) scale(.9); }
+.shake { animation: shake .4s; }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+/* nối cặp */
+.match { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 12px; margin-top: 8px; }
+.mcol { display: flex; flex-direction: column; gap: 10px; }
+.mt { min-height: 56px; padding: 10px 14px; border: 2px solid var(--vp-c-divider); border-bottom-width: 4px; border-radius: 14px; background: var(--vp-c-bg); font-size: 15.5px; font-weight: 600; line-height: 1.35; text-align: center; transition: all .12s; }
+.mt.r { font-weight: 500; text-align: left; font-size: 15px; }
+.mt:hover:not(:disabled) { background: var(--vp-c-default-soft); }
+.mt.sel { border-color: #1cb0f6; background: rgba(28,176,246,.1); color: var(--vp-c-text-1); }
+.mt.done { opacity: .35; border-color: var(--ok, #58cc02); background: transparent; transform: scale(.97); }
+.mt.bad { border-color: #ff4b4b; background: rgba(255,75,75,.1); animation: shake .35s; }
+/* sắp thứ tự / ghép mảnh */
+.tokens { margin-top: 8px; }
+.answer-line { min-height: 64px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; padding: 12px 0; border-bottom: 2px solid var(--vp-c-divider); background-image: repeating-linear-gradient(transparent 0 55px, var(--vp-c-divider) 55px 57px); }
+.order .answer-line { flex-direction: column; background: none; border: 2px dashed var(--vp-c-divider); border-radius: 14px; padding: 10px; }
+.answer-line.ok { border-color: var(--ok, #58cc02); }
+.answer-line.no { border-color: #ff4b4b; }
+.answer-line .ph { color: var(--vp-c-text-3); font-size: 14px; align-self: center; padding: 8px; }
+.bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
+.bank.col { flex-direction: column; }
+.tok { padding: 9px 14px; border: 2px solid var(--vp-c-divider); border-bottom-width: 4px; border-radius: 12px; background: var(--vp-c-bg); font-size: 16px; font-weight: 600; line-height: 1.3; transition: transform .08s; }
+.tok:hover:not(:disabled) { background: var(--vp-c-default-soft); }
+.tok:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 2px; }
+.tok.mono { font-family: var(--vp-font-family-mono); font-size: 14.5px; font-weight: 500; }
+.tok.used { color: transparent; background: var(--vp-c-default-soft); border-color: transparent; }
+.tok.used :deep(*) { visibility: hidden; }
+.tok.row { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; font-weight: 500; font-size: 15px; }
+.tok.row .k { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--acc-soft); color: var(--acc); display: grid; place-items: center; font-size: 12px; font-weight: 800; }
+.tok :deep(code) { font-size: .9em; }
+.fb-ans { font-size: 14.5px; margin: 4px 0 8px; }
+.fb-ans ol { margin: 6px 0 0; padding-left: 22px; }
+.fb-ans code { font-size: 14px; }
+.tile.hp b { color: #ff4b4b; }
+@media (max-width: 480px) {
+  .match { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mt, .mt.r { font-size: 13.5px; padding: 8px 8px; min-height: 52px; }
+  .tok { font-size: 15px; padding: 8px 11px; }
 }
 </style>
