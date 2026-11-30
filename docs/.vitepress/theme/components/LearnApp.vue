@@ -141,6 +141,16 @@ function onScroll() {
   viewUnit.value = v
 }
 function goUnit(n: number) { document.getElementById('unit-' + n)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
+const isSummary = (t: string) => /nhớ nhanh|tóm tắt/i.test(t)
+/** Lấy các cụm in đậm trong thẻ làm "từ khoá cần nhớ" (bỏ trùng, tối đa 6) */
+function keywords(html: string) {
+  const out: string[] = []
+  for (const m of html.matchAll(/<strong>(.*?)<\/strong>/g)) {
+    const k = m[1].trim()
+    if (k && k.replace(/<[^>]+>/g, '').length <= 40 && !out.some(o => o.toLowerCase() === k.toLowerCase())) out.push(k)
+  }
+  return out.slice(0, 6)
+}
 const nodeOffset = (i: number) => [0, 44, 66, 44, 0, -44, -66][i % 7]
 const pct = computed(() => total.value ? Math.round(finished.value / total.value * 100) : 0)
 const goalPct = computed(() => Math.min(100, Math.round(todayXp.value / s.value.goal * 100)))
@@ -210,12 +220,16 @@ const goalPct = computed(() => Math.min(100, Math.round(todayXp.value / s.value.
         <p v-if="!w.days.length" class="hint center">Đang soạn nội dung tuần này…</p>
         <div class="nodes">
           <div v-for="(d, i) in w.days" :key="d.key" class="nodewrap" :style="{ transform: `translateX(${nodeOffset(i)}px)` }">
-            <button class="node" :class="{ done: isDone(d), current: current === d, locked: !unlocked(d), ['u' + w.week]: true }"
+            <button class="node" :data-tag="doneCount ? 'HỌC TIẾP' : 'BẮT ĐẦU'" :class="{ done: isDone(d), current: current === d, locked: !unlocked(d), ['u' + w.week]: true }"
               :aria-label="`Ngày ${d.day}: ${d.title}`" @click="unlocked(d) ? startLesson(d) : skipTo(d)">
-              <span class="ico">{{ isDone(d) ? (s.done[d.key].stars === 3 ? '👑' : '✓') : !unlocked(d) ? '🔒' : current === d ? '★' : '▶' }}</span>
+              <svg v-if="!unlocked(d)" class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z"/></svg>
+              <svg v-else-if="isDone(d) && s.done[d.key].stars === 3" class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5z"/></svg>
+              <svg v-else-if="isDone(d)" class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+              <svg v-else-if="current === d" class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>
+              <svg v-else class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.7l-10-6.5A1 1 0 0 0 8 5.5z"/></svg>
             </button>
             <div class="nlabel">
-              <b>Ngày {{ d.day }}</b> · {{ d.title }}
+              <small class="dlabel">NGÀY {{ d.day }}</small>{{ d.title }}
               <span v-if="isDone(d)" class="stars">{{ '★'.repeat(s.done[d.key].stars) }}{{ '☆'.repeat(3 - s.done[d.key].stars) }}</span>
               <span v-else-if="!unlocked(d)" class="skip">bấm để nhảy cóc</span>
             </div>
@@ -227,26 +241,50 @@ const goalPct = computed(() => Math.min(100, Math.round(todayXp.value / s.value.
     </div>
 
     <!-- ======== THẺ LÝ THUYẾT ======== -->
-    <div v-else-if="mode === 'cards' && lesson" class="session">
+    <div v-else-if="mode === 'cards' && lesson" class="session cards-mode" :class="'u' + lesson.week">
       <div class="shead">
         <button class="x" aria-label="Thoát" @click="quit">✕</button>
-        <div class="bar"><i :style="{ width: ((cardIdx + 1) / (lesson.cards.length + 1) * 30) + '%' }" /></div>
+        <div class="segs" aria-hidden="true">
+          <i v-for="(c, i) in lesson.cards" :key="i" :class="{ on: i <= cardIdx }" />
+          <i class="quiz" />
+        </div>
       </div>
-      <p class="kicker">Tuần {{ lesson.week }} · Ngày {{ lesson.day }} — thẻ {{ cardIdx + 1 }}/{{ lesson.cards.length }}</p>
-      <div class="lcard">
-        <h3 v-html="lesson.cards[cardIdx].title" />
-        <div class="vp-doc body" v-html="lesson.cards[cardIdx].body" />
+      <div class="cards-grid">
+        <aside class="toc">
+          <p class="navtitle">Tuần {{ lesson.week }} · Ngày {{ lesson.day }}</p>
+          <h4>{{ lesson.title }}</h4>
+          <button v-for="(c, i) in lesson.cards" :key="i" class="tocitem" :class="{ on: i === cardIdx, seen: i < cardIdx }" @click="cardIdx = i">
+            <span class="n">{{ i + 1 }}</span><span v-html="c.title" />
+          </button>
+          <div class="tocitem quizitem"><span class="n">?</span>10 câu hỏi</div>
+        </aside>
+        <div class="cardcol">
+          <transition name="flip" mode="out-in">
+            <article :key="cardIdx" class="lcard">
+              <div class="lc-top">
+                <span class="lc-badge">{{ isSummary(lesson.cards[cardIdx].title) ? 'Nhớ nhanh' : `Thẻ ${cardIdx + 1}/${lesson.cards.length}` }}</span>
+                <span class="lc-day">Tuần {{ lesson.week }} · Ngày {{ lesson.day }}</span>
+              </div>
+              <h3 v-html="lesson.cards[cardIdx].title" />
+              <div class="vp-doc body" v-html="lesson.cards[cardIdx].body" />
+              <div v-if="keywords(lesson.cards[cardIdx].body).length" class="kw">
+                <span class="kw-l">Từ khoá cần nhớ</span>
+                <span v-for="k in keywords(lesson.cards[cardIdx].body)" :key="k" class="chip" v-html="k" />
+              </div>
+            </article>
+          </transition>
+          <div class="sfoot">
+            <button v-if="cardIdx" class="btn ghost" @click="cardIdx--">← Trước</button>
+            <button class="btn ghost skipq" @click="mode = 'quiz'; top()">Bỏ qua, làm câu hỏi</button>
+            <button class="btn primary" @click="nextCard">{{ cardIdx < lesson.cards.length - 1 ? 'Tiếp →' : 'Làm 10 câu hỏi →' }}</button>
+          </div>
+          <p v-if="lesson.week <= 7" class="hint center"><a :href="withBase(`/weeks/week-${lesson.week}-day-${lesson.day}`)" target="_blank">Đọc bài đầy đủ của ngày này ↗</a></p>
+        </div>
       </div>
-      <div class="sfoot">
-        <button v-if="cardIdx" class="btn ghost" @click="cardIdx--">← Trước</button>
-        <button class="btn ghost" @click="mode = 'quiz'; top()">Bỏ qua, làm câu hỏi</button>
-        <button class="btn primary" @click="nextCard">{{ cardIdx < lesson.cards.length - 1 ? 'Tiếp' : 'Làm 10 câu hỏi →' }}</button>
-      </div>
-      <p v-if="lesson.week <= 7" class="hint center"><a :href="withBase(`/weeks/week-${lesson.week}-day-${lesson.day}`)" target="_blank">📖 Đọc bài đầy đủ của ngày này</a></p>
     </div>
 
     <!-- ======== CÂU HỎI ======== -->
-    <div v-else-if="mode === 'quiz' && item" class="session lq-quiz">
+    <div v-else-if="mode === 'quiz' && item" class="session lq-quiz" :class="'u' + (lesson?.week || 1)">
       <div class="shead">
         <button class="x" aria-label="Thoát" @click="quit">✕</button>
         <div class="bar"><i :style="{ width: pct + '%' }" /></div>
@@ -319,7 +357,7 @@ const goalPct = computed(() => Math.min(100, Math.round(todayXp.value / s.value.
   .tips ul { margin: 0; padding-left: 18px; line-height: 1.7; }
   .center .unit:first-of-type { margin-top: 0; }
   .nodewrap { width: 300px; }
-  .node { width: 84px; height: 76px; font-size: 30px; }
+  .node { --sz: 84px; }
   .nlabel { font-size: 14px; }
 }
 @media (min-width: 1024px) and (max-width: 1279px) {
@@ -377,16 +415,23 @@ kbd { border: 1px solid var(--vp-c-divider); border-bottom-width: 2px; border-ra
 .u1 { --u: #58cc02; --ud: #46a302; } .u2 { --u: #1cb0f6; --ud: #1899d6; } .u3 { --u: #ce82ff; --ud: #a568cc; } .u4 { --u: #ff9600; --ud: #cc7900; }
 .u5 { --u: #ff4b4b; --ud: #ea2b2b; } .u6 { --u: #2b70c9; --ud: #1f5aa6; } .u7 { --u: #00cd9c; --ud: #00a57e; } .u8 { --u: #e5a100; --ud: #b88200; }
 .unit-head { background: var(--u); }
-.nodes { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 22px 0 6px; }
+.nodes { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 52px 0 6px; }
 .nodewrap { display: flex; flex-direction: column; align-items: center; width: 240px; }
-.node { width: 72px; height: 66px; border-radius: 50%; background: var(--u); box-shadow: 0 7px 0 var(--ud); color: #fff; font-size: 26px; font-weight: 900; display: grid; place-items: center; transition: transform .08s; }
-.node:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--ud); }
-.node.done { background: var(--gold); box-shadow: 0 7px 0 #e0a800; }
-.node.locked { background: #e5e5e5; box-shadow: 0 7px 0 #c4c4c4; color: #aaa; font-size: 22px; }
-.dark .node.locked { background: #37464f; box-shadow: 0 7px 0 #27333a; }
-.node.current { outline: 5px solid color-mix(in srgb, var(--u) 35%, transparent); outline-offset: 5px; animation: pulse 1.6s infinite; }
-@keyframes pulse { 50% { outline-offset: 9px; } }
-.nlabel { margin-top: 12px; font-size: 13px; text-align: center; line-height: 1.35; }
+.node { --sz: 72px; --face: var(--u); --edge: var(--ud); position: relative; width: var(--sz); height: var(--sz); flex: 0 0 var(--sz); padding: 0; border-radius: 50%; background: var(--face); box-shadow: 0 6px 0 var(--edge); color: #fff; display: grid; place-items: center; transition: transform .08s, box-shadow .08s; margin-bottom: 6px; }
+.node .ico { width: 44%; height: 44%; display: block; filter: drop-shadow(0 1px 0 rgba(0,0,0,.15)); }
+.node:hover { filter: brightness(1.05); }
+.node:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--edge); }
+.node.done { --face: var(--gold); --edge: #e0a800; }
+.node.locked { --face: #e5e5e5; --edge: #c4c4c4; color: #afafaf; }
+.dark .node.locked { --face: #37464f; --edge: #27333a; color: #6b7d87; }
+/* vòng sáng của chặng hiện tại: căn tâm theo mặt nút (kể cả phần bóng 6px phía dưới) */
+.node.current::before { content: ''; position: absolute; inset: -9px -9px -15px; border-radius: 50%; border: 5px solid color-mix(in srgb, var(--u) 30%, transparent); pointer-events: none; animation: ring 1.8s ease-in-out infinite; }
+@keyframes ring { 50% { transform: scale(1.06); opacity: .6; } }
+.node.current::after { content: attr(data-tag); position: absolute; top: -40px; left: 50%; transform: translateX(-50%); background: var(--vp-c-bg); color: var(--u); border: 2px solid var(--vp-c-divider); border-radius: 10px; padding: 4px 10px; font-size: 12px; font-weight: 800; letter-spacing: .5px; white-space: nowrap; animation: bob 1.6s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translate(-50%, -4px); } }
+.nlabel { margin-top: 12px; font-size: 14px; text-align: center; line-height: 1.35; font-weight: 600; }
+.nlabel .dlabel { display: block; font-size: 11px; font-weight: 800; letter-spacing: 1px; color: var(--u); }
+.locked + .nlabel { opacity: .7; }
 .stars { display: block; color: var(--gold); letter-spacing: 2px; }
 .skip { display: block; font-size: 11px; opacity: .55; }
 
@@ -397,12 +442,48 @@ kbd { border: 1px solid var(--vp-c-divider); border-bottom-width: 2px; border-ra
 .combo { font-weight: 800; color: #ff9600; }
 .kicker { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; opacity: .6; margin: 4px 0; }
 .again { color: var(--bad); }
-.lcard { border: 2px solid var(--vp-c-divider); border-bottom-width: 5px; border-radius: 18px; padding: 18px 20px; margin: 10px 0 18px; }
-.lcard h3 { margin: 0 0 8px; font-size: 21px; }
-.lcard .body :deep(p) { margin: 8px 0; line-height: 1.7; font-size: 16px; }
+/* thẻ lý thuyết */
+.segs { flex: 1; display: flex; gap: 6px; }
+.segs i { flex: 1; height: 10px; border-radius: 5px; background: var(--vp-c-bg-soft); transition: background .3s; }
+.segs i.on { background: var(--u); }
+.segs i.quiz { flex: 2; background: repeating-linear-gradient(45deg, var(--vp-c-bg-soft) 0 6px, transparent 6px 12px); }
+.cards-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.toc { display: none; }
+.lcard { position: relative; border: 2px solid var(--vp-c-divider); border-bottom-width: 5px; border-radius: 20px; padding: 0 20px 18px; margin: 6px 0 18px; overflow: hidden; background: var(--vp-c-bg); }
+.lcard::before { content: ''; display: block; height: 8px; margin: 0 -20px 14px; background: var(--u); }
+.lc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; }
+.lc-badge { color: var(--u); background: color-mix(in srgb, var(--u) 14%, transparent); padding: 3px 10px; border-radius: 999px; }
+.lc-day { opacity: .5; }
+.lcard h3 { margin: 12px 0 10px; font-size: 22px; line-height: 1.35; font-weight: 800; }
+.lcard .body :deep(p) { margin: 10px 0; line-height: 1.75; font-size: 16.5px; }
+.lcard .body :deep(ul), .lcard .body :deep(ol) { padding-left: 0; list-style: none; margin: 10px 0; }
+.lcard .body :deep(li) { position: relative; padding: 8px 12px 8px 34px; margin: 6px 0; line-height: 1.6; font-size: 16px; border-radius: 12px; background: var(--vp-c-bg-soft); }
+.lcard .body :deep(ul > li)::before { content: ''; position: absolute; left: 14px; top: 17px; width: 8px; height: 8px; border-radius: 50%; background: var(--u); }
+.lcard .body :deep(ol) { counter-reset: li; }
+.lcard .body :deep(ol > li)::before { counter-increment: li; content: counter(li); position: absolute; left: 8px; top: 9px; width: 20px; height: 20px; border-radius: 50%; background: var(--u); color: #fff; font-size: 12px; font-weight: 800; display: grid; place-items: center; }
+.lcard .body :deep(div[class*='language-']) { border-radius: 12px; margin: 12px 0 !important; }
+.lcard .body :deep(table) { font-size: 14px; }
+/* từ khoá: kiểu bút dạ quang */
+.lq :deep(.body strong), .lq :deep(.fb-ex strong), .chip { font-weight: 700; color: var(--vp-c-text-1); background: linear-gradient(transparent 55%, color-mix(in srgb, var(--hl, #ffd43b) 55%, transparent) 55%); padding: 0 2px; border-radius: 2px; }
+.dark .lq { --hl: #b8860b; }
+.lq :deep(.body :not(pre) > code), .lq :deep(.fb-ex :not(pre) > code), .lq :deep(.qtext code), .lq :deep(.opt code) { color: var(--u, #1cb0f6); background: color-mix(in srgb, var(--u, #1cb0f6) 10%, transparent); border: 1px solid color-mix(in srgb, var(--u, #1cb0f6) 25%, transparent); padding: 1px 6px; border-radius: 6px; font-size: .88em; font-weight: 600; }
+.kw { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 2px dashed var(--vp-c-divider); }
+.kw-l { font-size: 12px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; opacity: .65; margin-right: 4px; }
+.chip { background: color-mix(in srgb, var(--hl, #ffd43b) 30%, transparent); border: 1px solid color-mix(in srgb, var(--hl, #ffd43b) 70%, transparent); border-radius: 999px; padding: 3px 12px; font-size: 14px; }
+.chip :deep(code) { font-size: 13px; }
+.flip-enter-active, .flip-leave-active { transition: opacity .15s, transform .15s; }
+.flip-enter-from { opacity: 0; transform: translateX(16px); } .flip-leave-to { opacity: 0; transform: translateX(-16px); }
+.toc h4 { margin: 0 0 12px; font-size: 17px; line-height: 1.35; }
+.tocitem { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; padding: 8px 10px; border-radius: 12px; font-size: 14px; line-height: 1.4; border: 2px solid transparent; }
+.tocitem:hover { background: var(--vp-c-bg-soft); }
+.tocitem .n { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; border: 2px solid var(--vp-c-divider); }
+.tocitem.seen .n { background: var(--u); border-color: var(--u); color: #fff; }
+.tocitem.on { border-color: var(--u); background: color-mix(in srgb, var(--u) 8%, transparent); font-weight: 700; }
+.tocitem.on .n { border-color: var(--u); color: var(--u); }
+.quizitem { opacity: .55; cursor: default; }
 .sfoot { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
 .sfoot .btn.primary { flex: 1; max-width: 320px; }
-.qtext { font-size: 20px; line-height: 1.5; margin: 6px 0 14px; }
+.qtext { font-size: 20px; line-height: 1.5; margin: 6px 0 14px; font-weight: 700; }
 .code :deep(div[class*='language-']) { margin: 8px 0 16px !important; border-radius: 12px; }
 .code :deep(pre) { font-size: 14px; }
 .opts { display: grid; gap: 10px; margin-bottom: 190px; }
@@ -439,17 +520,25 @@ kbd { border: 1px solid var(--vp-c-divider); border-bottom-width: 2px; border-ra
 .tile.st { border-color: #ff9600; } .tile.st small { background: #ff9600; }
 .end .sfoot { justify-content: center; margin-top: 20px; }
 @media (min-width: 1024px) {
+  .lq.m-cards { max-width: 1160px; }
+  .cards-grid { grid-template-columns: 260px minmax(0, 1fr); }
+  .toc { display: block; position: sticky; top: calc(var(--vp-nav-height, 64px) + 16px); align-self: start; }
+  .lcard { padding: 0 32px 24px; }
+  .lcard::before { margin: 0 -32px 18px; }
+  .lcard h3 { font-size: 26px; }
+  .lcard .body :deep(p) { font-size: 17.5px; }
+  .lcard .body :deep(li) { font-size: 17px; }
   .qtext { font-size: 24px; margin-top: 24px; }
   .opt { min-height: 72px; font-size: 17px; }
   .session { padding-top: 16px; }
-  .lcard { padding: 24px 28px; }
-  .lcard .body :deep(p), .lcard .body :deep(li) { font-size: 17px; }
   .opts:not(.tf) { grid-template-columns: 1fr 1fr; }
   .fb-in { max-width: 860px; flex-direction: row; flex-wrap: wrap; align-items: center; }
   .fb-in .fb-title, .fb-in .fb-ex { flex-basis: 100%; }
   .fb-in .btn { width: auto; min-width: 200px; margin-left: auto; }
 }
 @media (max-width: 480px) {
+  .skipq { order: 3; flex-basis: 100%; }
+  .lcard h3 { font-size: 20px; }
   .nodewrap { width: 200px; }
   .qtext { font-size: 18px; }
   .tile { width: 31%; }
