@@ -19,15 +19,15 @@
     },
     {
      "title": "Đồng thời",
-     "body": "- `counter++` không nguyên tử → `Interlocked` hoặc `lock`.\n- `lock` không chứa `await`; cần khoá async → `SemaphoreSlim.WaitAsync`.\n- `ConcurrentDictionary.GetOrAdd` có thể chạy factory nhiều lần → bọc `Lazy<T>`.\n- `Channel<T>` bounded = backpressure; `Parallel.ForEachAsync` + `MaxDegreeOfParallelism` cho I/O số lượng lớn.\n- Starvation: latency cao, CPU thấp → tìm sync-over-async."
+     "body": "- `counter++` **không nguyên tử** → `Interlocked` hoặc `lock`.\n- `lock` không chứa `await`; cần khoá async → **`SemaphoreSlim.WaitAsync`**.\n- `ConcurrentDictionary.GetOrAdd` có thể chạy factory nhiều lần → bọc **`Lazy<T>`**.\n- `Channel<T>` bounded = **backpressure**; `Parallel.ForEachAsync` + `MaxDegreeOfParallelism` cho I/O số lượng lớn.\n- **Starvation**: latency cao, CPU thấp → tìm sync-over-async."
     },
     {
      "title": "LINQ & ngôn ngữ",
-     "body": "- LINQ **deferred**: chỉ chạy khi duyệt → tránh multiple enumeration.\n- `IEnumerable` = delegate trong bộ nhớ; `IQueryable` = expression tree → SQL. Đừng hạ cấp sớm.\n- NRT chỉ là phân tích tĩnh; `!` chỉ tắt cảnh báo.\n- Covariance `out T` (trả ra), contravariance `in T` (nhận vào).\n- `record` so sánh theo giá trị, có `with`."
+     "body": "- LINQ **deferred**: chỉ chạy khi duyệt → tránh multiple enumeration.\n- `IEnumerable` = delegate trong bộ nhớ; `IQueryable` = **expression tree** → SQL. Đừng hạ cấp sớm.\n- NRT chỉ là **phân tích tĩnh**; `!` chỉ tắt cảnh báo.\n- **Covariance** `out T` (trả ra), contravariance `in T` (nhận vào).\n- `record` so sánh theo giá trị, có `with`."
     },
     {
      "title": "Nhớ nhanh",
-     "body": "- Sợi chỉ nối chủ đề: ref struct ↔ Span ↔ await; boxing ↔ GC ↔ generics.\n- `.Result` ↔ deadlock ↔ starvation.\n- Reflection ↔ AOT ↔ source generator.\n- Đo trước khi tối ưu: BenchmarkDotNet + `[MemoryDiagnoser]`, `dotnet-counters`."
+     "body": "- Sợi chỉ nối chủ đề: **ref struct** ↔ Span ↔ await; boxing ↔ GC ↔ generics.\n- `.Result` ↔ **deadlock** ↔ starvation.\n- Reflection ↔ **AOT** ↔ source generator.\n- **Đo trước khi tối ưu**: BenchmarkDotNet + `[MemoryDiagnoser]`, `dotnet-counters`."
     }
    ],
    "questions": [
@@ -41,7 +41,7 @@
       "JIT đang biên dịch Tier 1"
      ],
      "answer": 1,
-     "explain": "Thread bị chặn chờ I/O nên pool phải tiêm thread mới từ từ; request xếp hàng dù CPU rảnh. Sửa bằng async all the way."
+     "explain": "Thread bị chặn chờ I/O nên pool phải tiêm thread mới từ từ; request xếp hàng dù CPU rảnh. Sửa bằng **async all the way**."
     },
     {
      "type": "mcq",
@@ -53,7 +53,7 @@
       "Key bị so sánh theo tham chiếu nên luôn khác nhau"
      ],
      "answer": 2,
-     "explain": "Comparer mặc định rơi về `ValueType.Equals(object)` → boxing + reflection. Implement `IEquatable<T>` hoặc dùng `record struct`."
+     "explain": "Comparer mặc định rơi về `ValueType.Equals(object)` → boxing + reflection. Implement **`IEquatable<T>`** hoặc dùng `record struct`."
     },
     {
      "type": "mcq",
@@ -65,7 +65,7 @@
       "Span là `ref struct` chỉ sống trên stack, mà state machine lưu biến lên heap"
      ],
      "answer": 3,
-     "explain": "Biến cục bộ sống qua `await` được đưa vào state machine (có thể trên heap). Cần dữ liệu qua await thì dùng `Memory<T>` và lấy `.Span` khi xử lý."
+     "explain": "Biến cục bộ sống qua `await` được đưa vào **state machine** (có thể trên heap). Cần dữ liệu qua await thì dùng **`Memory<T>`** và lấy `.Span` khi xử lý."
     },
     {
      "type": "mcq",
@@ -77,19 +77,19 @@
       "Tăng số Gen0 GC"
      ],
      "answer": 0,
-     "explain": "Native AOT cắt reflection động; ReadyToRun giảm JIT lúc khởi động mà vẫn giữ đủ tính năng runtime."
+     "explain": "Native AOT cắt reflection động; **ReadyToRun** giảm JIT lúc khởi động mà vẫn giữ đủ tính năng runtime."
     },
     {
      "type": "tf",
      "q": "`await` luôn chuyển phần code còn lại sang một thread khác.",
      "answer": false,
-     "explain": "Nếu task đã hoàn thành, code chạy tiếp đồng bộ (fast path). Nếu chưa, continuation chạy trên thread pool hoặc context đã capture — không có thread riêng cho việc chờ."
+     "explain": "Nếu task đã hoàn thành, code chạy tiếp đồng bộ (**fast path**). Nếu chưa, continuation chạy trên thread pool hoặc context đã capture — không có thread riêng cho việc chờ."
     },
     {
      "type": "tf",
      "q": "`ConcurrentDictionary.GetOrAdd(key, factory)` có thể gọi `factory` nhiều lần khi nhiều thread cùng thêm một key.",
      "answer": true,
-     "explain": "Chỉ một giá trị được lưu, nhưng factory có thể chạy trùng. Factory đắt hoặc có side effect thì bọc trong `Lazy<T>`."
+     "explain": "Chỉ một giá trị được lưu, nhưng factory có thể chạy trùng. Factory đắt hoặc có side effect thì bọc trong **`Lazy<T>`**."
     },
     {
      "type": "fill",
@@ -102,7 +102,7 @@
       "Lock"
      ],
      "answer": 1,
-     "explain": "`WaitAsync` chờ không chặn thread. `Wait()` chặn thread (sync-over-async); `lock` không cho `await` bên trong."
+     "explain": "**`WaitAsync`** chờ không chặn thread. `Wait()` chặn thread (sync-over-async); `lock` không cho `await` bên trong."
     },
     {
      "type": "output",
@@ -115,7 +115,7 @@
       "ABDCE"
      ],
      "answer": 3,
-     "explain": "`Work()` in B, gặp `await Task.CompletedTask` đã xong nên chạy tiếp đồng bộ in D rồi trả về task đã hoàn tất; sau đó in C và E."
+     "explain": "`Work()` in B, gặp `await Task.CompletedTask` đã xong nên **chạy tiếp đồng bộ** in D rồi trả về task đã hoàn tất; sau đó in C và E."
     },
     {
      "type": "output",
@@ -141,7 +141,7 @@
       "1"
      ],
      "answer": 2,
-     "explain": "Query chỉ chạy khi gọi `Count()`, lúc đó list đã có 4 phần tử: 2, 3, 4 thoả `x > 1` → 3."
+     "explain": "Query chỉ chạy khi gọi **`Count()`**, lúc đó list đã có 4 phần tử: 2, 3, 4 thoả `x > 1` → 3."
     }
    ]
   },
@@ -155,11 +155,11 @@
     },
     {
      "title": "DI & Options",
-     "body": "- Singleton (phải thread-safe), Scoped (một request — `DbContext`), Transient (mới mỗi lần).\n- **Captive dependency**: singleton giữ scoped → bật `ValidateScopes` + `ValidateOnBuild`.\n- `BackgroundService` là singleton → `CreateAsyncScope()` cho mỗi đơn vị việc.\n- `IOptions` (một lần), `IOptionsSnapshot` (mỗi request), `IOptionsMonitor` (realtime)."
+     "body": "- Singleton (phải thread-safe), Scoped (một request — `DbContext`), Transient (mới mỗi lần).\n- **Captive dependency**: singleton giữ scoped → bật **`ValidateScopes`** + `ValidateOnBuild`.\n- `BackgroundService` là singleton → **`CreateAsyncScope()`** cho mỗi đơn vị việc.\n- `IOptions` (một lần), `IOptionsSnapshot` (mỗi request), `IOptionsMonitor` (realtime)."
     },
     {
      "title": "API: lỗi, version, idempotency",
-     "body": "- `AddProblemDetails` + `IExceptionHandler` → `application/problem+json`, có `traceId`, không lộ stack trace.\n- Version khi **breaking change**; keyset pagination cho bảng lớn.\n- `Idempotency-Key` + unique → retry POST an toàn.\n- ETag: `If-None-Match` → 304; `If-Match` → 412 chống lost update.\n- Rate limit → 429 + `Retry-After`."
+     "body": "- `AddProblemDetails` + `IExceptionHandler` → `application/problem+json`, có `traceId`, không lộ stack trace.\n- Version khi **breaking change**; keyset pagination cho bảng lớn.\n- **`Idempotency-Key`** + unique → retry POST an toàn.\n- ETag: `If-None-Match` → 304; `If-Match` → **412** chống lost update.\n- Rate limit → **429** + `Retry-After`."
     },
     {
      "title": "Auth",
@@ -167,11 +167,11 @@
     },
     {
      "title": "Gọi ra ngoài an toàn",
-     "body": "- `new HttpClient()` mỗi lần → socket exhaustion; static mãi → DNS cũ → dùng `IHttpClientFactory` + typed client.\n- `AddStandardResilienceHandler`: rate limiter → total timeout → retry → circuit breaker → attempt timeout.\n- Retry chỉ lỗi tạm thời + thao tác idempotent, có jitter.\n- Log có cấu trúc: message template, không interpolation."
+     "body": "- `new HttpClient()` mỗi lần → **socket exhaustion**; static mãi → DNS cũ → dùng `IHttpClientFactory` + typed client.\n- **`AddStandardResilienceHandler`**: rate limiter → total timeout → retry → circuit breaker → attempt timeout.\n- Retry chỉ **lỗi tạm thời** + thao tác idempotent, có jitter.\n- Log có cấu trúc: **message template**, không interpolation."
     },
     {
      "title": "Nhớ nhanh",
-     "body": "- Thứ tự middleware: Authentication trước Authorization.\n- Scoped trong singleton = bug; kiểm bằng `ValidateScopes`.\n- ProblemDetails + traceId cho mọi lỗi.\n- 401 ≠ 403; JWT ký chứ không mã hoá.\n- `IHttpClientFactory` + resilience handler."
+     "body": "- Thứ tự middleware: **Authentication trước Authorization**.\n- Scoped trong singleton = bug; kiểm bằng **`ValidateScopes`**.\n- **ProblemDetails** + traceId cho mọi lỗi.\n- **401 ≠ 403**; JWT ký chứ không mã hoá.\n- **`IHttpClientFactory`** + resilience handler."
     }
    ],
    "questions": [
@@ -185,7 +185,7 @@
       "404"
      ],
      "answer": 1,
-     "explain": "Đã xác thực (biết là ai) nhưng không được phép → 403. 401 dành cho chưa xác thực hoặc token không hợp lệ."
+     "explain": "Đã xác thực (biết là ai) nhưng không được phép → **403**. 401 dành cho chưa xác thực hoặc token không hợp lệ."
     },
     {
      "type": "mcq",
@@ -197,7 +197,7 @@
       "Lỗi biên dịch"
      ],
      "answer": 0,
-     "explain": "`DbContext` không thread-safe, ChangeTracker phình to. Bật `ValidateScopes` để phát hiện sớm; singleton cần DB thì dùng `IServiceScopeFactory` hoặc `IDbContextFactory`."
+     "explain": "`DbContext` không thread-safe, ChangeTracker phình to. Bật **`ValidateScopes`** để phát hiện sớm; singleton cần DB thì dùng `IServiceScopeFactory` hoặc `IDbContextFactory`."
     },
     {
      "type": "mcq",
@@ -209,7 +209,7 @@
       "Tăng timeout phía client"
      ],
      "answer": 2,
-     "explain": "Server nhận cùng key thì trả lại kết quả cũ thay vì tạo giao dịch mới. Unique constraint là chốt chặn khi hai request trùng đến cùng lúc."
+     "explain": "Server nhận **cùng key** thì trả lại kết quả cũ thay vì tạo giao dịch mới. **Unique constraint** là chốt chặn khi hai request trùng đến cùng lúc."
     },
     {
      "type": "mcq",
@@ -221,7 +221,7 @@
       "Monitor là singleton, nhận thay đổi realtime (`OnChange`); Snapshot là scoped, đọc lại mỗi request"
      ],
      "answer": 3,
-     "explain": "Không inject được `IOptionsSnapshot` vào singleton vì nó là scoped; singleton cần cấu hình thay đổi thì dùng `IOptionsMonitor`."
+     "explain": "Không inject được `IOptionsSnapshot` vào singleton vì nó là scoped; singleton cần cấu hình thay đổi thì dùng **`IOptionsMonitor`**."
     },
     {
      "type": "mcq",
@@ -233,19 +233,19 @@
       "429 Too Many Requests"
      ],
      "answer": 0,
-     "explain": "`If-Match` dùng để chống lost update: ETag không khớp → 412. `If-None-Match` với GET mới trả 304."
+     "explain": "`If-Match` dùng để chống lost update: ETag không khớp → **412**. `If-None-Match` với GET mới trả 304."
     },
     {
      "type": "tf",
      "q": "Payload của JWT được mã hoá nên có thể đặt dữ liệu nhạy cảm vào claims.",
      "answer": false,
-     "explain": "JWT chuẩn (JWS) chỉ được ký và base64url-encode; ai cũng giải được payload. Chữ ký chỉ chống sửa đổi, không giữ bí mật."
+     "explain": "JWT chuẩn (JWS) chỉ được ký và **base64url-encode**; ai cũng giải được payload. Chữ ký chỉ chống sửa đổi, không giữ bí mật."
     },
     {
      "type": "tf",
      "q": "Exception không được bắt trong `BackgroundService.ExecuteAsync` mặc định sẽ dừng cả host từ .NET 6.",
      "answer": true,
-     "explain": "`BackgroundServiceExceptionBehavior` mặc định là `StopHost`. Hãy bắt exception trong vòng lặp, log và tiếp tục hoặc backoff."
+     "explain": "`BackgroundServiceExceptionBehavior` mặc định là **`StopHost`**. Hãy bắt exception trong vòng lặp, log và tiếp tục hoặc backoff."
     },
     {
      "type": "fill",
@@ -258,7 +258,7 @@
       "CheckLifetimes"
      ],
      "answer": 2,
-     "explain": "`ValidateScopes` ném lỗi khi resolve scoped từ root hoặc singleton phụ thuộc scoped; `ValidateOnBuild` kiểm mọi đăng ký lúc `Build()`."
+     "explain": "**`ValidateScopes`** ném lỗi khi resolve scoped từ root hoặc singleton phụ thuộc scoped; **`ValidateOnBuild`** kiểm mọi đăng ký lúc `Build()`."
     },
     {
      "type": "output",
@@ -271,7 +271,7 @@
       "A> B> <B <A"
      ],
      "answer": 3,
-     "explain": "B short-circuit nên endpoint E không chạy; response quay ngược qua B rồi A. Đây là cách auth hay rate limiter chặn request sớm."
+     "explain": "B **short-circuit** nên endpoint E không chạy; response quay ngược qua B rồi A. Đây là cách auth hay rate limiter chặn request sớm."
     },
     {
      "type": "output",
@@ -284,7 +284,7 @@
       "False True"
      ],
      "answer": 1,
-     "explain": "Scoped: cùng scope trả cùng instance → True. Transient: mỗi lần resolve tạo mới → False."
+     "explain": "Scoped: **cùng scope** trả cùng instance → True. Transient: mỗi lần resolve tạo mới → False."
     }
    ]
   },
@@ -306,7 +306,7 @@
     },
     {
      "title": "Thiết kế & migration",
-     "body": "- Chuẩn hoá 3NF mặc định; phi chuẩn hoá có đo đạc.\n- Soft delete: query filter + interceptor + **filtered unique index**.\n- Zero-downtime: **expand → dual write → backfill → switch read → contract**.\n- Migration production: script idempotent/bundle trong pipeline, không `Migrate()` lúc startup.\n- Dapper cho đọc phức tạp/nhanh, EF cho ghi."
+     "body": "- Chuẩn hoá **3NF** mặc định; phi chuẩn hoá có đo đạc.\n- Soft delete: query filter + interceptor + **filtered unique index**.\n- **Zero-downtime**: expand → dual write → backfill → switch read → contract.\n- Migration production: script idempotent/bundle trong pipeline, không `Migrate()` lúc startup.\n- **Dapper** cho đọc phức tạp/nhanh, EF cho ghi."
     },
     {
      "title": "Cache",
@@ -314,7 +314,7 @@
     },
     {
      "title": "Nhớ nhanh",
-     "body": "- Đo bằng số: số query, logical reads, p95.\n- Projection + `AsNoTracking` cho đọc.\n- Covering index đúng thứ tự cột, SARGable.\n- RCSI cho OLTP; outbox thay 2PC.\n- Cache-aside + TTL + xoá key khi ghi."
+     "body": "- Đo bằng số: số query, **logical reads**, p95.\n- Projection + **`AsNoTracking`** cho đọc.\n- Covering index đúng thứ tự cột, **SARGable**.\n- **RCSI** cho OLTP; outbox thay 2PC.\n- **Cache-aside** + TTL + xoá key khi ghi."
     }
    ],
    "questions": [
@@ -328,7 +328,7 @@
       "N+1 → projection `Select` DTO hoặc `Include`, tắt lazy loading"
      ],
      "answer": 3,
-     "explain": "1 query danh sách + N query con là dấu hiệu N+1, thường do lazy loading hoặc truy cập navigation trong vòng lặp."
+     "explain": "1 query danh sách + N query con là dấu hiệu **N+1**, thường do lazy loading hoặc truy cập navigation trong vòng lặp."
     },
     {
      "type": "mcq",
@@ -340,7 +340,7 @@
       "Thêm `OPTION (RECOMPILE)`"
      ],
      "answer": 1,
-     "explain": "Bọc hàm lên cột làm điều kiện không SARGable. Viết thành khoảng trên chính cột thì optimizer seek được index."
+     "explain": "Bọc hàm lên cột làm điều kiện không **SARGable**. Viết thành khoảng trên chính cột thì optimizer seek được index."
     },
     {
      "type": "mcq",
@@ -352,7 +352,7 @@
       "EF Core bị lỗi"
      ],
      "answer": 0,
-     "explain": "Plan được biên dịch theo giá trị tham số đầu tiên; với phân bố dữ liệu lệch, plan đó tệ cho giá trị khác. Kiểm bằng Query Store, xử lý bằng RECOMPILE/OPTIMIZE FOR hoặc cập nhật statistics."
+     "explain": "Plan được biên dịch theo **giá trị tham số đầu tiên**; với phân bố dữ liệu lệch, plan đó tệ cho giá trị khác. Kiểm bằng Query Store, xử lý bằng RECOMPILE/OPTIMIZE FOR hoặc cập nhật statistics."
     },
     {
      "type": "mcq",
@@ -364,7 +364,7 @@
       "Xoá toàn bộ cache"
      ],
      "answer": 2,
-     "explain": "Xoá key sau commit để lần đọc sau nạp giá trị mới. Ghi cache trước DB dễ để lại dữ liệu sai nếu transaction rollback."
+     "explain": "**Xoá key sau commit** để lần đọc sau nạp giá trị mới. Ghi cache trước DB dễ để lại dữ liệu sai nếu transaction rollback."
     },
     {
      "type": "mcq",
@@ -376,19 +376,19 @@
       "Tăng timeout"
      ],
      "answer": 0,
-     "explain": "EF thêm `WHERE RowVersion = @original` vào UPDATE; 0 dòng bị ảnh hưởng → `DbUpdateConcurrencyException` → trả 409/412."
+     "explain": "EF thêm `WHERE RowVersion = @original` vào UPDATE; 0 dòng bị ảnh hưởng → **`DbUpdateConcurrencyException`** → trả 409/412."
     },
     {
      "type": "tf",
      "q": "`ExecuteUpdate`/`ExecuteDelete` chạy ngay xuống DB và bỏ qua ChangeTracker cùng `SaveChangesInterceptor`.",
      "answer": true,
-     "explain": "Vì vậy soft delete hay audit cài trong interceptor sẽ không áp dụng; phải tự xử lý điều kiện và cột audit."
+     "explain": "Vì vậy soft delete hay audit cài trong **interceptor** sẽ không áp dụng; phải tự xử lý điều kiện và cột audit."
     },
     {
      "type": "tf",
      "q": "`WITH (NOLOCK)` chỉ có rủi ro đọc dữ liệu chưa commit, ngoài ra kết quả luôn đầy đủ.",
      "answer": false,
-     "explain": "NOLOCK còn có thể đọc trùng hoặc bỏ sót dòng khi trang dữ liệu bị split. Muốn đọc không chặn ghi thì dùng RCSI."
+     "explain": "NOLOCK còn có thể đọc trùng hoặc bỏ sót dòng khi trang dữ liệu bị split. Muốn đọc không chặn ghi thì dùng **RCSI**."
     },
     {
      "type": "fill",
@@ -401,7 +401,7 @@
       "AsTracking"
      ],
      "answer": 2,
-     "explain": "`AsNoTracking` bỏ snapshot và identity map, giảm bộ nhớ và CPU. Projection sang DTO cũng tự không track."
+     "explain": "**`AsNoTracking`** bỏ snapshot và identity map, giảm bộ nhớ và CPU. Projection sang DTO cũng tự không track."
     },
     {
      "type": "output",
@@ -414,7 +414,7 @@
       "5"
      ],
      "answer": 1,
-     "explain": "Get(1) và Get(2) miss → 2; Get(1) hit; xoá key 1 → Get(1) miss → 3; Get(2) hit. Tổng 3 lần."
+     "explain": "Get(1) và Get(2) miss → 2; Get(1) hit; xoá key 1 → Get(1) miss → 3; Get(2) hit. **Tổng 3 lần**."
     },
     {
      "type": "output",
@@ -427,7 +427,7 @@
       "8,2"
      ],
      "answer": 3,
-     "explain": "Điều kiện lấy dòng sau (2,3): (2,8) và (3,2). Keyset không phải đếm bỏ qua như OFFSET nên nhanh đều ở mọi trang."
+     "explain": "Điều kiện lấy dòng sau (2,3): (2,8) và (3,2). **Keyset** không phải đếm bỏ qua như OFFSET nên nhanh đều ở mọi trang."
     }
    ]
   },
@@ -441,7 +441,7 @@
     },
     {
      "title": "Design pattern trong .NET",
-     "body": "- **Decorator** thêm hành vi (cache, log quanh repository).\n- **Chain of Responsibility** = middleware, `DelegatingHandler`.\n- **Strategy** thay thuật toán lúc chạy (keyed services).\n- **Mediator** = request/handler + pipeline behavior — không bắt buộc MediatR.\n- **Adapter** đổi interface; **Facade** đơn giản hoá nhiều subsystem.\n\nGọi tên pattern **sau** khi mô tả vấn đề."
+     "body": "- **Decorator** thêm hành vi (cache, log quanh repository).\n- **Chain of Responsibility** = middleware, `DelegatingHandler`.\n- Strategy thay thuật toán lúc chạy (keyed services).\n- Mediator = request/handler + pipeline behavior — không bắt buộc MediatR.\n- **Adapter** đổi interface; **Facade** đơn giản hoá nhiều subsystem.\n\nGọi tên pattern **sau** khi mô tả vấn đề."
     },
     {
      "title": "Clean Architecture",
@@ -457,7 +457,7 @@
     },
     {
      "title": "Nhớ nhanh",
-     "body": "- Mỗi lựa chọn kèm đánh đổi và điều kiện xem xét lại.\n- Dependency rule hướng vào trong.\n- Aggregate nhỏ, sửa một aggregate mỗi transaction.\n- Validation đầu vào ở pipeline (400); invariant trong domain (409/422).\n- Monolith first."
+     "body": "- Mỗi lựa chọn kèm **đánh đổi** và điều kiện xem xét lại.\n- Dependency rule **hướng vào trong**.\n- **Aggregate nhỏ**, sửa một aggregate mỗi transaction.\n- Validation đầu vào ở pipeline **(400)**; invariant trong domain (409/422).\n- **Monolith first**."
     }
    ],
    "questions": [
@@ -471,7 +471,7 @@
       "LSP → Adapter"
      ],
      "answer": 2,
-     "explain": "Thêm hành vi mới bằng class mới thay vì sửa code cũ. Chỉ áp dụng ở điểm biến đổi thật, tránh over-engineering."
+     "explain": "Thêm hành vi mới bằng **class mới** thay vì sửa code cũ. Chỉ áp dụng ở điểm biến đổi thật, tránh over-engineering."
     },
     {
      "type": "mcq",
@@ -483,7 +483,7 @@
       "Application (port do tầng cao sở hữu), cài đặt ở Infrastructure"
      ],
      "answer": 3,
-     "explain": "Dependency Inversion: tầng cao định nghĩa abstraction mình cần; Infrastructure cài đặt và được nối ở composition root."
+     "explain": "**Dependency Inversion**: tầng cao định nghĩa abstraction mình cần; Infrastructure cài đặt và được nối ở composition root."
     },
     {
      "type": "mcq",
@@ -495,7 +495,7 @@
       "Cho `Order` giữ tham chiếu trực tiếp và sửa `Inventory`"
      ],
      "answer": 1,
-     "explain": "Mỗi transaction một aggregate giữ ranh giới nhất quán nhỏ; aggregate khác cập nhật qua event. Nếu nghiệp vụ thật sự cần nhất quán tức thì, xem lại ranh giới."
+     "explain": "**Mỗi transaction một aggregate** giữ ranh giới nhất quán nhỏ; aggregate khác cập nhật qua event. Nếu nghiệp vụ thật sự cần nhất quán tức thì, xem lại ranh giới."
     },
     {
      "type": "mcq",
@@ -507,7 +507,7 @@
       "Một monolith không phân module"
      ],
      "answer": 0,
-     "explain": "Microservices có chi phí mạng, nhất quán, vận hành, versioning. Modular monolith giữ ranh giới rõ, tách dần được bằng Strangler Fig."
+     "explain": "Microservices có chi phí mạng, nhất quán, vận hành, versioning. **Modular monolith** giữ ranh giới rõ, tách dần được bằng Strangler Fig."
     },
     {
      "type": "mcq",
@@ -519,19 +519,19 @@
       "Số lượng > 0 ở validation đầu vào; trạng thái đơn là invariant trong aggregate"
      ],
      "answer": 3,
-     "explain": "Validation đầu vào (400) kiểm hình dạng dữ liệu; invariant cần trạng thái domain nên nằm trong method của aggregate (409/422)."
+     "explain": "Validation đầu vào (400) kiểm hình dạng dữ liệu; **invariant** cần trạng thái domain nên nằm trong method của aggregate (409/422)."
     },
     {
      "type": "tf",
      "q": "CQRS bắt buộc phải có hai database riêng cho đọc và ghi.",
      "answer": false,
-     "explain": "Mức đơn giản nhất chỉ tách code path đọc/ghi trên cùng DB. Read DB riêng và event sourcing là các mức cao hơn, chỉ dùng khi có lý do."
+     "explain": "Mức đơn giản nhất chỉ tách code path đọc/ghi trên **cùng DB**. Read DB riêng và event sourcing là các mức cao hơn, chỉ dùng khi có lý do."
     },
     {
      "type": "tf",
      "q": "Distributed monolith — các service phải deploy cùng nhau và gọi đồng bộ chằng chịt — mang nhược điểm của cả monolith lẫn microservices.",
      "answer": true,
-     "explain": "Không deploy độc lập được nhưng vẫn chịu chi phí mạng và vận hành phân tán. Dấu hiệu: DB dùng chung, chuỗi gọi đồng bộ dài."
+     "explain": "**Không deploy độc lập** được nhưng vẫn chịu chi phí mạng và vận hành phân tán. Dấu hiệu: DB dùng chung, chuỗi gọi đồng bộ dài."
     },
     {
      "type": "fill",
@@ -544,7 +544,7 @@
       "enum"
      ],
      "answer": 2,
-     "explain": "`record` (positional) sinh `Equals` theo giá trị và property `init`, hỗ trợ `with` — khớp đặc điểm Value Object."
+     "explain": "**`record`** (positional) sinh `Equals` theo giá trị và property `init`, hỗ trợ `with` — khớp đặc điểm Value Object."
     },
     {
      "type": "output",
@@ -557,7 +557,7 @@
       "True False 200 200"
      ],
      "answer": 0,
-     "explain": "`==` của record so theo giá trị → True; hai object khác nhau → ReferenceEquals False. `with` tạo bản mới, `a` vẫn 100."
+     "explain": "`==` của record **so theo giá trị** → True; hai object khác nhau → ReferenceEquals False. `with` tạo bản mới, `a` vẫn 100."
     },
     {
      "type": "output",
@@ -570,7 +570,7 @@
       "log(sql)"
      ],
      "answer": 1,
-     "explain": "Lớp ngoài cùng là `Logging`, bọc `Caching`, bọc `SqlRepo`. Thứ tự đăng ký decorator quyết định thứ tự chạy."
+     "explain": "Lớp ngoài cùng là `Logging`, bọc `Caching`, bọc `SqlRepo`. **Thứ tự đăng ký** decorator quyết định thứ tự chạy."
     }
    ]
   },
@@ -600,7 +600,7 @@
     },
     {
      "title": "Nhớ nhanh",
-     "body": "- Thiết kế cho mất, trùng, chậm, đảo thứ tự.\n- Ghi DB + gửi message → outbox; nhận → idempotent/inbox.\n- Nhiều service một nghiệp vụ → saga, không 2PC.\n- Gọi đồng bộ → timeout + retry jitter + breaker + bulkhead.\n- POST → Idempotency-Key."
+     "body": "- Thiết kế cho **mất, trùng, chậm**, đảo thứ tự.\n- Ghi DB + gửi message → **outbox**; nhận → idempotent/inbox.\n- Nhiều service một nghiệp vụ → **saga**, không 2PC.\n- Gọi đồng bộ → timeout + retry jitter + breaker + **bulkhead**.\n- POST → **Idempotency-Key**."
     }
    ],
    "questions": [
@@ -614,7 +614,7 @@
       "Dùng `TransactionScope` bao cả DB và broker"
      ],
      "answer": 0,
-     "explain": "Đây là lỗi dual write. Outbox đảm bảo event và dữ liệu cùng commit hoặc cùng rollback; relay cho at-least-once nên consumer phải idempotent."
+     "explain": "Đây là lỗi **dual write**. **Outbox** đảm bảo event và dữ liệu cùng commit hoặc cùng rollback; relay cho at-least-once nên consumer phải idempotent."
     },
     {
      "type": "mcq",
@@ -626,7 +626,7 @@
       "Không cần đảm bảo nếu dùng Kafka"
      ],
      "answer": 1,
-     "explain": "Broker có thể giao lại message (ack mất, rebalance). Consumer idempotent (inbox, unique key, UPDATE có điều kiện) biến trùng lặp thành vô hại."
+     "explain": "Broker có thể giao lại message (ack mất, rebalance). **Consumer idempotent** (inbox, unique key, UPDATE có điều kiện) biến trùng lặp thành vô hại."
     },
     {
      "type": "mcq",
@@ -638,7 +638,7 @@
       "Trong một partition"
      ],
      "answer": 3,
-     "explain": "Muốn các sự kiện của một đơn hàng theo thứ tự thì dùng `OrderId` làm key để chúng vào cùng partition."
+     "explain": "Muốn các sự kiện của một đơn hàng theo thứ tự thì dùng **`OrderId`** làm key để chúng vào cùng partition."
     },
     {
      "type": "mcq",
@@ -650,7 +650,7 @@
       "Retry thanh toán vô hạn"
      ],
      "answer": 2,
-     "explain": "Saga không có rollback chung; mỗi bước đã commit cần một hành động bù nghiệp vụ, idempotent và retry được."
+     "explain": "Saga không có rollback chung; mỗi bước đã commit cần một **hành động bù** nghiệp vụ, idempotent và retry được."
     },
     {
      "type": "mcq",
@@ -662,19 +662,19 @@
       "Cache stampede → HybridCache"
      ],
      "answer": 0,
-     "explain": "3 tầng × 3 lần retry có thể nhân tải lên 27 lần đúng lúc dependency yếu nhất. Breaker giúp fail nhanh để dependency hồi phục."
+     "explain": "3 tầng × 3 lần retry có thể nhân tải lên **27 lần** đúng lúc dependency yếu nhất. Breaker giúp fail nhanh để dependency hồi phục."
     },
     {
      "type": "tf",
      "q": "Thêm trường bắt buộc vào request của một API public là thay đổi tương thích ngược.",
      "answer": false,
-     "explain": "Client cũ không gửi trường đó sẽ bị từ chối → breaking change. Thay đổi an toàn là thêm trường tuỳ chọn hoặc endpoint mới."
+     "explain": "Client cũ không gửi trường đó sẽ bị từ chối → **breaking change**. Thay đổi an toàn là thêm trường tuỳ chọn hoặc endpoint mới."
     },
     {
      "type": "tf",
      "q": "Compensation trong saga nên là một hành động nghiệp vụ mới (vd Refund) chứ không phải xoá dữ liệu như chưa từng xảy ra.",
      "answer": true,
-     "explain": "Bước trước đã commit và có thể đã có hệ quả bên ngoài; bù bằng nghiệp vụ mới để lại dấu vết kiểm toán."
+     "explain": "Bước trước đã commit và có thể đã có hệ quả bên ngoài; bù bằng **nghiệp vụ mới** để lại dấu vết kiểm toán."
     },
     {
      "type": "fill",
@@ -687,7 +687,7 @@
       "ex"
      ],
      "answer": 3,
-     "explain": "Filter `when` kiểm chính exception `ex` có phải vi phạm unique key trên `MessageId` không. Nếu có, message đã xử lý → bỏ qua; unique key là chốt chặn khi hai bản trùng chạy song song."
+     "explain": "Filter `when` kiểm chính exception `ex` có phải vi phạm **unique key** trên `MessageId` không. Nếu có, message đã xử lý → bỏ qua; unique key là chốt chặn khi hai bản trùng chạy song song."
     },
     {
      "type": "output",
@@ -700,7 +700,7 @@
       "200"
      ],
      "answer": 1,
-     "explain": "Message `a` giao lại lần hai bị bỏ qua vì `Add` trả false. Không có kiểm tra này, số dư sẽ thành 250."
+     "explain": "Message `a` giao lại lần hai bị **bỏ qua** vì `Add` trả false. Không có kiểm tra này, số dư sẽ thành 250."
     },
     {
      "type": "output",
@@ -713,7 +713,7 @@
       "200,200,200,200"
      ],
      "answer": 2,
-     "explain": "200 × 2^attempt với attempt 0..3. Thực tế cần thêm jitter để các client không retry cùng lúc."
+     "explain": "200 × 2^attempt với attempt 0..3. Thực tế cần thêm **jitter** để các client không retry cùng lúc."
     }
    ]
   },
@@ -723,7 +723,7 @@
    "cards": [
     {
      "title": "Khung 6 bước",
-     "body": "Yêu cầu → ước lượng → API + data → sơ đồ tổng thể → đi sâu → tổng kết.\n\n- Nói giả định thành tiếng; bắt đầu đơn giản, mở rộng theo con số.\n- 1 ngày ≈ 10⁵ giây; 1 triệu request/ngày ≈ 12 QPS; đỉnh ×2–×5.\n- Mỗi con số phải dẫn tới **một quyết định thiết kế**."
+     "body": "Yêu cầu → ước lượng → API + data → sơ đồ tổng thể → đi sâu → tổng kết.\n\n- Nói **giả định** thành tiếng; bắt đầu đơn giản, mở rộng theo con số.\n- 1 ngày ≈ 10⁵ giây; 1 triệu request/ngày ≈ **12 QPS**; đỉnh ×2–×5.\n- Mỗi con số phải dẫn tới **một quyết định thiết kế**."
     },
     {
      "title": "Khối xây dựng",
@@ -731,7 +731,7 @@
     },
     {
      "title": "Stateless & scale",
-     "body": "Scale ngang tầng app từ đầu: session, cache, file, key Data Protection, SignalR backplane, job đều phải ra ngoài instance. Tránh sticky session.\n\nDB scale dọc trước, rồi read replica, cache, cuối cùng mới shard."
+     "body": "**Scale ngang** tầng app từ đầu: session, cache, file, key Data Protection, SignalR backplane, job đều phải ra ngoài instance. Tránh **sticky session**.\n\nDB scale dọc trước, rồi read replica, cache, cuối cùng mới **shard**."
     },
     {
      "title": "Tiền & tồn kho",
@@ -739,11 +739,11 @@
     },
     {
      "title": "Chẩn đoán hiệu năng",
-     "body": "- `dotnet-counters` khoanh vùng → `dotnet-trace` (CPU) → `dotnet-gcdump` (heap) → `dotnet-dump` (treo, deadlock).\n- Flame graph: chiều ngang = tỷ lệ mẫu, không phải thời gian.\n- Load test **open model**, đo p95/p99, đổi một thứ mỗi lần.\n- Tối ưu hot path đã đo: `Span`, `ArrayPool`, tránh closure, batch, keyset pagination.\n- Native AOT khi cold start là vấn đề."
+     "body": "- **`dotnet-counters`** khoanh vùng → `dotnet-trace` (CPU) → `dotnet-gcdump` (heap) → `dotnet-dump` (treo, deadlock).\n- Flame graph: chiều ngang = tỷ lệ mẫu, **không phải thời gian**.\n- Load test **open model**, đo p95/p99, đổi một thứ mỗi lần.\n- Tối ưu hot path đã đo: `Span`, `ArrayPool`, tránh closure, batch, keyset pagination.\n- **Native AOT** khi cold start là vấn đề."
     },
     {
      "title": "Nhớ nhanh",
-     "body": "- Yêu cầu → số → API/data → sơ đồ → đi sâu → đánh đổi.\n- Stateless app, DB scale dọc trước.\n- Tiền: số nguyên, idempotent, Unknown ≠ Failed.\n- Đo trước, sửa một thứ, đo lại.\n- Pool cạn = giữ kết nối lâu."
+     "body": "- Yêu cầu → số → API/data → sơ đồ → đi sâu → **đánh đổi**.\n- Stateless app, **DB scale dọc** trước.\n- Tiền: số nguyên, idempotent, **Unknown ≠ Failed**.\n- Đo trước, **sửa một thứ**, đo lại.\n- **Pool cạn** = giữ kết nối lâu."
     }
    ],
    "questions": [
@@ -757,7 +757,7 @@
       "~17.000"
      ],
      "answer": 1,
-     "explain": "50.000.000 / 86.400 ≈ 580 QPS trung bình; ×3 ≈ 1.700. Con số này quyết định số instance, cần cache hay chưa."
+     "explain": "50.000.000 / 86.400 ≈ **580 QPS** trung bình; ×3 ≈ 1.700. Con số này quyết định số instance, cần cache hay chưa."
     },
     {
      "type": "mcq",
@@ -769,7 +769,7 @@
       "Khoảng 1/N số key"
      ],
      "answer": 3,
-     "explain": "Với `hash % N`, đổi N làm hầu hết key đổi chỗ. Consistent hashing chỉ dời phần key thuộc vùng của node mới; virtual node giúp phân bố đều."
+     "explain": "Với `hash % N`, đổi N làm hầu hết key đổi chỗ. **Consistent hashing** chỉ dời phần key thuộc vùng của node mới; virtual node giúp phân bố đều."
     },
     {
      "type": "mcq",
@@ -781,7 +781,7 @@
       "Bỏ qua lỗi"
      ],
      "answer": 0,
-     "explain": "Timeout không có nghĩa thất bại — tiền có thể đã đi. Quyết định vội dẫn tới mất tiền hoặc chuyển hai lần."
+     "explain": "**Timeout không có nghĩa thất bại** — tiền có thể đã đi. Quyết định vội dẫn tới mất tiền hoặc chuyển hai lần."
     },
     {
      "type": "mcq",
@@ -793,7 +793,7 @@
       "`lock` trong C#"
      ],
      "answer": 2,
-     "explain": "Đọc–kiểm–ghi có race condition. UPDATE nguyên tử có điều kiện để DB làm trọng tài; `lock` C# không hiệu quả khi có nhiều instance."
+     "explain": "Đọc–kiểm–ghi có race condition. **UPDATE nguyên tử** có điều kiện để DB làm trọng tài; `lock` C# không hiệu quả khi có nhiều instance."
     },
     {
      "type": "mcq",
@@ -805,19 +805,19 @@
       "Tăng thread pool"
      ],
      "answer": 1,
-     "explain": "Áp lực GC đến từ cấp phát. Đo để tìm thủ phạm rồi dùng `ArrayPool`, `Span`, tránh LINQ/closure ở hot path; đo lại sau mỗi thay đổi."
+     "explain": "Áp lực GC đến từ **cấp phát**. Đo để tìm thủ phạm rồi dùng `ArrayPool`, `Span`, tránh LINQ/closure ở hot path; đo lại sau mỗi thay đổi."
     },
     {
      "type": "tf",
      "q": "Trong flame graph, khối càng rộng nghĩa là hàm đó chạy càng lâu theo thời gian thực (wall-clock).",
      "answer": false,
-     "explain": "Chiều ngang là tỷ lệ mẫu CPU, không phải trục thời gian; CPU profile cũng không thấy thời gian chờ I/O."
+     "explain": "Chiều ngang là **tỷ lệ mẫu CPU**, không phải trục thời gian; CPU profile cũng không thấy thời gian chờ I/O."
     },
     {
      "type": "tf",
      "q": "Nên lưu số tiền bằng số nguyên theo đơn vị nhỏ nhất (hoặc `decimal`), không dùng `double`.",
      "answer": true,
-     "explain": "`double` là nhị phân nên không biểu diễn chính xác nhiều số thập phân, sai số tích luỹ khi cộng dồn."
+     "explain": "`double` là **nhị phân** nên không biểu diễn chính xác nhiều số thập phân, sai số tích luỹ khi cộng dồn."
     },
     {
      "type": "fill",
@@ -830,7 +830,7 @@
       "Rent"
      ],
      "answer": 3,
-     "explain": "`Rent`/`Return` trong `finally`. Mảng thuê có thể lớn hơn yêu cầu và chứa dữ liệu cũ nên chỉ dùng đúng `read` byte."
+     "explain": "`Rent`/`Return` trong **`finally`**. Mảng thuê có thể lớn hơn yêu cầu và chứa dữ liệu cũ nên chỉ dùng đúng `read` byte."
     },
     {
      "type": "output",
@@ -843,7 +843,7 @@
       "580 1740"
      ],
      "answer": 0,
-     "explain": "50.000.000 / 86.400 ≈ 578,7 → làm tròn 579; ×3 ≈ 1736,1 → 1736. Thực tế chỉ cần cỡ: ~600 và ~1.700 QPS."
+     "explain": "50.000.000 / 86.400 ≈ 578,7 → làm tròn 579; ×3 ≈ 1736,1 → 1736. Thực tế chỉ cần cỡ: ~600 và **~1.700 QPS**."
     },
     {
      "type": "output",
@@ -856,7 +856,7 @@
       "1 3"
      ],
      "answer": 2,
-     "explain": "`AsSpan(1, 3)` trỏ vào `arr[1..4]` mà không copy, nên ghi `s[0]` là ghi vào `arr[1]`. Span dài 3."
+     "explain": "`AsSpan(1, 3)` trỏ vào `arr[1..4]` mà **không copy**, nên ghi `s[0]` là ghi vào `arr[1]`. Span dài 3."
     }
    ]
   },
@@ -866,19 +866,19 @@
    "cards": [
     {
      "title": "Testing",
-     "body": "- Unit test hành vi domain, mock chỉ ở ranh giới I/O, thời gian qua `TimeProvider`.\n- Integration: `WebApplicationFactory` + `ConfigureTestServices` + Testcontainers + Respawn.\n- Contract test (Pact) khi có service phụ thuộc API.\n- Test flaky: sửa gốc (dữ liệu rò, thời gian, `Task.Delay`), đừng thêm retry."
+     "body": "- Unit test hành vi domain, mock chỉ ở ranh giới I/O, thời gian qua **`TimeProvider`**.\n- Integration: `WebApplicationFactory` + `ConfigureTestServices` + **Testcontainers** + Respawn.\n- **Contract test** (Pact) khi có service phụ thuộc API.\n- Test flaky: **sửa gốc** (dữ liệu rò, thời gian, `Task.Delay`), đừng thêm retry."
     },
     {
      "title": "Docker, K8s, CI/CD",
-     "body": "- Image multi-stage, chiseled, non-root, port 8080, tag SHA, không secret.\n- Liveness nhẹ, readiness cho traffic, startup cho app chậm; vượt memory → OOMKilled.\n- Build once, deploy many; migration là bước riêng, tương thích ngược.\n- OIDC thay client secret; Key Vault cho app.\n- Bảo mật: kiểm quyền đối tượng, tham số hoá, hash mật khẩu chậm, CORS không phải bảo mật."
+     "body": "- Image multi-stage, **chiseled**, non-root, port 8080, tag SHA, không secret.\n- Liveness nhẹ, readiness cho traffic, startup cho app chậm; vượt memory → **OOMKilled**.\n- **Build once, deploy many**; migration là bước riêng, tương thích ngược.\n- **OIDC** thay client secret; Key Vault cho app.\n- Bảo mật: kiểm quyền đối tượng, tham số hoá, hash mật khẩu chậm, **CORS không phải bảo mật**."
     },
     {
      "title": "Code review",
-     "body": "Review từ lớn đến nhỏ: **bối cảnh → thiết kế → đúng đắn → bảo mật → hiệu năng → test → dễ đọc**. Style để linter/formatter lo.\n\nGóp ý nhắm vào code, không vào người; giải thích **vì sao** + đề xuất cụ thể; gắn nhãn **blocking / suggestion / nit / question**; khen điều làm tốt. Tranh luận kéo dài → nói chuyện trực tiếp. PR nhỏ, review kịp thời."
+     "body": "Review **từ lớn đến nhỏ**: bối cảnh → thiết kế → đúng đắn → bảo mật → hiệu năng → test → dễ đọc. Style để linter/formatter lo.\n\nGóp ý nhắm vào code, không vào người; giải thích **vì sao** + đề xuất cụ thể; gắn nhãn blocking / suggestion / **nit** / question; khen điều làm tốt. Tranh luận kéo dài → nói chuyện trực tiếp. **PR nhỏ**, review kịp thời."
     },
     {
      "title": "Mentoring",
-     "body": "Mục tiêu của mentor là giúp người khác **tự chủ**, không phải làm hộ. Đặt câu hỏi gợi mở thay vì đưa đáp án ngay, giao việc vừa sức kèm mức hỗ trợ giảm dần, pair programming cho phần khó.\n\nĐo tiến bộ bằng số vòng review giảm, mức độ tự xử lý việc, chất lượng thiết kế đề xuất."
+     "body": "Mục tiêu của mentor là giúp người khác **tự chủ**, không phải làm hộ. Đặt **câu hỏi gợi mở** thay vì đưa đáp án ngay, giao việc vừa sức kèm mức hỗ trợ **giảm dần**, **pair programming** cho phần khó.\n\nĐo tiến bộ bằng số vòng review giảm, mức độ tự xử lý việc, chất lượng thiết kế đề xuất."
     },
     {
      "title": "Ước lượng",
@@ -890,7 +890,7 @@
     },
     {
      "title": "Nhớ nhanh",
-     "body": "- Test hành vi; DB thật trong integration test.\n- Image chiseled, tag SHA; liveness không kiểm DB.\n- Review: lớn → nhỏ, có nhãn mức độ, kèm vì sao.\n- Ước lượng theo khoảng + giả định + spike.\n- Nợ kỹ thuật: đo tác động, trả 10–20% mỗi sprint."
+     "body": "- Test hành vi; **DB thật** trong integration test.\n- Image chiseled, tag SHA; **liveness không kiểm DB**.\n- Review: lớn → nhỏ, có **nhãn mức độ**, kèm vì sao.\n- Ước lượng theo khoảng + giả định + **spike**.\n- Nợ kỹ thuật: đo tác động, trả **10–20%** mỗi sprint."
     }
    ],
    "questions": [
@@ -904,7 +904,7 @@
       "Báo lên quản lý ngay"
      ],
      "answer": 0,
-     "explain": "Vấn đề thiết kế khó giải quyết qua bình luận. Lần sau đề xuất thảo luận thiết kế trước khi code cho thay đổi lớn."
+     "explain": "Vấn đề thiết kế khó giải quyết qua bình luận. Lần sau đề xuất **thảo luận thiết kế** trước khi code cho thay đổi lớn."
     },
     {
      "type": "mcq",
@@ -916,7 +916,7 @@
       "Nhân đôi con số trong đầu để an toàn"
      ],
      "answer": 2,
-     "explain": "Một con số đơn lẻ dễ bị coi là cam kết. Khoảng + giả định minh bạch rủi ro; spike thu hẹp khoảng; lát dọc giao giá trị sớm."
+     "explain": "Một con số đơn lẻ dễ bị coi là cam kết. **Khoảng + giả định** minh bạch rủi ro; **spike** thu hẹp khoảng; lát dọc giao giá trị sớm."
     },
     {
      "type": "mcq",
@@ -928,7 +928,7 @@
       "Tự refactor ngoài giờ không báo ai"
      ],
      "answer": 1,
-     "explain": "PO ra quyết định theo giá trị và rủi ro. Gắn việc trả nợ với tính năng sắp làm, ưu tiên hotspot để thấy lợi ích sớm."
+     "explain": "PO ra quyết định theo **giá trị và rủi ro**. Gắn việc trả nợ với tính năng sắp làm, ưu tiên hotspot để thấy lợi ích sớm."
     },
     {
      "type": "mcq",
@@ -940,7 +940,7 @@
       "\"[blocking] Query này thiếu lọc theo `TenantId` nên user tenant khác đọc được dữ liệu; đề xuất thêm global query filter.\""
      ],
      "answer": 3,
-     "explain": "Có nhãn mức độ, nói rõ vì sao (rủi ro IDOR) và đề xuất cụ thể, nhắm vào code chứ không vào người."
+     "explain": "Có **nhãn mức độ**, nói rõ vì sao (rủi ro IDOR) và đề xuất cụ thể, nhắm vào code chứ không vào người."
     },
     {
      "type": "mcq",
@@ -952,19 +952,19 @@
       "Thiếu graceful shutdown/preStop nên pod cũ bị cắt request khi rolling update"
      ],
      "answer": 3,
-     "explain": "SIGTERM và việc gỡ pod khỏi endpoint không đồng bộ. Thêm `preStop` sleep, để app xử lý xong request, `ShutdownTimeout` < grace period."
+     "explain": "SIGTERM và việc gỡ pod khỏi endpoint không đồng bộ. Thêm **`preStop`** sleep, để app xử lý xong request, `ShutdownTimeout` < grace period."
     },
     {
      "type": "tf",
      "q": "Mục tiêu của mentoring là để junior có câu trả lời đúng nhanh nhất, nên mentor nên đưa luôn lời giải.",
      "answer": false,
-     "explain": "Mentor giúp người khác tự chủ: hỏi gợi mở, giảm dần hỗ trợ. Đưa lời giải mãi làm junior phụ thuộc và mentor trở thành nút thắt."
+     "explain": "Mentor giúp người khác **tự chủ**: hỏi gợi mở, giảm dần hỗ trợ. Đưa lời giải mãi làm junior phụ thuộc và mentor trở thành nút thắt."
     },
     {
      "type": "tf",
      "q": "Kiểm tra định dạng code (khoảng trắng, thứ tự using) nên giao cho formatter/analyzer trong CI thay vì bình luận thủ công khi review.",
      "answer": true,
-     "explain": "Máy làm việc này nhất quán và rẻ hơn; người review tập trung vào thiết kế, đúng đắn, bảo mật, hiệu năng."
+     "explain": "Máy làm việc này nhất quán và rẻ hơn; người review tập trung vào **thiết kế**, đúng đắn, bảo mật, hiệu năng."
     },
     {
      "type": "fill",
@@ -977,7 +977,7 @@
       "UseStartup"
      ],
      "answer": 2,
-     "explain": "`ConfigureTestServices` chạy sau `Program.cs` nên bản fake thay được bản thật; `ConfigureServices` chạy trước và bị ghi đè."
+     "explain": "**`ConfigureTestServices`** chạy sau `Program.cs` nên bản fake thay được bản thật; `ConfigureServices` chạy trước và bị ghi đè."
     },
     {
      "type": "output",
@@ -990,7 +990,7 @@
       "12 8"
      ],
      "answer": 1,
-     "explain": "25% của 10 = 2,5: `maxSurge` làm tròn lên 3 → tối đa 13 pod; `maxUnavailable` làm tròn xuống 2 → tối thiểu 8 pod ready."
+     "explain": "25% của 10 = 2,5: `maxSurge` **làm tròn lên** 3 → tối đa 13 pod; `maxUnavailable` **làm tròn xuống** 2 → tối thiểu 8 pod ready."
     },
     {
      "type": "output",
@@ -1003,7 +1003,7 @@
       "X OK"
      ],
      "answer": 0,
-     "explain": "Sau 29 phút chưa tới hạn → OK; thêm 1 phút bằng đúng `ExpiresAt`, điều kiện `>=` thoả → X. Đồng hồ giả giúp test ranh giới chính xác mà không phải chờ."
+     "explain": "Sau 29 phút chưa tới hạn → OK; thêm 1 phút bằng đúng `ExpiresAt`, điều kiện `>=` thoả → X. **Đồng hồ giả** giúp test ranh giới chính xác mà không phải chờ."
     }
    ]
   }

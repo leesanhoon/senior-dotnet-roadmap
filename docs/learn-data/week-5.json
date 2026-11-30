@@ -11,7 +11,7 @@
     },
     {
      "title": "Queue vs pub/sub",
-     "body": "- **Queue (point-to-point)**: mỗi message chỉ **một** trong N worker nhận → dùng cho **command** (`ChargePayment`), `Send` trong MassTransit.\n- **Pub/sub**: mỗi subscriber nhận **một bản sao** → dùng cho **event** (`PaymentCharged`), `Publish`.\n\nCommand = yêu cầu làm việc, có đúng một người xử lý. Event = thông báo việc đã xảy ra, 0..N người nghe, người gửi không quan tâm ai."
+     "body": "- **Queue (point-to-point)**: mỗi message chỉ một trong N worker nhận → dùng cho **command** (`ChargePayment`), `Send` trong MassTransit.\n- **Pub/sub**: mỗi subscriber nhận **một bản sao** → dùng cho **event** (`PaymentCharged`), `Publish`.\n\nCommand = yêu cầu làm việc, có đúng một người xử lý. Event = thông báo việc đã xảy ra, 0..N người nghe, người gửi không quan tâm ai."
     },
     {
      "title": "RabbitMQ: exchange → binding → queue",
@@ -19,7 +19,7 @@
     },
     {
      "title": "Kafka: partition, offset, consumer group",
-     "body": "Kafka là **log phân tán chỉ ghi thêm**. Topic chia thành **partition**; mỗi message có **offset** tăng dần. Message không bị xoá khi đọc mà giữ theo retention → **replay** được.\n\n- Consumer group chia partition: mỗi partition chỉ một consumer trong group đọc.\n- Thứ tự **chỉ đảm bảo trong một partition** → dùng `OrderId` làm key.\n- 4 partition + 8 consumer cùng group → 4 consumer **rảnh**."
+     "body": "Kafka là log phân tán **chỉ ghi thêm**. Topic chia thành **partition**; mỗi message có **offset** tăng dần. Message không bị xoá khi đọc mà giữ theo retention → **replay** được.\n\n- Consumer group chia partition: mỗi partition chỉ một consumer trong group đọc.\n- Thứ tự chỉ đảm bảo **trong một partition** → dùng `OrderId` làm key.\n- 4 partition + 8 consumer cùng group → 4 consumer rảnh."
     },
     {
      "title": "Ba mức đảm bảo giao nhận",
@@ -31,7 +31,7 @@
     },
     {
      "title": "Nhớ nhanh",
-     "body": "- Queue → command, 1 người nhận; pub/sub → event, mọi subscriber nhận.\n- RabbitMQ: exchange/binding, ack là xoá. Kafka: partition/offset, replay, thứ tự theo key.\n- Ack trước = at-most-once; ack sau = at-least-once.\n- Thực tế: **at-least-once + idempotent**.\n- Không retry lỗi nghiệp vụ; DLQ phải có alert."
+     "body": "- Queue → command, 1 người nhận; **pub/sub** → event, mọi subscriber nhận.\n- RabbitMQ: exchange/binding, ack là xoá. Kafka: partition/offset, **replay**, thứ tự theo key.\n- Ack trước = **at-most-once**; ack sau = at-least-once.\n- Thực tế: **at-least-once + idempotent**.\n- Không retry lỗi nghiệp vụ; **DLQ** phải có alert."
     }
    ],
    "questions": [
@@ -45,7 +45,7 @@
       "Event `OrderPlaced`, gửi vào queue riêng của Payment"
      ],
      "answer": 1,
-     "explain": "Đây là yêu cầu làm việc có đúng một người xử lý → command + queue (`Send`). Publish command cho nhiều subscriber có thể khiến tiền bị trừ nhiều lần."
+     "explain": "Đây là yêu cầu làm việc có đúng một người xử lý → **command + queue** (`Send`). Publish command cho nhiều subscriber có thể khiến tiền bị trừ nhiều lần."
     },
     {
      "type": "tf",
@@ -63,7 +63,7 @@
       "Chỉ 4 consumer nhận partition, 4 consumer còn lại rảnh"
      ],
      "answer": 3,
-     "explain": "Mỗi partition chỉ gán cho một consumer trong group. Muốn tăng song song phải tăng partition — nhưng việc đó đổi ánh xạ key → partition, nên cần chọn đủ dư từ đầu."
+     "explain": "Mỗi partition chỉ gán cho một consumer trong group. Muốn tăng song song phải **tăng partition** — nhưng việc đó đổi ánh xạ key → partition, nên cần chọn đủ dư từ đầu."
     },
     {
      "type": "output",
@@ -76,7 +76,7 @@
       "0 1 2 0"
      ],
      "answer": 2,
-     "explain": "10%3=1, 11%3=2, 13%3=1, 16%3=1. Các key cùng phần dư rơi vào cùng partition nên được xử lý theo đúng thứ tự gửi."
+     "explain": "10%3=1, 11%3=2, 13%3=1, 16%3=1. Các key cùng phần dư rơi vào **cùng partition** nên được xử lý theo đúng thứ tự gửi."
     },
     {
      "type": "mcq",
@@ -101,13 +101,13 @@
       "UseMessageRetry"
      ],
      "answer": 3,
-     "explain": "`UseMessageRetry` thử lại ngay trong consumer, message vẫn trong bộ nhớ. `UseDelayedRedelivery` thì trả message về broker và hẹn giao lại sau vài phút."
+     "explain": "**`UseMessageRetry`** thử lại ngay trong consumer, message vẫn trong bộ nhớ. **`UseDelayedRedelivery`** thì trả message về broker và hẹn giao lại sau vài phút."
     },
     {
      "type": "tf",
      "q": "Nên cấu hình retry cho cả lỗi nghiệp vụ như `InsufficientFundsException` để tăng khả năng xử lý thành công.",
      "answer": false,
-     "explain": "Lỗi nghiệp vụ/vĩnh viễn retry bao nhiêu lần cũng thất bại, chỉ tốn tài nguyên và làm chậm queue. Chỉ retry lỗi tạm thời (timeout, mất kết nối); lỗi nghiệp vụ dùng `Ignore<T>()`."
+     "explain": "Lỗi nghiệp vụ/vĩnh viễn retry bao nhiêu lần cũng thất bại, chỉ tốn tài nguyên và làm chậm queue. Chỉ retry **lỗi tạm thời** (timeout, mất kết nối); lỗi nghiệp vụ dùng **`Ignore<T>()`**."
     },
     {
      "type": "output",
@@ -120,7 +120,7 @@
       "200"
      ],
      "answer": 2,
-     "explain": "`HashSet.Add` trả `false` khi phần tử đã có, nên lần giao trùng `m1` bị bỏ qua: 100 + 50 = 150. Thực tế bảng dedup phải ghi cùng transaction với nghiệp vụ."
+     "explain": "`HashSet.Add` trả `false` khi phần tử đã có, nên lần giao trùng `m1` bị bỏ qua: 100 + 50 = 150. Thực tế bảng dedup phải ghi **cùng transaction** với nghiệp vụ."
     },
     {
      "type": "fill",
@@ -133,7 +133,7 @@
       "Send"
      ],
      "answer": 0,
-     "explain": "Event dùng `Publish` (pub/sub, 0..N subscriber). `Send` dành cho command tới một endpoint cụ thể; `Request` là mô hình request/response."
+     "explain": "Event dùng **`Publish`** (pub/sub, 0..N subscriber). `Send` dành cho command tới một endpoint cụ thể; `Request` là mô hình request/response."
     },
     {
      "type": "mcq",
@@ -145,7 +145,7 @@
       "Task queue với routing phức tạp và ack từng message"
      ],
      "answer": 1,
-     "explain": "Kafka giữ log theo retention, mỗi consumer group đọc độc lập theo offset, replay được — hợp event streaming, CDC, analytics. RabbitMQ hợp task queue, command, routing linh hoạt."
+     "explain": "Kafka giữ log theo retention, mỗi consumer group đọc độc lập theo offset, **replay** được — hợp event streaming, CDC, analytics. RabbitMQ hợp task queue, command, routing linh hoạt."
     }
    ]
   },
@@ -167,11 +167,11 @@
     },
     {
      "title": "Inbox / idempotent consumer",
-     "body": "Consumer ghi `MessageId` (+ tên consumer) vào bảng **Inbox** trong **cùng transaction** với thay đổi nghiệp vụ.\n\n- Lần giao trùng vi phạm primary key → rollback → bỏ qua.\n- Câu `EXISTS` kiểm tra trước chỉ để tối ưu; **chốt chặn thật là unique constraint**, vì hai bản trùng có thể chạy song song."
+     "body": "Consumer ghi `MessageId` (+ tên consumer) vào bảng **Inbox** trong **cùng transaction** với thay đổi nghiệp vụ.\n\n- Lần giao trùng vi phạm primary key → rollback → bỏ qua.\n- Câu `EXISTS` kiểm tra trước chỉ để tối ưu; chốt chặn thật là **unique constraint**, vì hai bản trùng có thể chạy song song."
     },
     {
      "title": "MassTransit có sẵn outbox",
-     "body": "```csharp\nx.AddEntityFrameworkOutbox<AppDbContext>(o =>\n{\n    o.UseSqlServer();\n    o.UseBusOutbox(); // Publish trong request ghi vào outbox\n});\n```\n\nBus outbox: `IPublishEndpoint` ghi message vào bảng outbox cùng `SaveChanges`, delivery service gửi sau. Consumer outbox/inbox: dedup message đã nhận. Không phải tự viết relay."
+     "body": "```csharp\nx.AddEntityFrameworkOutbox<AppDbContext>(o =>\n{\n    o.UseSqlServer();\n    o.UseBusOutbox(); // Publish trong request ghi vào outbox\n});\n```\n\n**Bus outbox**: `IPublishEndpoint` ghi message vào bảng outbox cùng `SaveChanges`, delivery service gửi sau. Consumer outbox/inbox: **dedup** message đã nhận. Không phải tự viết relay."
     },
     {
      "title": "CDC (Debezium)",
@@ -179,7 +179,7 @@
     },
     {
      "title": "Nhớ nhanh",
-     "body": "- Dual write = ghi 2 hệ thống không chung transaction → chắc chắn có lúc lệch.\n- Outbox: event lưu **cùng transaction** với dữ liệu, relay publish sau.\n- Outbox → at-least-once → consumer phải idempotent.\n- Inbox: unique `MessageId` là chốt chặn.\n- CDC: đọc transaction log, nên dùng với bảng outbox."
+     "body": "- **Dual write** = ghi 2 hệ thống không chung transaction → chắc chắn có lúc lệch.\n- Outbox: event lưu **cùng transaction** với dữ liệu, **relay** publish sau.\n- Outbox → at-least-once → consumer phải **idempotent**.\n- Inbox: unique **`MessageId`** là chốt chặn.\n- **CDC**: đọc transaction log, nên dùng với bảng outbox."
     }
    ],
    "questions": [
@@ -193,7 +193,7 @@
       "Vì `try/catch` làm chậm request"
      ],
      "answer": 2,
-     "explain": "Không có cơ chế nào buộc hai hệ thống cùng commit. Crash sau commit DB, trước publish thì không đoạn code nào kịp chạy để retry."
+     "explain": "Không có cơ chế nào buộc hai hệ thống **cùng commit**. Crash sau commit DB, trước publish thì không đoạn code nào kịp chạy để retry."
     },
     {
      "type": "tf",
@@ -212,7 +212,7 @@
       "1,2,1"
      ],
      "answer": 0,
-     "explain": "Message 1 vẫn `false` nên lần chạy sau publish lại → \"1,1,2\". Đây chính là lý do outbox chỉ đạt at-least-once."
+     "explain": "Message 1 vẫn `false` nên lần chạy sau publish lại → \"1,1,2\". Đây chính là lý do outbox chỉ đạt **at-least-once**."
     },
     {
      "type": "mcq",
@@ -224,7 +224,7 @@
       "Unique constraint trên MessageId, ghi cùng transaction nghiệp vụ"
      ],
      "answer": 3,
-     "explain": "Hai bản trùng có thể chạy song song và cùng vượt qua `EXISTS`. Chỉ unique constraint trong cùng transaction mới đảm bảo một bản rollback."
+     "explain": "Hai bản trùng có thể chạy song song và cùng vượt qua `EXISTS`. Chỉ **unique constraint** trong cùng transaction mới đảm bảo một bản rollback."
     },
     {
      "type": "fill",
@@ -237,13 +237,13 @@
       "TABLOCKX"
      ],
      "answer": 1,
-     "explain": "`UPDLOCK` khoá các dòng đã lấy, `READPAST` bỏ qua dòng instance khác đang khoá. `NOLOCK` không khoá gì nên vẫn trùng; `TABLOCKX` khoá cả bảng làm mất song song."
+     "explain": "**`UPDLOCK`** khoá các dòng đã lấy, **`READPAST`** bỏ qua dòng instance khác đang khoá. `NOLOCK` không khoá gì nên vẫn trùng; `TABLOCKX` khoá cả bảng làm mất song song."
     },
     {
      "type": "tf",
      "q": "Với CDC (Debezium), nên capture bảng outbox thay vì capture trực tiếp các bảng nghiệp vụ.",
      "answer": true,
-     "explain": "Capture bảng nghiệp vụ làm lộ schema nội bộ thành contract. Bảng outbox chứa event có chủ đích, schema ổn định — đó là mô hình Outbox Event Router."
+     "explain": "Capture bảng nghiệp vụ làm lộ schema nội bộ thành contract. Bảng outbox chứa event có chủ đích, schema ổn định — đó là mô hình **Outbox Event Router**."
     },
     {
      "type": "output",
@@ -256,7 +256,7 @@
       "8"
      ],
      "answer": 2,
-     "explain": "Chỉ 3 message khác nhau (m1, m2, m3) được xử lý: 10 − 3 = 7. Hai bản trùng bị `continue` bỏ qua."
+     "explain": "Chỉ 3 message khác nhau (m1, m2, m3) được xử lý: **10 − 3 = 7**. Hai bản trùng bị `continue` bỏ qua."
     },
     {
      "type": "mcq",
@@ -268,7 +268,7 @@
       "Không cần consumer idempotent"
      ],
      "answer": 1,
-     "explain": "CDC đọc transaction log nên nhanh và không tạo tải query. Đổi lại cần Kafka Connect, cấu hình DB; consumer vẫn phải idempotent."
+     "explain": "CDC đọc **transaction log** nên nhanh và không tạo tải query. Đổi lại cần Kafka Connect, cấu hình DB; consumer vẫn phải idempotent."
     },
     {
      "type": "fill",
@@ -281,7 +281,7 @@
       "UseMessageRetry"
      ],
      "answer": 0,
-     "explain": "`UseBusOutbox()` khiến Publish/Send ngoài consumer được ghi vào bảng outbox cùng `SaveChanges`, rồi delivery service gửi sau."
+     "explain": "**`UseBusOutbox()`** khiến Publish/Send ngoài consumer được ghi vào bảng outbox cùng `SaveChanges`, rồi delivery service gửi sau."
     },
     {
      "type": "mcq",
@@ -293,7 +293,7 @@
       "Job dọn định kỳ các dòng đã xử lý quá N ngày"
      ],
      "answer": 3,
-     "explain": "Dòng đã `ProcessedOnUtc` có thể xoá/lưu trữ sau một khoảng giữ để tra cứu. Xoá trước khi publish thì mất đảm bảo."
+     "explain": "Dòng đã **`ProcessedOnUtc`** có thể xoá/lưu trữ sau một khoảng giữ để tra cứu. Xoá trước khi publish thì mất đảm bảo."
     }
    ]
   },
@@ -315,7 +315,7 @@
     },
     {
      "title": "Thứ tự bước: compensatable → pivot → retriable",
-     "body": "- Bước **dễ thất bại, dễ bù** làm trước: kiểm tra/giữ kho.\n- **Pivot** (khó bù): trừ tiền.\n- Bước **không bù được nhưng retry được** làm cuối: gửi email, tạo vận đơn.\n\nSắp như vậy giảm xác suất phải bù trừ các bước đắt."
+     "body": "- Bước **dễ thất bại, dễ bù** làm trước: kiểm tra/giữ kho.\n- **Pivot** (khó bù): trừ tiền.\n- Bước không bù được nhưng **retry được** làm cuối: gửi email, tạo vận đơn.\n\nSắp như vậy giảm xác suất phải bù trừ các bước đắt."
     },
     {
      "title": "Timeout và phản hồi đến muộn",
@@ -327,7 +327,7 @@
     },
     {
      "title": "Nhớ nhanh",
-     "body": "- Saga = transaction cục bộ + compensation; **không isolation**.\n- Choreography: luồng ngắn; orchestration: luồng dài, state machine.\n- Compensation: nghiệp vụ mới, idempotent, retry được.\n- Thứ tự: compensatable → pivot → retriable.\n- Mỗi bước chờ có timeout; xử lý phản hồi muộn. Tránh 2PC."
+     "body": "- Saga = transaction cục bộ + **compensation**; **không isolation**.\n- **Choreography**: luồng ngắn; orchestration: luồng dài, state machine.\n- Compensation: **nghiệp vụ mới**, idempotent, retry được.\n- Thứ tự: **compensatable → pivot → retriable**.\n- Mỗi bước chờ có **timeout**; xử lý phản hồi muộn. Tránh 2PC."
     }
    ],
    "questions": [
@@ -341,13 +341,13 @@
       "Saga nhanh hơn"
      ],
      "answer": 2,
-     "explain": "Mỗi bước saga commit ngay nên người khác thấy trạng thái dở dang. Phải dùng countermeasure như semantic lock (trạng thái Pending), version/reread."
+     "explain": "Mỗi bước saga commit ngay nên người khác thấy trạng thái dở dang. Phải dùng countermeasure như **semantic lock** (trạng thái Pending), version/reread."
     },
     {
      "type": "tf",
      "q": "Compensating transaction về bản chất là rollback dữ liệu về trạng thái trước đó.",
      "answer": false,
-     "explain": "Compensation là nghiệp vụ mới (Refund, ReleaseStock) để lại dấu vết, vì bước gốc đã commit và có thể đã có tác động bên ngoài."
+     "explain": "Compensation là **nghiệp vụ mới** (Refund, ReleaseStock) để lại dấu vết, vì bước gốc đã commit và có thể đã có tác động bên ngoài."
     },
     {
      "type": "output",
@@ -360,7 +360,7 @@
       "UndoChargeCard UndoHoldCredit UndoReserveStock"
      ],
      "answer": 0,
-     "explain": "Stack trả ngược thứ tự: bước làm sau được bù trước. `ChargeCard` thất bại chưa từng push nên không cần bù."
+     "explain": "Stack trả **ngược thứ tự**: bước làm sau được bù trước. `ChargeCard` thất bại chưa từng push nên không cần bù."
     },
     {
      "type": "mcq",
@@ -372,7 +372,7 @@
       "Orchestration bằng state machine lưu trạng thái"
      ],
      "answer": 3,
-     "explain": "Luồng dài, nhiều nhánh cần một nơi thể hiện tường minh trạng thái, dễ test, giám sát — đó là orchestrator. Choreography hợp luồng ngắn."
+     "explain": "Luồng dài, nhiều nhánh cần một nơi thể hiện tường minh trạng thái, dễ test, giám sát — đó là **orchestrator**. Choreography hợp luồng ngắn."
     },
     {
      "type": "fill",
@@ -385,13 +385,13 @@
       "Publish"
      ],
      "answer": 1,
-     "explain": "`CorrelateById` ánh xạ message vào saga instance theo `CorrelationId`. `Schedule` dùng cho timeout, `TransitionTo` để chuyển trạng thái."
+     "explain": "**`CorrelateById`** ánh xạ message vào saga instance theo `CorrelationId`. `Schedule` dùng cho timeout, `TransitionTo` để chuyển trạng thái."
     },
     {
      "type": "tf",
      "q": "Trong saga đặt hàng, bước gửi email xác nhận nên đặt sau bước trừ tiền (pivot).",
      "answer": true,
-     "explain": "Email không bù được nhưng retry được → đặt cuối. Nếu gửi trước rồi trừ tiền thất bại, không thể \"rút lại\" email."
+     "explain": "Email không bù được nhưng **retry được** → đặt cuối. Nếu gửi trước rồi trừ tiền thất bại, không thể \"rút lại\" email."
     },
     {
      "type": "output",
@@ -404,7 +404,7 @@
       "Paid\nRefund"
      ],
      "answer": 0,
-     "explain": "Lần 1 chuyển sang `Cancelled` (biểu thức gán trả về giá trị mới). Lần 2 khớp `(\"Cancelled\", \"PaymentCompleted\")` → `Refund`: tiền đến muộn phải hoàn."
+     "explain": "Lần 1 chuyển sang `Cancelled` (biểu thức gán trả về giá trị mới). Lần 2 khớp `(\"Cancelled\", \"PaymentCompleted\")` → **`Refund`**: tiền đến muộn phải hoàn."
     },
     {
      "type": "mcq",
@@ -429,7 +429,7 @@
       "Event"
      ],
      "answer": 2,
-     "explain": "`Schedule` khai báo message hẹn giờ; khi đến hạn mà chưa có phản hồi, saga nhận `PaymentTimeout` và chạy bù trừ."
+     "explain": "**`Schedule`** khai báo message hẹn giờ; khi đến hạn mà chưa có phản hồi, saga nhận `PaymentTimeout` và chạy bù trừ."
     },
     {
      "type": "mcq",
@@ -441,7 +441,7 @@
       "Ghi nhận tombstone để `ReserveStock` đến sau bị bỏ qua"
      ],
      "answer": 3,
-     "explain": "Compensation phải chịu được việc đến trước bước gốc: ghi dấu đã huỷ, khi bước gốc tới thì không giữ kho nữa."
+     "explain": "Compensation phải chịu được việc **đến trước bước gốc**: ghi dấu đã huỷ, khi bước gốc tới thì không giữ kho nữa."
     }
    ]
   },
@@ -451,7 +451,7 @@
    "cards": [
     {
      "title": "Lỗi trong hệ phân tán",
-     "body": "Dependency hiếm khi \"chết hẳn\"; thường là **chậm**, lỗi chập chờn, hoặc quá tải. Nguy hiểm nhất là **chậm**: mỗi request chờ giữ thread, connection → tài nguyên cạn dần → lỗi lan ngược lên cả hệ thống (cascading failure).\n\nNăm pattern phòng thủ: **timeout, retry, circuit breaker, bulkhead, fallback**."
+     "body": "Dependency hiếm khi \"chết hẳn\"; thường là **chậm**, lỗi chập chờn, hoặc quá tải. Nguy hiểm nhất là **chậm**: mỗi request chờ giữ thread, connection → tài nguyên cạn dần → lỗi lan ngược lên cả hệ thống (**cascading failure**).\n\nNăm pattern phòng thủ: timeout, retry, **circuit breaker**, bulkhead, fallback."
     },
     {
      "title": "Timeout + Retry có jitter",
@@ -459,7 +459,7 @@
     },
     {
      "title": "Circuit breaker",
-     "body": "Ba trạng thái:\n\n- **Closed**: cho qua, đếm lỗi.\n- **Open**: tỷ lệ lỗi vượt ngưỡng → **fail nhanh**, không gọi dependency, cho nó thời gian hồi phục.\n- **Half-open**: sau `BreakDuration`, cho vài request thử; thành công → Closed, lỗi → Open lại.\n\nPolly v8 dùng **tỷ lệ lỗi trong cửa sổ** (`FailureRatio`, `SamplingDuration`, `MinimumThroughput`)."
+     "body": "Ba trạng thái:\n\n- **Closed**: cho qua, đếm lỗi.\n- **Open**: tỷ lệ lỗi vượt ngưỡng → **fail nhanh**, không gọi dependency, cho nó thời gian hồi phục.\n- **Half-open**: sau `BreakDuration`, cho vài request thử; thành công → Closed, lỗi → Open lại.\n\nPolly v8 dùng **tỷ lệ lỗi** trong cửa sổ (`FailureRatio`, `SamplingDuration`, `MinimumThroughput`)."
     },
     {
      "title": "Bulkhead & Fallback",
@@ -467,11 +467,11 @@
     },
     {
      "title": "Thứ tự lồng nhau trong Polly v8",
-     "body": "Từ ngoài vào trong:\n\n**fallback → total timeout → retry → circuit breaker → attempt timeout**\n\n```csharp\nvar pipeline = new ResiliencePipelineBuilder()\n    .AddTimeout(TimeSpan.FromSeconds(10))  // total\n    .AddRetry(new() { MaxRetryAttempts = 3,\n        BackoffType = DelayBackoffType.Exponential, UseJitter = true })\n    .AddCircuitBreaker(new() { FailureRatio = 0.5 })\n    .AddTimeout(TimeSpan.FromSeconds(2))   // attempt\n    .Build();\n```\n\nBreaker trong retry → mỗi lần thử đều được thống kê; mạch mở thì retry còn lại bị từ chối ngay."
+     "body": "Từ ngoài vào trong:\n\nfallback → total timeout → **retry → circuit breaker** → attempt timeout\n\n```csharp\nvar pipeline = new ResiliencePipelineBuilder()\n    .AddTimeout(TimeSpan.FromSeconds(10))  // total\n    .AddRetry(new() { MaxRetryAttempts = 3,\n        BackoffType = DelayBackoffType.Exponential, UseJitter = true })\n    .AddCircuitBreaker(new() { FailureRatio = 0.5 })\n    .AddTimeout(TimeSpan.FromSeconds(2))   // attempt\n    .Build();\n```\n\n**Breaker trong retry** → mỗi lần thử đều được thống kê; mạch mở thì retry còn lại bị từ chối ngay."
     },
     {
      "title": "HttpClient: AddStandardResilienceHandler",
-     "body": "```csharp\nbuilder.Services.AddHttpClient<CatalogClient>()\n    .AddStandardResilienceHandler(o =>\n        o.Retry.DisableForUnsafeHttpMethods());\n```\n\nGồm 5 lớp: rate limiter → total timeout 30s → retry 3 lần (exponential + jitter, 408/429/5xx) → circuit breaker → attempt timeout 10s.\n\n**Bẫy**: mặc định retry cả POST → API không idempotent phải tắt hoặc dùng Idempotency-Key."
+     "body": "```csharp\nbuilder.Services.AddHttpClient<CatalogClient>()\n    .AddStandardResilienceHandler(o =>\n        o.Retry.DisableForUnsafeHttpMethods());\n```\n\nGồm **5 lớp**: rate limiter → total timeout 30s → retry 3 lần (exponential + jitter, 408/429/5xx) → circuit breaker → attempt timeout 10s.\n\n**Bẫy**: mặc định retry cả POST → API không idempotent phải tắt hoặc dùng **Idempotency-Key**."
     },
     {
      "title": "Retry storm & Idempotency-Key",
@@ -493,7 +493,7 @@
       "Để các client không retry đồng loạt ở cùng mốc thời gian, trải đều tải"
      ],
      "answer": 3,
-     "explain": "Không có jitter, mọi client lỗi cùng lúc sẽ retry cùng lúc ở 200ms, 400ms… tạo sóng tải đồng bộ đánh vào dependency đang yếu."
+     "explain": "Không có **jitter**, mọi client lỗi cùng lúc sẽ retry cùng lúc ở 200ms, 400ms… tạo sóng tải đồng bộ đánh vào dependency đang yếu."
     },
     {
      "type": "output",
@@ -506,13 +506,13 @@
       "200 200 200 200"
      ],
      "answer": 0,
-     "explain": "`1 << attempt` = 1, 2, 4, 8 → 200, 400, 800, 1600. Thực tế cộng thêm jitter và chặn bởi `MaxDelay`."
+     "explain": "**`1 << attempt`** = 1, 2, 4, 8 → 200, 400, 800, 1600. Thực tế cộng thêm jitter và chặn bởi `MaxDelay`."
     },
     {
      "type": "tf",
      "q": "Circuit breaker nên đặt **bên ngoài** retry để mỗi lần retry không bị breaker thống kê.",
      "answer": false,
-     "explain": "Ngược lại: retry ở ngoài, breaker ở trong. Như vậy mỗi lần thử đều được thống kê và khi mạch mở, các lần retry còn lại bị từ chối ngay."
+     "explain": "Ngược lại: **retry ở ngoài, breaker ở trong**. Như vậy mỗi lần thử đều được thống kê và khi mạch mở, các lần retry còn lại bị từ chối ngay."
     },
     {
      "type": "mcq",
@@ -524,7 +524,7 @@
       "Chuyển sang fallback cho tất cả request"
      ],
      "answer": 2,
-     "explain": "Sau `BreakDuration`, breaker thăm dò xem dependency đã hồi phục chưa bằng vài request thử."
+     "explain": "Sau **`BreakDuration`**, breaker thăm dò xem dependency đã hồi phục chưa bằng vài request thử."
     },
     {
      "type": "fill",
@@ -537,7 +537,7 @@
       "AddFallback"
      ],
      "answer": 1,
-     "explain": "Bulkhead trong Polly v8 là `AddConcurrencyLimiter` (gói Polly.RateLimiting) — v8 không còn `BulkheadPolicy` riêng như v7."
+     "explain": "Bulkhead trong Polly v8 là **`AddConcurrencyLimiter`** (gói Polly.RateLimiting) — v8 không còn `BulkheadPolicy` riêng như v7."
     },
     {
      "type": "output",
@@ -550,13 +550,13 @@
       "12"
      ],
      "answer": 0,
-     "explain": "3 × 3 × 3 = 27 — retry storm. Mỗi tầng retry nhân số lời gọi xuống tầng dưới đúng lúc nó quá tải. Chỉ nên retry ở một tầng."
+     "explain": "3 × 3 × 3 = 27 — **retry storm**. Mỗi tầng retry nhân số lời gọi xuống tầng dưới đúng lúc nó quá tải. Chỉ nên retry ở **một tầng**."
     },
     {
      "type": "tf",
      "q": "`AddStandardResilienceHandler` mặc định có retry cả request POST.",
      "answer": true,
-     "explain": "Mặc định retry mọi method với lỗi 408/429/5xx. API không idempotent cần `o.Retry.DisableForUnsafeHttpMethods()` hoặc Idempotency-Key."
+     "explain": "Mặc định retry mọi method với lỗi 408/429/5xx. API không idempotent cần **`o.Retry.DisableForUnsafeHttpMethods()`** hoặc Idempotency-Key."
     },
     {
      "type": "fill",
@@ -569,7 +569,7 @@
       "DisableForUnsafeHttpMethods"
      ],
      "answer": 3,
-     "explain": "`DisableForUnsafeHttpMethods()` tắt retry cho POST/PATCH/PUT/DELETE/CONNECT, chỉ retry GET/HEAD/OPTIONS/TRACE."
+     "explain": "**`DisableForUnsafeHttpMethods()`** tắt retry cho POST/PATCH/PUT/DELETE/CONNECT, chỉ retry GET/HEAD/OPTIONS/TRACE."
     },
     {
      "type": "mcq",
@@ -581,7 +581,7 @@
       "Bỏ qua key và tạo key mới"
      ],
      "answer": 1,
-     "explain": "Lưu status + body theo key; request trùng trả lại kết quả cũ. Nếu body khác với lần đầu → 422; nếu đang xử lý → 409."
+     "explain": "Lưu status + body theo key; request trùng trả lại kết quả cũ. Nếu body khác với lần đầu → **422**; nếu đang xử lý → **409**."
     },
     {
      "type": "mcq",
@@ -593,7 +593,7 @@
       "retry → total timeout → breaker → attempt timeout"
      ],
      "answer": 2,
-     "explain": "Total timeout giới hạn cả chuỗi retry; breaker nằm trong retry để thống kê từng lần thử; attempt timeout trong cùng giới hạn mỗi lần gọi."
+     "explain": "**Total timeout** giới hạn cả chuỗi retry; breaker nằm trong retry để thống kê từng lần thử; attempt timeout trong cùng giới hạn mỗi lần gọi."
     }
    ]
   },
@@ -623,11 +623,11 @@
     },
     {
      "title": "Protobuf & contract testing",
-     "body": "Luật protobuf: **không đổi field number hay kiểu** trường đã có; trường mới dùng số mới; trường xoá phải `reserved`:\n\n```protobuf\nmessage Order {\n  string id = 1;\n  int64 total = 2;\n  reserved 3;\n  reserved \"warehouse\";\n}\n```\n\nKiểm tra tự động: `buf breaking`, oasdiff (OpenAPI), Pact (consumer-driven contract)."
+     "body": "Luật protobuf: không đổi **field number** hay kiểu trường đã có; trường mới dùng số mới; trường xoá phải **`reserved`**:\n\n```protobuf\nmessage Order {\n  string id = 1;\n  int64 total = 2;\n  reserved 3;\n  reserved \"warehouse\";\n}\n```\n\nKiểm tra tự động: **`buf breaking`**, oasdiff (OpenAPI), Pact (consumer-driven contract)."
     },
     {
      "title": "Nhớ nhanh",
-     "body": "- REST: public; gRPC: nội bộ nhanh; messaging: bất đồng bộ.\n- Chuỗi đồng bộ: latency cộng, availability nhân.\n- Gateway = cross-cutting; BFF = backend riêng mỗi frontend.\n- Contract chỉ **thêm**, không phá; protobuf không đổi field number, `reserved` trường xoá.\n- Tránh distributed monolith."
+     "body": "- REST: public; **gRPC**: nội bộ nhanh; messaging: bất đồng bộ.\n- Chuỗi đồng bộ: latency cộng, **availability nhân**.\n- Gateway = cross-cutting; **BFF** = backend riêng mỗi frontend.\n- Contract chỉ **thêm**, không phá; protobuf không đổi field number, `reserved` trường xoá.\n- Tránh **distributed monolith**."
     }
    ],
    "questions": [
@@ -642,7 +642,7 @@
       "9970"
      ],
      "answer": 3,
-     "explain": "0,999³ ≈ 0,997003 → ×10000 ≈ 9970,03, ép kiểu `int` cắt phần lẻ còn 9970 (tức ≈ 99,7%). Chuỗi đồng bộ càng dài availability càng giảm."
+     "explain": "0,999³ ≈ 0,997003 → ×10000 ≈ 9970,03, ép kiểu `int` cắt phần lẻ còn 9970 (tức ≈ 99,7%). Chuỗi đồng bộ càng dài **availability** càng giảm."
     },
     {
      "type": "mcq",
@@ -654,7 +654,7 @@
       "API công khai cho trình duyệt gọi trực tiếp"
      ],
      "answer": 0,
-     "explain": "gRPC dùng HTTP/2 + protobuf: nhỏ, nhanh, streaming, contract chặt. Trình duyệt không gọi gRPC thuần được, cần gRPC-Web hoặc JSON transcoding."
+     "explain": "gRPC dùng **HTTP/2 + protobuf**: nhỏ, nhanh, streaming, contract chặt. Trình duyệt không gọi gRPC thuần được, cần **gRPC-Web** hoặc JSON transcoding."
     },
     {
      "type": "tf",
@@ -672,7 +672,7 @@
       "Gateway chỉ dùng cho mobile, BFF cho web"
      ],
      "answer": 2,
-     "explain": "Gateway phục vụ mọi client (auth, rate limit, routing, TLS). BFF do team frontend sở hữu, tối ưu dữ liệu cho một loại client. Hai thứ có thể kết hợp."
+     "explain": "Gateway phục vụ mọi client (auth, rate limit, routing, TLS). **BFF** do team frontend sở hữu, tối ưu dữ liệu cho một loại client. Hai thứ có thể kết hợp."
     },
     {
      "type": "fill",
@@ -685,13 +685,13 @@
       "deprecated"
      ],
      "answer": 1,
-     "explain": "`reserved` cấm dùng lại số (và tên) đã xoá. Dùng lại số cũ với nghĩa khác khiến client cũ giải mã sai dữ liệu."
+     "explain": "**`reserved`** cấm dùng lại số (và tên) đã xoá. Dùng lại số cũ với nghĩa khác khiến client cũ giải mã sai dữ liệu."
     },
     {
      "type": "tf",
      "q": "Trong protobuf, đổi tên một trường nhưng giữ nguyên field number vẫn tương thích ở dạng nhị phân.",
      "answer": true,
-     "explain": "Wire format chỉ dùng field number, không dùng tên. Tuy vậy đổi tên vẫn có thể phá JSON transcoding và code sinh ra, nên cẩn thận."
+     "explain": "Wire format chỉ dùng **field number**, không dùng tên. Tuy vậy đổi tên vẫn có thể phá JSON transcoding và code sinh ra, nên cẩn thận."
     },
     {
      "type": "fill",
@@ -704,7 +704,7 @@
       "MapControllers"
      ],
      "answer": 2,
-     "explain": "`LoadFromConfig` nạp Routes + Clusters từ section cấu hình. `MapReverseProxy()` gắn proxy vào pipeline."
+     "explain": "**`LoadFromConfig`** nạp Routes + Clusters từ section cấu hình. `MapReverseProxy()` gắn proxy vào pipeline."
     },
     {
      "type": "output",
@@ -729,7 +729,7 @@
       "Monolith được deploy trên nhiều máy"
      ],
      "answer": 1,
-     "explain": "Có mọi nhược điểm của phân tán mà không có lợi ích độc lập. Tránh bằng ranh giới theo bounded context, giao tiếp bằng event, sao chép dữ liệu cần thiết."
+     "explain": "Có mọi nhược điểm của phân tán mà không có lợi ích độc lập. Tránh bằng ranh giới theo **bounded context**, giao tiếp bằng event, sao chép dữ liệu cần thiết."
     },
     {
      "type": "mcq",
@@ -741,7 +741,7 @@
       "Thêm trường mới `totalMoney` song song, deprecate `total` rồi gỡ khi traffic về 0"
      ],
      "answer": 3,
-     "explain": "Thêm song song (hoặc ra v2) giữ client cũ chạy được, sau đó công bố deprecation với ngày sunset và đo traffic trước khi gỡ."
+     "explain": "Thêm song song (hoặc ra v2) giữ client cũ chạy được, sau đó công bố deprecation với ngày **sunset** và đo traffic trước khi gỡ."
     }
    ]
   },
@@ -751,15 +751,15 @@
    "cards": [
     {
      "title": "Monitoring vs observability",
-     "body": "**Monitoring** trả lời các câu hỏi biết trước (CPU có cao không?). **Observability** cho phép hỏi câu hỏi **chưa biết trước** từ dữ liệu hệ thống phát ra.\n\nBa trụ cột:\n- **Metrics** → *có vấn đề không?* (số tổng hợp, rẻ, cho dashboard/alert).\n- **Traces** → *ở đâu?* (đường đi một request qua các service).\n- **Logs** → *chuyện gì?* (chi tiết sự kiện).\n\nLiên kết bằng **TraceId**."
+     "body": "Monitoring trả lời các câu hỏi biết trước (CPU có cao không?). Observability cho phép hỏi câu hỏi **chưa biết trước** từ dữ liệu hệ thống phát ra.\n\nBa trụ cột:\n- **Metrics** → *có vấn đề không?* (số tổng hợp, rẻ, cho dashboard/alert).\n- **Traces** → *ở đâu?* (đường đi một request qua các service).\n- **Logs** → *chuyện gì?* (chi tiết sự kiện).\n\nLiên kết bằng **TraceId**."
     },
     {
      "title": "OpenTelemetry trong .NET",
-     "body": ".NET dùng API **có sẵn**, OTel SDK chỉ lắng nghe và xuất:\n\n- Trace: `ActivitySource` / `Activity`\n- Metrics: `Meter` / `IMeterFactory`\n- Logs: `ILogger`\n\n```csharp\nbuilder.Services.AddOpenTelemetry()\n    .WithTracing(t => t.AddAspNetCoreInstrumentation()\n        .AddHttpClientInstrumentation()\n        .AddSource(\"Orders.Api\"))\n    .UseOtlpExporter();\n```"
+     "body": ".NET dùng API **có sẵn**, OTel SDK chỉ lắng nghe và xuất:\n\n- Trace: **`ActivitySource`** / `Activity`\n- Metrics: **`Meter`** / `IMeterFactory`\n- Logs: `ILogger`\n\n```csharp\nbuilder.Services.AddOpenTelemetry()\n    .WithTracing(t => t.AddAspNetCoreInstrumentation()\n        .AddHttpClientInstrumentation()\n        .AddSource(\"Orders.Api\"))\n    .UseOtlpExporter();\n```"
     },
     {
      "title": "Activity có thể null",
-     "body": "```csharp\nusing var activity = Telemetry.Source.StartActivity(\"ChargePayment\");\nactivity?.SetTag(\"order.id\", orderId);\n```\n\n`StartActivity` trả **null** khi không có listener nào đăng ký source đó (OTel chưa `AddSource`) hoặc sampler loại bỏ — thiết kế để tracing tắt thì không tốn chi phí. Luôn dùng `?.`. Lỗi thì `SetStatus(ActivityStatusCode.Error)`."
+     "body": "```csharp\nusing var activity = Telemetry.Source.StartActivity(\"ChargePayment\");\nactivity?.SetTag(\"order.id\", orderId);\n```\n\n`StartActivity` trả **null** khi không có **listener** nào đăng ký source đó (OTel chưa `AddSource`) hoặc sampler loại bỏ — thiết kế để tracing tắt thì không tốn chi phí. Luôn dùng **`?.`**. Lỗi thì `SetStatus(ActivityStatusCode.Error)`."
     },
     {
      "title": "Trace context propagation",
@@ -771,7 +771,7 @@
     },
     {
      "title": "SLI, SLO, error budget",
-     "body": "- **SLI** = sự kiện tốt / tổng sự kiện (vd request < 300ms và không 5xx).\n- **SLO** = mục tiêu SLI trong cửa sổ (vd 99,9% trong 30 ngày).\n- **Error budget** = 1 − SLO: 0,1% × 30 ngày ≈ **43 phút**.\n\nCòn budget → ra tính năng; cạn → ưu tiên độ tin cậy. Alert theo **burn rate** và **triệu chứng** người dùng thấy (lỗi, latency), không theo nguyên nhân (CPU cao); mỗi alert có runbook."
+     "body": "- **SLI** = sự kiện tốt / tổng sự kiện (vd request < 300ms và không 5xx).\n- **SLO** = mục tiêu SLI trong cửa sổ (vd 99,9% trong 30 ngày).\n- **Error budget** = 1 − SLO: 0,1% × 30 ngày ≈ **43 phút**.\n\nCòn budget → ra tính năng; cạn → ưu tiên độ tin cậy. Alert theo **burn rate** và triệu chứng người dùng thấy (lỗi, latency), không theo nguyên nhân (CPU cao); mỗi alert có runbook."
     },
     {
      "title": "Structured logging & .NET Aspire",
@@ -779,7 +779,7 @@
     },
     {
      "title": "Nhớ nhanh",
-     "body": "- Metrics → có vấn đề; traces → ở đâu; logs → chi tiết; nối bằng TraceId.\n- OTel .NET: `ActivitySource`, `Meter`, `ILogger`.\n- `StartActivity` có thể null → `?.`.\n- `traceparent` = version-traceId-spanId-flags; message phải tự chèn header.\n- Error budget = 1 − SLO; alert theo burn rate + triệu chứng."
+     "body": "- Metrics → có vấn đề; traces → ở đâu; logs → chi tiết; nối bằng **TraceId**.\n- OTel .NET: **`ActivitySource`**, `Meter`, `ILogger`.\n- `StartActivity` có thể null → **`?.`**.\n- **`traceparent`** = version-traceId-spanId-flags; message phải tự chèn header.\n- Error budget = 1 − SLO; alert theo **burn rate** + triệu chứng."
     }
    ],
    "questions": [
@@ -793,7 +793,7 @@
       "Distributed traces"
      ],
      "answer": 3,
-     "explain": "Metrics cho biết *có vấn đề*, traces chỉ ra *ở đâu* trong chuỗi gọi, logs cho chi tiết. Thường đi từ alert metric → trace mẫu → log cùng TraceId."
+     "explain": "Metrics cho biết *có vấn đề*, traces chỉ ra *ở đâu* trong chuỗi gọi, logs cho chi tiết. Thường đi từ alert metric → trace mẫu → log cùng **TraceId**."
     },
     {
      "type": "output",
@@ -806,13 +806,13 @@
       "Ném InvalidOperationException"
      ],
      "answer": 0,
-     "explain": "Không có `ActivityListener` (OTel chưa `AddSource(\"Demo\")`) nên `StartActivity` trả null để không tốn chi phí. Vì vậy luôn viết `activity?.SetTag(...)`."
+     "explain": "Không có **`ActivityListener`** (OTel chưa `AddSource(\"Demo\")`) nên `StartActivity` trả null để không tốn chi phí. Vì vậy luôn viết **`activity?.SetTag(...)`**."
     },
     {
      "type": "tf",
      "q": "Trong .NET, để tạo span cho OpenTelemetry phải tham chiếu kiểu `Tracer` của OTel SDK thay vì dùng `System.Diagnostics.Activity`.",
      "answer": false,
-     "explain": ".NET dùng `ActivitySource`/`Activity` có sẵn trong BCL làm API tracing; OTel SDK chỉ đăng ký listener và xuất dữ liệu."
+     "explain": ".NET dùng **`ActivitySource`**/`Activity` có sẵn trong BCL làm API tracing; OTel SDK chỉ đăng ký listener và xuất dữ liệu."
     },
     {
      "type": "output",
@@ -825,7 +825,7 @@
       "4\n16\n01"
      ],
      "answer": 1,
-     "explain": "4 phần: version, traceId (16 byte = 32 ký tự hex), parent spanId (8 byte = 16 hex), flags. `01` nghĩa là sampled."
+     "explain": "4 phần: version, traceId (16 byte = 32 ký tự hex), parent spanId (8 byte = 16 hex), flags. `01` nghĩa là **sampled**."
     },
     {
      "type": "mcq",
@@ -837,7 +837,7 @@
       "Không cần OpenTelemetry Collector"
      ],
      "answer": 2,
-     "explain": "Tail sampling nhìn toàn bộ trace rồi mới chọn giữ, nên không bỏ sót lỗi hiếm. Đổi lại phải đệm span và gom span một trace về cùng collector."
+     "explain": "**Tail sampling** nhìn toàn bộ trace rồi mới chọn giữ, nên không bỏ sót lỗi hiếm. Đổi lại phải đệm span và gom span một trace về cùng collector."
     },
     {
      "type": "fill",
@@ -850,7 +850,7 @@
       "string.Format(\"Order {0} placed\")"
      ],
      "answer": 1,
-     "explain": "Message template giữ `OrderId` là thuộc tính riêng. Nội suy `$\"...\"` hay cộng chuỗi biến nó thành văn bản phẳng, mất khả năng lọc và tốn cấp phát."
+     "explain": "**Message template** giữ `OrderId` là thuộc tính riêng. Nội suy `$\"...\"` hay cộng chuỗi biến nó thành văn bản phẳng, mất khả năng lọc và tốn cấp phát."
     },
     {
      "type": "output",
@@ -863,7 +863,7 @@
       "432"
      ],
      "answer": 2,
-     "explain": "30 × 24 × 60 = 43.200 phút × 0,001 = 43,2 → làm tròn 43 phút. Đó là thời gian hỏng được phép trong cửa sổ."
+     "explain": "30 × 24 × 60 = 43.200 phút × 0,001 = 43,2 → làm tròn **43 phút**. Đó là thời gian hỏng được phép trong cửa sổ."
     },
     {
      "type": "tf",
@@ -882,7 +882,7 @@
       "AddService"
      ],
      "answer": 0,
-     "explain": "`AddSource` đăng ký listener cho ActivitySource theo tên. Quên dòng này thì `StartActivity` trả null và span tự tạo không bao giờ xuất hiện."
+     "explain": "**`AddSource`** đăng ký listener cho ActivitySource theo tên. Quên dòng này thì `StartActivity` trả null và span tự tạo không bao giờ xuất hiện."
     },
     {
      "type": "mcq",
@@ -894,7 +894,7 @@
       "Vì cardinality cao làm bùng nổ số chuỗi thời gian, tốn bộ nhớ và chi phí"
      ],
      "answer": 3,
-     "explain": "Mỗi tổ hợp giá trị tag là một time series riêng. Hàng triệu userId → hàng triệu series. Thông tin theo user nên để ở trace/log."
+     "explain": "Mỗi tổ hợp giá trị tag là một **time series** riêng. Hàng triệu userId → hàng triệu series. Thông tin theo user nên để ở trace/log."
     }
    ]
   },
@@ -904,11 +904,11 @@
    "cards": [
     {
      "title": "Tư duy hệ phân tán",
-     "body": "Mọi thứ có thể lỗi bất cứ lúc nào: thiết kế cho **mất, trùng, chậm, đảo thứ tự**.\n\n- Ghi DB + gửi message → **outbox**.\n- Nhận message → **idempotent / inbox**.\n- Nhiều service một nghiệp vụ → **saga** + compensation + timeout, không 2PC."
+     "body": "Mọi thứ có thể lỗi bất cứ lúc nào: thiết kế cho mất, trùng, chậm, **đảo thứ tự**.\n\n- Ghi DB + gửi message → **outbox**.\n- Nhận message → **idempotent / inbox**.\n- Nhiều service một nghiệp vụ → **saga** + compensation + timeout, không 2PC."
     },
     {
      "title": "Gọi đồng bộ an toàn",
-     "body": "- **Timeout** (attempt + total).\n- **Retry** lỗi tạm thời, backoff + **jitter**, chỉ ở một tầng.\n- **Circuit breaker** để fail nhanh.\n- **Bulkhead** cô lập theo dependency.\n- **Fallback** có nghĩa nghiệp vụ.\n- POST → **Idempotency-Key**."
+     "body": "- Timeout (attempt + total).\n- Retry lỗi tạm thời, backoff + **jitter**, chỉ ở một tầng.\n- **Circuit breaker** để fail nhanh.\n- **Bulkhead** cô lập theo dependency.\n- **Fallback** có nghĩa nghiệp vụ.\n- POST → **Idempotency-Key**."
     },
     {
      "title": "Ba cách làm consumer idempotent",
@@ -916,15 +916,15 @@
     },
     {
      "title": "Chọn giao tiếp & contract",
-     "body": "- REST: public/trình duyệt. gRPC: nội bộ nhanh. Messaging: bất đồng bộ, fan-out.\n- Contract **chỉ thêm, không phá**; cần phá thì v2 + sunset.\n- Protobuf: không đổi field number, `reserved` trường xoá."
+     "body": "- REST: public/trình duyệt. **gRPC**: nội bộ nhanh. Messaging: bất đồng bộ, fan-out.\n- Contract **chỉ thêm, không phá**; cần phá thì **v2 + sunset**.\n- Protobuf: không đổi **field number**, `reserved` trường xoá."
     },
     {
      "title": "Quan sát & cách trả lời Senior",
-     "body": "- OTel cho logs/metrics/traces, **TraceId xuyên suốt**, `traceparent` qua cả message.\n- SLO + alert theo burn rate và triệu chứng.\n\nCâu trả lời Senior luôn có: **định nghĩa ngắn → cách làm → đánh đổi → lỗi thường gặp**. Luyện nói thành tiếng, mỗi câu 1–2 phút."
+     "body": "- OTel cho logs/metrics/traces, **TraceId xuyên suốt**, `traceparent` qua cả message.\n- SLO + alert theo **burn rate** và triệu chứng.\n\nCâu trả lời Senior luôn có: định nghĩa ngắn → cách làm → **đánh đổi** → lỗi thường gặp. Luyện nói thành tiếng, mỗi câu 1–2 phút."
     },
     {
      "title": "Nhớ nhanh",
-     "body": "- Outbox (gửi) + inbox (nhận) = at-least-once an toàn.\n- Saga + compensation + timeout; tránh 2PC.\n- Timeout + retry jitter + breaker + bulkhead.\n- REST / gRPC / messaging tuỳ nhu cầu.\n- TraceId xuyên suốt, SLO + burn rate."
+     "body": "- **Outbox** (gửi) + inbox (nhận) = at-least-once an toàn.\n- Saga + compensation + timeout; tránh **2PC**.\n- Timeout + retry jitter + breaker + **bulkhead**.\n- **REST / gRPC / messaging** tuỳ nhu cầu.\n- TraceId xuyên suốt, **SLO + burn rate**."
     }
    ],
    "questions": [
@@ -938,13 +938,13 @@
       "Transactional outbox"
      ],
      "answer": 3,
-     "explain": "Outbox lưu event cùng transaction với dữ liệu, relay publish sau → không mất event. Gọi HTTP trong transaction vẫn là dual write."
+     "explain": "Outbox lưu event cùng transaction với dữ liệu, relay publish sau → không mất event. Gọi HTTP trong transaction vẫn là **dual write**."
     },
     {
      "type": "tf",
      "q": "Kết hợp outbox ở phía gửi với consumer idempotent cho kết quả nghiệp vụ \"như thể exactly-once\".",
      "answer": true,
-     "explain": "Outbox đảm bảo không mất (at-least-once), consumer idempotent làm việc xử lý trùng vô hại — đây là công thức thực tế thay cho exactly-once."
+     "explain": "Outbox đảm bảo không mất (at-least-once), **consumer idempotent** làm việc xử lý trùng vô hại — đây là công thức thực tế thay cho exactly-once."
     },
     {
      "type": "mcq",
@@ -956,7 +956,7 @@
       "`UPDATE Orders SET Status='Paid' WHERE Id=@id AND Status='Pending'`"
      ],
      "answer": 0,
-     "explain": "Tăng retry chỉ làm tăng khả năng giao trùng, không làm xử lý trùng vô hại. Ba cách còn lại đều chặn tác động lặp."
+     "explain": "**Tăng retry** chỉ làm tăng khả năng giao trùng, không làm xử lý trùng vô hại. Ba cách còn lại đều chặn tác động lặp."
     },
     {
      "type": "output",
@@ -969,7 +969,7 @@
       "Pending 1"
      ],
      "answer": 2,
-     "explain": "Lần 2 thấy `status` đã là `Paid` nên return. Trong DB làm điều này nguyên tử bằng `UPDATE ... WHERE Status = 'Pending'` và kiểm tra số dòng bị ảnh hưởng."
+     "explain": "Lần 2 thấy `status` đã là `Paid` nên return. Trong DB làm điều này **nguyên tử** bằng `UPDATE ... WHERE Status = 'Pending'` và kiểm tra số dòng bị ảnh hưởng."
     },
     {
      "type": "mcq",
@@ -981,7 +981,7 @@
       "Fallback"
      ],
      "answer": 1,
-     "explain": "Circuit breaker mở mạch khi tỷ lệ lỗi vượt ngưỡng và từ chối ngay các lời gọi. Bulkhead giới hạn đồng thời, fallback trả giá trị thay thế."
+     "explain": "**Circuit breaker** mở mạch khi tỷ lệ lỗi vượt ngưỡng và từ chối ngay các lời gọi. Bulkhead giới hạn đồng thời, fallback trả giá trị thay thế."
     },
     {
      "type": "fill",
@@ -994,13 +994,13 @@
       "UseRandom"
      ],
      "answer": 0,
-     "explain": "Thuộc tính là `UseJitter`. Polly v8 dùng thuật toán decorrelated jitter cải tiến khi bật cờ này."
+     "explain": "Thuộc tính là **`UseJitter`**. Polly v8 dùng thuật toán decorrelated jitter cải tiến khi bật cờ này."
     },
     {
      "type": "tf",
      "q": "Saga đảm bảo isolation giống ACID transaction nếu dùng orchestration.",
      "answer": false,
-     "explain": "Dù choreography hay orchestration, mỗi bước saga commit ngay nên không có isolation. Orchestration chỉ giúp luồng tường minh hơn."
+     "explain": "Dù choreography hay orchestration, mỗi bước saga commit ngay nên **không có isolation**. Orchestration chỉ giúp luồng tường minh hơn."
     },
     {
      "type": "output",
@@ -1013,7 +1013,7 @@
       "False"
      ],
      "answer": 3,
-     "explain": "`tp[^2..]` lấy \"00\" → flags = 0, bit sampled tắt → `False`. Service nhận dùng cờ này (parent-based sampler) để quyết định có ghi span hay không."
+     "explain": "`tp[^2..]` lấy \"00\" → flags = 0, **bit sampled** tắt → `False`. Service nhận dùng cờ này (parent-based sampler) để quyết định có ghi span hay không."
     },
     {
      "type": "fill",
@@ -1026,7 +1026,7 @@
       "AddResiliencePipeline"
      ],
      "answer": 1,
-     "explain": "`AddStandardResilienceHandler` (Microsoft.Extensions.Http.Resilience) gồm rate limiter, total timeout, retry, breaker, attempt timeout. `AddPolicyHandler` là kiểu Polly v7 cũ."
+     "explain": "**`AddStandardResilienceHandler`** (Microsoft.Extensions.Http.Resilience) gồm rate limiter, total timeout, retry, breaker, attempt timeout. `AddPolicyHandler` là kiểu Polly v7 cũ."
     },
     {
      "type": "mcq",
@@ -1038,7 +1038,7 @@
       "Team khác có đang dùng không"
      ],
      "answer": 1,
-     "explain": "Mọi pattern đều có đánh đổi. Hiểu vấn đề nó giải quyết và chi phí đi kèm giúp tránh dùng pattern chỉ vì \"nghe hay\"."
+     "explain": "Mọi pattern đều có **đánh đổi**. Hiểu vấn đề nó giải quyết và chi phí đi kèm giúp tránh dùng pattern chỉ vì \"nghe hay\"."
     }
    ]
   }

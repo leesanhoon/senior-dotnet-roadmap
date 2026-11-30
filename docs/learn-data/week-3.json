@@ -11,7 +11,7 @@
     },
     {
      "title": "SaveChanges & DetectChanges",
-     "body": "Khi `SaveChanges()` chạy, EF gọi `DetectChanges()`: duyệt **mọi** entity đang track, so từng property với snapshot. Property nào khác thì đánh dấu `IsModified`, và SQL chỉ cập nhật đúng cột đó:\n\n```sql\nUPDATE [Orders] SET [Status] = @p0 WHERE [Id] = @p1;\n```\n\nHệ quả: context ôm 50.000 entity thì mỗi lần `DetectChanges` rất tốn CPU. Context sống lâu = chậm dần."
+     "body": "Khi `SaveChanges()` chạy, EF gọi **`DetectChanges()`**: duyệt **mọi** entity đang track, so từng property với **snapshot**. Property nào khác thì đánh dấu `IsModified`, và SQL chỉ cập nhật đúng cột đó:\n\n```sql\nUPDATE [Orders] SET [Status] = @p0 WHERE [Id] = @p1;\n```\n\nHệ quả: context ôm 50.000 entity thì mỗi lần `DetectChanges` rất tốn CPU. Context sống lâu = **chậm dần**."
     },
     {
      "title": "AsNoTracking & projection",
@@ -27,15 +27,15 @@
     },
     {
      "title": "Pooling & IDbContextFactory",
-     "body": "- `AddDbContextPool`: tái sử dụng instance, reset state khi trả về pool. Constructor chỉ chạy **một lần** → không inject service scoped (user, tenant) vào context. Chỉ có ý nghĩa ở throughput rất cao — đo trước khi dùng.\n- `IDbContextFactory<T>`: bạn tự tạo và `Dispose` context. Dùng cho worker, Blazor Server, tác vụ song song (mỗi task một context).\n\n```csharp\nawait using var db = await factory.CreateDbContextAsync(ct);\n```"
+     "body": "- **`AddDbContextPool`**: tái sử dụng instance, reset state khi trả về pool. Constructor chỉ chạy **một lần** → không inject service scoped (user, tenant) vào context. Chỉ có ý nghĩa ở throughput rất cao — đo trước khi dùng.\n- **`IDbContextFactory<T>`**: bạn tự tạo và `Dispose` context. Dùng cho worker, Blazor Server, tác vụ song song (mỗi task một context).\n\n```csharp\nawait using var db = await factory.CreateDbContextAsync(ct);\n```"
     },
     {
      "title": "Xem SQL sinh ra",
-     "body": "- `query.ToQueryString()`: in SQL của một query (kèm `DECLARE` tham số) để dán vào SSMS. Chỉ dùng cho query trả về tập, không dùng sau `FirstAsync`/`CountAsync`.\n- `LogTo(Console.WriteLine, ...)`: log mọi lệnh đã chạy, kèm thời gian — đếm dòng để phát hiện N+1.\n- `TagWith(\"...\")`: gắn comment vào SQL để tìm query trong log/Query Store.\n- `EnableSensitiveDataLogging()`: hiện giá trị tham số — **chỉ bật ở dev**."
+     "body": "- **`query.ToQueryString()`**: in SQL của một query (kèm `DECLARE` tham số) để dán vào SSMS. Chỉ dùng cho query trả về tập, không dùng sau `FirstAsync`/`CountAsync`.\n- `LogTo(Console.WriteLine, ...)`: log mọi lệnh đã chạy, kèm thời gian — đếm dòng để phát hiện **N+1**.\n- **`TagWith(\"...\")`**: gắn comment vào SQL để tìm query trong log/Query Store.\n- `EnableSensitiveDataLogging()`: hiện giá trị tham số — **chỉ bật ở dev**."
     },
     {
      "title": "Nhớ nhanh",
-     "body": "- ChangeTracker = state + snapshot + identity map.\n- Đọc: projection DTO hoặc `AsNoTracking`; ghi: tracking.\n- Chỉ `Find` tra ChangeTracker trước; `First/Where` luôn chạy SQL.\n- `DbContext` Scoped, ngắn hạn, không thread-safe; worker → `IDbContextFactory`.\n- Xem SQL: `ToQueryString`, `LogTo`, `TagWith`."
+     "body": "- ChangeTracker = state + snapshot + **identity map**.\n- Đọc: projection DTO hoặc **`AsNoTracking`**; ghi: tracking.\n- Chỉ **`Find`** tra ChangeTracker trước; `First/Where` luôn chạy SQL.\n- `DbContext` Scoped, ngắn hạn, **không thread-safe**; worker → `IDbContextFactory`.\n- Xem SQL: **`ToQueryString`**, `LogTo`, `TagWith`."
     }
    ],
    "questions": [
@@ -49,13 +49,13 @@
       "Detached"
      ],
      "answer": 0,
-     "explain": "Query tracking đưa entity vào ChangeTracker ở trạng thái `Unchanged` kèm snapshot. `Detached` là khi dùng `AsNoTracking` hoặc object tự `new` chưa gắn vào context."
+     "explain": "Query tracking đưa entity vào ChangeTracker ở trạng thái **`Unchanged`** kèm **snapshot**. `Detached` là khi dùng `AsNoTracking` hoặc object tự `new` chưa gắn vào context."
     },
     {
      "type": "tf",
      "q": "Gọi `db.Orders.First(o => o.Id == 42)` hai lần liên tiếp trên cùng context thì lần thứ hai không chạy SQL nhờ identity map.",
      "answer": false,
-     "explain": "Sai. `First/Where` luôn chạy SQL; identity map chỉ khiến EF trả lại instance cũ (giá trị trong bộ nhớ thắng). Chỉ `Find` mới tra ChangeTracker trước khi xuống DB."
+     "explain": "Sai. `First/Where` luôn chạy SQL; **identity map** chỉ khiến EF trả lại instance cũ (giá trị trong bộ nhớ thắng). Chỉ **`Find`** mới tra ChangeTracker trước khi xuống DB."
     },
     {
      "type": "mcq",
@@ -67,13 +67,13 @@
       "Query tracking rồi map sang DTO"
      ],
      "answer": 1,
-     "explain": "Projection chỉ SELECT đúng cột cần và DTO không bị track, nên vừa ít dữ liệu vừa không tốn snapshot. Load entity rồi map là thừa cột và (nếu tracking) thừa snapshot."
+     "explain": "**Projection** chỉ SELECT đúng cột cần và DTO không bị track, nên vừa ít dữ liệu vừa không tốn snapshot. Load entity rồi map là thừa cột và (nếu tracking) thừa snapshot."
     },
     {
      "type": "tf",
      "q": "Chạy `await Task.WhenAll(db.Orders.CountAsync(), db.Customers.CountAsync())` trên cùng một `DbContext` sẽ ném `InvalidOperationException`.",
      "answer": true,
-     "explain": "Đúng. `DbContext` không thread-safe và không hỗ trợ nhiều thao tác đồng thời. Muốn song song thì mỗi tác vụ dùng context riêng (qua `IDbContextFactory`)."
+     "explain": "Đúng. `DbContext` **không thread-safe** và không hỗ trợ nhiều thao tác đồng thời. Muốn song song thì mỗi tác vụ dùng context riêng (qua `IDbContextFactory`)."
     },
     {
      "type": "fill",
@@ -86,7 +86,7 @@
       "ToSql"
      ],
      "answer": 2,
-     "explain": "`ToQueryString()` trả SQL kèm khai báo tham số. Nó chỉ dùng cho query trả về tập — sau `FirstAsync`/`CountAsync` query đã thực thi rồi."
+     "explain": "**`ToQueryString()`** trả SQL kèm khai báo tham số. Nó chỉ dùng cho query trả về tập — sau `FirstAsync`/`CountAsync` query đã thực thi rồi."
     },
     {
      "type": "fill",
@@ -99,7 +99,7 @@
       "CreateDbContextAsync"
      ],
      "answer": 3,
-     "explain": "`IDbContextFactory<T>.CreateDbContextAsync` tạo context mới mà bạn tự `Dispose`. Inject thẳng `DbContext` Scoped vào Singleton là captive dependency."
+     "explain": "**`IDbContextFactory<T>.CreateDbContextAsync`** tạo context mới mà bạn tự `Dispose`. Inject thẳng `DbContext` Scoped vào Singleton là **captive dependency**."
     },
     {
      "type": "output",
@@ -112,7 +112,7 @@
       "Detached Unchanged Modified"
      ],
      "answer": 0,
-     "explain": "`Add` → `Added`; sau `SaveChanges` → `Unchanged`. Sửa property rồi gọi `Entry(p)` thì EF chạy detect changes cho entity đó nên thấy `Modified`."
+     "explain": "`Add` → `Added`; sau `SaveChanges` → `Unchanged`. Sửa property rồi gọi `Entry(p)` thì EF chạy **detect changes** cho entity đó nên thấy `Modified`."
     },
     {
      "type": "output",
@@ -125,7 +125,7 @@
       "True False"
      ],
      "answer": 3,
-     "explain": "Hai query tracking trả về cùng instance nhờ identity map. Query `AsNoTracking` không dùng identity map của context nên tạo object mới."
+     "explain": "Hai query tracking trả về cùng instance nhờ **identity map**. Query `AsNoTracking` không dùng identity map của context nên tạo object mới."
     },
     {
      "type": "mcq",
@@ -137,7 +137,7 @@
       "Đặt `poolSize` nhỏ hơn mặc định"
      ],
      "answer": 2,
-     "explain": "Với pooling, constructor chỉ chạy một lần và instance được tái sử dụng giữa các request, nên service scoped bị giữ lại sai người dùng. Constructor chỉ nên nhận `DbContextOptions`."
+     "explain": "Với **pooling**, constructor chỉ chạy một lần và instance được tái sử dụng giữa các request, nên service scoped bị giữ lại sai người dùng. Constructor chỉ nên nhận **`DbContextOptions`**."
     },
     {
      "type": "mcq",
@@ -149,7 +149,7 @@
       "Chuyển sang `AsNoTrackingWithIdentityResolution`"
      ],
      "answer": 1,
-     "explain": "Nguyên nhân là ChangeTracker phình to nên mỗi `DetectChanges` duyệt lại toàn bộ entity. `Clear()` (hoặc context mới mỗi batch) giữ tracker nhỏ; `AsNoTracking...` chỉ áp dụng cho query, không cho insert."
+     "explain": "Nguyên nhân là **ChangeTracker phình to** nên mỗi `DetectChanges` duyệt lại toàn bộ entity. **`Clear()`** (hoặc context mới mỗi batch) giữ tracker nhỏ; `AsNoTracking...` chỉ áp dụng cho query, không cho insert."
     }
    ]
   },
@@ -183,11 +183,11 @@
     },
     {
      "title": "Cập nhật cộng dồn: atomic UPDATE",
-     "body": "Trừ tồn kho kiểu đọc–sửa–ghi (`stock = stock - 1` trong C#) dễ race. Dùng UPDATE có điều kiện, atomic ngay trên DB:\n\n```csharp\nint n = await db.Products\n    .Where(p => p.Id == id && p.Stock >= qty)\n    .ExecuteUpdateAsync(s => s.SetProperty(p => p.Stock, p => p.Stock - qty));\nif (n == 0) return Results.Conflict(\"Hết hàng\");\n```"
+     "body": "Trừ tồn kho kiểu **đọc–sửa–ghi** (`stock = stock - 1` trong C#) dễ race. Dùng **UPDATE có điều kiện**, atomic ngay trên DB:\n\n```csharp\nint n = await db.Products\n    .Where(p => p.Id == id && p.Stock >= qty)\n    .ExecuteUpdateAsync(s => s.SetProperty(p => p.Stock, p => p.Stock - qty));\nif (n == 0) return Results.Conflict(\"Hết hàng\");\n```"
     },
     {
      "title": "Nhớ nhanh",
-     "body": "- N+1: phát hiện bằng log/APM; tắt lazy loading.\n- Đọc → `Select` DTO; ghi → `Include`; nhiều collection → `AsSplitQuery`.\n- `ExecuteUpdate/Delete` bỏ qua ChangeTracker & interceptor.\n- Bulk lớn → `SqlBulkCopy`; compiled query chỉ giảm overhead LINQ.\n- RowVersion → `DbUpdateConcurrencyException` → 409/412."
+     "body": "- **N+1**: phát hiện bằng log/APM; tắt lazy loading.\n- Đọc → `Select` DTO; ghi → `Include`; nhiều collection → **`AsSplitQuery`**.\n- `ExecuteUpdate/Delete` **bỏ qua ChangeTracker** & interceptor.\n- Bulk lớn → **`SqlBulkCopy`**; compiled query chỉ giảm overhead LINQ.\n- RowVersion → **`DbUpdateConcurrencyException`** → 409/412."
     }
    ],
    "questions": [
@@ -201,7 +201,7 @@
       "Thiếu index trên `Orders.CreatedAt`"
      ],
      "answer": 0,
-     "explain": "1 query danh sách + 50 query con là dấu hiệu N+1, thường do lazy loading trong vòng lặp. Thiếu index làm query chậm chứ không làm tăng số query."
+     "explain": "1 query danh sách + 50 query con là dấu hiệu **N+1**, thường do **lazy loading** trong vòng lặp. Thiếu index làm query chậm chứ không làm tăng số query."
     },
     {
      "type": "mcq",
@@ -213,19 +213,19 @@
       "Dùng `EF.CompileAsyncQuery`"
      ],
      "answer": 1,
-     "explain": "Hai collection cùng cấp gây cartesian explosion (items × payments). `AsSplitQuery` tách thành nhiều câu SQL. `AsNoTracking` không giảm số dòng trả về."
+     "explain": "Hai collection cùng cấp gây **cartesian explosion** (items × payments). **`AsSplitQuery`** tách thành nhiều câu SQL. `AsNoTracking` không giảm số dòng trả về."
     },
     {
      "type": "tf",
      "q": "`ExecuteUpdateAsync` chỉ được gửi xuống DB khi gọi `SaveChangesAsync`.",
      "answer": false,
-     "explain": "Sai. `ExecuteUpdate/Delete` chạy ngay lập tức, bỏ qua ChangeTracker. Muốn chung transaction với `SaveChanges` khác thì mở transaction tường minh."
+     "explain": "Sai. `ExecuteUpdate/Delete` chạy ngay lập tức, **bỏ qua ChangeTracker**. Muốn chung transaction với `SaveChanges` khác thì mở transaction tường minh."
     },
     {
      "type": "tf",
      "q": "`EF.CompileAsyncQuery` giúp câu SQL chạy nhanh hơn trên SQL Server.",
      "answer": false,
-     "explain": "Sai. Compiled query chỉ bỏ bước dịch/tra cache LINQ phía ứng dụng. Câu SQL gửi xuống không đổi, nên tốc độ trên server như cũ."
+     "explain": "Sai. **Compiled query** chỉ bỏ bước dịch/tra cache LINQ phía ứng dụng. Câu SQL gửi xuống không đổi, nên tốc độ trên server như cũ."
     },
     {
      "type": "mcq",
@@ -237,7 +237,7 @@
       "Interceptor vẫn chạy, dòng được soft delete"
      ],
      "answer": 2,
-     "explain": "`ExecuteDelete` sinh thẳng câu DELETE, không đi qua pipeline `SaveChanges` nên interceptor không chạy. Muốn soft delete hàng loạt thì dùng `ExecuteUpdate` set `IsDeleted`."
+     "explain": "`ExecuteDelete` sinh thẳng câu DELETE, không đi qua pipeline `SaveChanges` nên **interceptor không chạy**. Muốn soft delete hàng loạt thì dùng `ExecuteUpdate` set `IsDeleted`."
     },
     {
      "type": "mcq",
@@ -249,7 +249,7 @@
       "`SqlBulkCopy`"
      ],
      "answer": 3,
-     "explain": "`SqlBulkCopy` dùng giao thức bulk của SQL Server, nhanh hơn hàng chục lần. `AddRange` có batch nhưng vẫn đi qua ChangeTracker, hợp cho vài nghìn dòng."
+     "explain": "**`SqlBulkCopy`** dùng giao thức bulk của SQL Server, nhanh hơn hàng chục lần. `AddRange` có batch nhưng vẫn đi qua ChangeTracker, hợp cho vài nghìn dòng."
     },
     {
      "type": "fill",
@@ -262,7 +262,7 @@
       "UpdateRange"
      ],
      "answer": 2,
-     "explain": "`ExecuteUpdateAsync` với `SetProperty` dịch thành `UPDATE ... SET Price = Price * 1.1 WHERE CategoryId = 5`. `UpdateRange` cần entity đã load và đi qua ChangeTracker."
+     "explain": "**`ExecuteUpdateAsync`** với `SetProperty` dịch thành `UPDATE ... SET Price = Price * 1.1 WHERE CategoryId = 5`. `UpdateRange` cần entity đã load và đi qua ChangeTracker."
     },
     {
      "type": "fill",
@@ -275,7 +275,7 @@
       "IsModified"
      ],
      "answer": 1,
-     "explain": "EF dùng `OriginalValue` trong mệnh đề `WHERE RowVersion = @original`. Không gán thì original là bản vừa load (mới nhất) nên không bao giờ phát hiện xung đột."
+     "explain": "EF dùng **`OriginalValue`** trong mệnh đề `WHERE RowVersion = @original`. Không gán thì original là bản vừa load (mới nhất) nên không bao giờ phát hiện xung đột."
     },
     {
      "type": "output",
@@ -288,7 +288,7 @@
       "Số query: 8"
      ],
      "answer": 0,
-     "explain": "1 lần lấy danh sách + 4 lần lấy customer trong vòng lặp = 5. Đây chính là N+1 với N = 4."
+     "explain": "1 lần lấy danh sách + 4 lần lấy customer trong vòng lặp = 5. Đây chính là **N+1** với N = 4."
     },
     {
      "type": "output",
@@ -301,7 +301,7 @@
       "Conflict"
      ],
      "answer": 3,
-     "explain": "B lưu với original `Version` cũ, nhưng A đã đổi `Version` trong DB → 0 dòng khớp → `DbUpdateConcurrencyException`. Không có token thì B ghi đè âm thầm (lost update)."
+     "explain": "B lưu với original `Version` cũ, nhưng A đã đổi `Version` trong DB → 0 dòng khớp → **`DbUpdateConcurrencyException`**. Không có token thì B ghi đè âm thầm (**lost update**)."
     }
    ]
   },
@@ -311,11 +311,11 @@
    "cards": [
     {
      "title": "Clustered index",
-     "body": "Index lưu dạng **B-tree** gồm các page 8 KB. Với **clustered index**, mức lá **chính là dữ liệu** của bảng, sắp theo khoá → mỗi bảng tối đa **1**.\n\nKhoá clustered tốt: **hẹp, duy nhất, tĩnh, tăng dần** (`INT/BIGINT IDENTITY`).\n\nTránh `Guid.NewGuid()` làm khoá clustered: insert rơi vào page ngẫu nhiên → **page split**, phân mảnh. Cần GUID thì dùng GUID tuần tự (`NEWSEQUENTIALID()`, `Guid.CreateVersion7()`)."
+     "body": "Index lưu dạng **B-tree** gồm các page 8 KB. Với **clustered index**, mức lá **chính là dữ liệu** của bảng, sắp theo khoá → mỗi bảng tối đa 1.\n\nKhoá clustered tốt: hẹp, duy nhất, tĩnh, **tăng dần** (`INT/BIGINT IDENTITY`).\n\nTránh `Guid.NewGuid()` làm khoá clustered: insert rơi vào page ngẫu nhiên → **page split**, phân mảnh. Cần GUID thì dùng GUID tuần tự (`NEWSEQUENTIALID()`, `Guid.CreateVersion7()`)."
     },
     {
      "title": "Non-clustered & key lookup",
-     "body": "Non-clustered index là B-tree riêng; lá chứa **cột khoá index + khoá clustered** (để tra ngược về dữ liệu).\n\nNếu query cần cột không có trong index, SQL Server phải đi **Key Lookup** về clustered cho **từng dòng** — vài dòng thì ổn, hàng chục nghìn dòng thì rất đắt.\n\nVì khoá clustered được chép vào mọi non-clustered index, nó càng phải hẹp."
+     "body": "Non-clustered index là B-tree riêng; lá chứa cột khoá index + **khoá clustered** (để tra ngược về dữ liệu).\n\nNếu query cần cột không có trong index, SQL Server phải đi **Key Lookup** về clustered cho **từng dòng** — vài dòng thì ổn, hàng chục nghìn dòng thì rất đắt.\n\nVì khoá clustered được chép vào mọi non-clustered index, nó càng phải hẹp."
     },
     {
      "title": "Covering index với INCLUDE",
@@ -327,7 +327,7 @@
     },
     {
      "title": "Đọc execution plan",
-     "body": "Đọc plan **từ phải sang trái**. Toán tử cần để ý:\n\n- **Index Seek**: đi thẳng tới khoảng khoá — thường tốt.\n- **Scan**: đọc cả index/bảng — xấu nếu bảng lớn mà chỉ cần ít dòng (lấy 80% bảng thì scan lại rẻ hơn).\n- **Key Lookup**: thiếu cột → thêm `INCLUDE` (xem *Output List*).\n- So **estimated vs actual rows**: lệch lớn = statistics có vấn đề.\n\nĐo bằng `SET STATISTICS IO ON` → nhìn **logical reads**, không nhìn mỗi thời gian."
+     "body": "Đọc plan **từ phải sang trái**. Toán tử cần để ý:\n\n- **Index Seek**: đi thẳng tới khoảng khoá — thường tốt.\n- Scan: đọc cả index/bảng — xấu nếu bảng lớn mà chỉ cần ít dòng (lấy 80% bảng thì scan lại rẻ hơn).\n- **Key Lookup**: thiếu cột → thêm `INCLUDE` (xem *Output List*).\n- So **estimated vs actual rows**: lệch lớn = statistics có vấn đề.\n\nĐo bằng `SET STATISTICS IO ON` → nhìn **logical reads**, không nhìn mỗi thời gian."
     },
     {
      "title": "SARGable",
@@ -339,7 +339,7 @@
     },
     {
      "title": "Nhớ nhanh",
-     "body": "- Clustered: 1/bảng, khoá hẹp–duy nhất–tĩnh–tăng dần.\n- Thiếu cột → key lookup → covering index với `INCLUDE`.\n- Composite: `=` trước, ORDER BY, khoảng sau cùng; thiếu cột đầu → scan.\n- SARGable: cột trần, khớp kiểu `varchar`/`nvarchar`.\n- \"Lúc nhanh lúc chậm\" → nghi parameter sniffing, xem statistics."
+     "body": "- Clustered: **1/bảng**, khoá hẹp–duy nhất–tĩnh–tăng dần.\n- Thiếu cột → key lookup → **covering index** với `INCLUDE`.\n- Composite: `=` trước, ORDER BY, khoảng sau cùng; **thiếu cột đầu** → scan.\n- **SARGable**: cột trần, khớp kiểu `varchar`/`nvarchar`.\n- \"Lúc nhanh lúc chậm\" → nghi **parameter sniffing**, xem statistics."
     }
    ],
    "questions": [
@@ -353,7 +353,7 @@
       "Giá trị ngẫu nhiên khiến insert rơi vào page bất kỳ → page split, phân mảnh"
      ],
      "answer": 3,
-     "explain": "Clustered index sắp dữ liệu theo khoá; khoá ngẫu nhiên phá vỡ việc ghi nối đuôi. GUID 16 byte còn bị chép vào mọi non-clustered index. Dùng GUID tuần tự hoặc `BIGINT IDENTITY`."
+     "explain": "Clustered index sắp dữ liệu theo khoá; **khoá ngẫu nhiên** phá vỡ việc ghi nối đuôi. GUID 16 byte còn bị chép vào mọi non-clustered index. Dùng **GUID tuần tự** hoặc `BIGINT IDENTITY`."
     },
     {
      "type": "mcq",
@@ -365,7 +365,7 @@
       "`CustomerId = 5 AND Status = 1 AND CreatedAt > @d`"
      ],
      "answer": 2,
-     "explain": "Thiếu cột đầu `CustomerId` nên không thể seek, chỉ scan. Các câu còn lại đều bắt đầu từ cột đầu của index."
+     "explain": "Thiếu **cột đầu** `CustomerId` nên không thể seek, chỉ scan. Các câu còn lại đều bắt đầu từ cột đầu của index."
     },
     {
      "type": "mcq",
@@ -377,19 +377,19 @@
       "Đổi sang `SELECT *`"
      ],
      "answer": 1,
-     "explain": "Key lookup xảy ra vì index thiếu cột query cần; thêm vào `INCLUDE` biến nó thành covering index. Mỗi bảng chỉ có một clustered index."
+     "explain": "Key lookup xảy ra vì index thiếu cột query cần; thêm vào `INCLUDE` biến nó thành **covering index**. Mỗi bảng chỉ có một clustered index."
     },
     {
      "type": "tf",
      "q": "Index Scan lúc nào cũng tệ hơn Index Seek.",
      "answer": false,
-     "explain": "Sai. Khi cần phần lớn bảng (ví dụ 80%), scan rẻ hơn seek + hàng loạt key lookup. Seek trên một khoảng quá rộng cũng gần như đọc hết index."
+     "explain": "Sai. Khi cần phần lớn bảng (ví dụ 80%), **scan rẻ hơn** seek + hàng loạt key lookup. Seek trên một khoảng quá rộng cũng gần như đọc hết index."
     },
     {
      "type": "tf",
      "q": "So sánh cột `VARCHAR` với tham số `NVARCHAR` có thể khiến SQL Server mất index seek.",
      "answer": true,
-     "explain": "Đúng. `NVARCHAR` có độ ưu tiên kiểu cao hơn nên SQL Server convert cả cột (`CONVERT_IMPLICIT`), làm điều kiện không còn SARGable. Trong EF, cấu hình `.IsUnicode(false)` cho cột varchar."
+     "explain": "Đúng. `NVARCHAR` có độ ưu tiên kiểu cao hơn nên SQL Server convert cả cột (**`CONVERT_IMPLICIT`**), làm điều kiện không còn **SARGable**. Trong EF, cấu hình `.IsUnicode(false)` cho cột varchar."
     },
     {
      "type": "mcq",
@@ -401,7 +401,7 @@
       "Thiếu clustered index"
      ],
      "answer": 0,
-     "explain": "Đó là triệu chứng điển hình: plan được biên dịch theo giá trị đầu tiên, dữ liệu lệch làm plan đó tệ cho giá trị khác; SSMS có `ARITHABORT` khác nên dùng plan riêng."
+     "explain": "Đó là triệu chứng điển hình: plan được biên dịch theo **giá trị đầu tiên**, dữ liệu lệch làm plan đó tệ cho giá trị khác; SSMS có `ARITHABORT` khác nên dùng plan riêng."
     },
     {
      "type": "mcq",
@@ -413,7 +413,7 @@
       "Logical reads từ `SET STATISTICS IO ON`"
      ],
      "answer": 3,
-     "explain": "Logical reads ít bị ảnh hưởng bởi cache hay tải máy, nên so sánh trước/sau ổn định. Thời gian một lần chạy dao động nhiều."
+     "explain": "**Logical reads** ít bị ảnh hưởng bởi cache hay tải máy, nên so sánh trước/sau ổn định. Thời gian một lần chạy dao động nhiều."
     },
     {
      "type": "fill",
@@ -426,7 +426,7 @@
       "<="
      ],
      "answer": 2,
-     "explain": "Khoảng nửa mở `>= đầu năm AND < đầu năm sau` để cột trần, seek được và không sót giá trị có giờ phút trong ngày 31/12. Dùng `<=` sẽ lấy thừa nửa đêm 1/1/2027."
+     "explain": "**Khoảng nửa mở** `>= đầu năm AND < đầu năm sau` để cột trần, seek được và không sót giá trị có giờ phút trong ngày 31/12. Dùng `<=` sẽ lấy thừa nửa đêm 1/1/2027."
     },
     {
      "type": "fill",
@@ -439,7 +439,7 @@
       "ON"
      ],
      "answer": 1,
-     "explain": "`INCLUDE` đặt `Total` ở mức lá, đủ để trả về mà không cần key lookup, đồng thời không làm khoá index to hơn. Hai cột `=` đứng trước, cột ORDER BY đứng sau."
+     "explain": "**`INCLUDE`** đặt `Total` ở mức lá, đủ để trả về mà không cần key lookup, đồng thời không làm khoá index to hơn. Hai cột `=` đứng trước, cột ORDER BY đứng sau."
     },
     {
      "type": "output",
@@ -452,7 +452,7 @@
       "2-5 1-9 2-1 1-3"
      ],
      "answer": 0,
-     "explain": "Index sắp theo cột đầu rồi mới tới cột thứ hai trong cùng giá trị cột đầu. Vì vậy `Day` chỉ có thứ tự bên trong từng `Status` — lý do lọc mỗi `Day` không seek được."
+     "explain": "Index sắp theo **cột đầu** rồi mới tới cột thứ hai trong cùng giá trị cột đầu. Vì vậy `Day` chỉ có thứ tự bên trong từng `Status` — lý do lọc mỗi `Day` không seek được."
     }
    ]
   },
@@ -466,19 +466,19 @@
     },
     {
      "title": "Ba hiện tượng đọc & isolation level",
-     "body": "- **Dirty read**: đọc dữ liệu chưa commit → **Read Committed** chặn (mặc định SQL Server).\n- **Non-repeatable read**: đọc lại cùng dòng thấy giá trị khác → **Repeatable Read** chặn.\n- **Phantom**: chạy lại cùng điều kiện thấy thêm/bớt dòng → **Serializable** hoặc **Snapshot** chặn.\n\n`WITH (NOLOCK)` = Read Uncommitted: không chỉ đọc dữ liệu chưa commit mà còn có thể **đọc trùng/sót dòng**."
+     "body": "- **Dirty read**: đọc dữ liệu chưa commit → Read Committed chặn (mặc định SQL Server).\n- **Non-repeatable read**: đọc lại cùng dòng thấy giá trị khác → Repeatable Read chặn.\n- **Phantom**: chạy lại cùng điều kiện thấy thêm/bớt dòng → Serializable hoặc Snapshot chặn.\n\n`WITH (NOLOCK)` = Read Uncommitted: không chỉ đọc dữ liệu chưa commit mà còn có thể **đọc trùng/sót dòng**."
     },
     {
      "title": "RCSI vs Snapshot",
-     "body": "Row versioning: bản cũ của dòng nằm trong version store (tempdb) → **đọc không chặn ghi, ghi không chặn đọc**.\n\n- **RCSI** (`READ_COMMITTED_SNAPSHOT ON`): đổi hành vi Read Committed cho mọi query; snapshot tại đầu **mỗi câu lệnh**. Mặc định trên Azure SQL.\n- **Snapshot Isolation**: chỉ transaction xin `SNAPSHOT`; snapshot tại đầu **transaction**; ghi đè dòng đã bị sửa → lỗi update conflict (3960).\n\nBẫy RCSI: \"đọc số dư → kiểm tra → trừ\" hai câu riêng có thể cùng đọc số cũ."
+     "body": "Row versioning: bản cũ của dòng nằm trong version store (tempdb) → **đọc không chặn ghi**, ghi không chặn đọc.\n\n- **RCSI** (`READ_COMMITTED_SNAPSHOT ON`): đổi hành vi Read Committed cho mọi query; snapshot tại đầu **mỗi câu lệnh**. Mặc định trên Azure SQL.\n- **Snapshot Isolation**: chỉ transaction xin `SNAPSHOT`; snapshot tại đầu transaction; ghi đè dòng đã bị sửa → lỗi update conflict (3960).\n\nBẫy RCSI: \"đọc số dư → kiểm tra → trừ\" hai câu riêng có thể cùng đọc số cũ."
     },
     {
      "title": "Deadlock",
-     "body": "Hai transaction giữ khoá và chờ nhau thành vòng. SQL Server chọn một **nạn nhân** để rollback, ném lỗi **1205**.\n\nGiảm deadlock:\n\n1. Truy cập tài nguyên **theo cùng thứ tự** (Id nhỏ trước).\n2. Transaction **ngắn**, không gọi HTTP bên trong.\n3. **Index tốt** để khoá ít dòng.\n4. Bật **RCSI**; dùng `UPDLOCK` khi đọc-để-ghi.\n5. **Retry** khi gặp 1205 (`EnableRetryOnFailure` đã có sẵn lỗi này)."
+     "body": "Hai transaction giữ khoá và chờ nhau thành vòng. SQL Server chọn một **nạn nhân** để rollback, ném lỗi **1205**.\n\nGiảm deadlock:\n\n1. Truy cập tài nguyên **theo cùng thứ tự** (Id nhỏ trước).\n2. Transaction ngắn, không gọi HTTP bên trong.\n3. Index tốt để khoá ít dòng.\n4. Bật **RCSI**; dùng `UPDLOCK` khi đọc-để-ghi.\n5. **Retry** khi gặp 1205 (`EnableRetryOnFailure` đã có sẵn lỗi này)."
     },
     {
      "title": "Transaction trong EF Core",
-     "body": "Mỗi `SaveChanges()` **đã tự bọc** một transaction. Chỉ cần transaction tường minh khi: gọi `SaveChanges` nhiều lần, trộn với `ExecuteUpdate`/raw SQL/Dapper, hoặc cần isolation khác.\n\nĐã bật `EnableRetryOnFailure` thì mở transaction thẳng sẽ lỗi; phải bọc cả khối:\n\n```csharp\nvar strategy = db.Database.CreateExecutionStrategy();\nawait strategy.ExecuteAsync(async () => {\n    await using var tx = await db.Database.BeginTransactionAsync(ct);\n    // ... (khối phải idempotent)\n    await db.SaveChangesAsync(ct);\n    await tx.CommitAsync(ct);\n});\n```"
+     "body": "Mỗi `SaveChanges()` **đã tự bọc** một transaction. Chỉ cần **transaction tường minh** khi: gọi `SaveChanges` nhiều lần, trộn với `ExecuteUpdate`/raw SQL/Dapper, hoặc cần isolation khác.\n\nĐã bật **`EnableRetryOnFailure`** thì mở transaction thẳng sẽ lỗi; phải bọc cả khối:\n\n```csharp\nvar strategy = db.Database.CreateExecutionStrategy();\nawait strategy.ExecuteAsync(async () => {\n    await using var tx = await db.Database.BeginTransactionAsync(ct);\n    // ... (khối phải idempotent)\n    await db.SaveChangesAsync(ct);\n    await tx.CommitAsync(ct);\n});\n```"
     },
     {
      "title": "TransactionScope",
@@ -490,7 +490,7 @@
     },
     {
      "title": "Nhớ nhanh",
-     "body": "- Mặc định Read Committed; RCSI cho OLTP.\n- Dirty → RC; non-repeatable → RR; phantom → Serializable/Snapshot.\n- Deadlock 1205: khoá theo thứ tự, transaction ngắn, retry.\n- Retry strategy + transaction tường minh → `ExecutionStrategy`.\n- `TransactionScope` mặc định Serializable; tránh 2PC, dùng Outbox."
+     "body": "- Mặc định **Read Committed**; RCSI cho OLTP.\n- Dirty → RC; non-repeatable → RR; **phantom** → Serializable/Snapshot.\n- Deadlock **1205**: khoá theo thứ tự, transaction ngắn, retry.\n- Retry strategy + transaction tường minh → **`ExecutionStrategy`**.\n- `TransactionScope` mặc định Serializable; tránh 2PC, dùng **Outbox**."
     }
    ],
    "questions": [
@@ -517,19 +517,19 @@
       "3->7 | 3->7"
      ],
      "answer": 3,
-     "explain": "Dù chuyển theo chiều nào, cả hai transaction đều khoá tài khoản Id nhỏ trước. Thứ tự khoá thống nhất loại bỏ vòng chờ — nguyên nhân deadlock 1205."
+     "explain": "Dù chuyển theo chiều nào, cả hai transaction đều khoá tài khoản **Id nhỏ trước**. **Thứ tự khoá thống nhất** loại bỏ vòng chờ — nguyên nhân deadlock 1205."
     },
     {
      "type": "tf",
      "q": "`WITH (NOLOCK)` chỉ có rủi ro là đọc phải dữ liệu chưa commit.",
      "answer": false,
-     "explain": "Sai. Ngoài dirty read, NOLOCK còn có thể đọc trùng hoặc sót dòng khi page split xảy ra trong lúc scan — không chấp nhận được cho báo cáo tài chính."
+     "explain": "Sai. Ngoài dirty read, NOLOCK còn có thể **đọc trùng hoặc sót dòng** khi page split xảy ra trong lúc scan — không chấp nhận được cho báo cáo tài chính."
     },
     {
      "type": "tf",
      "q": "Mỗi lần gọi `SaveChanges()` EF Core đã tự bọc các lệnh INSERT/UPDATE/DELETE trong một transaction.",
      "answer": true,
-     "explain": "Đúng. Load–sửa–`SaveChanges` một lần không cần transaction tường minh. Chỉ cần khi gọi `SaveChanges` nhiều lần hoặc trộn raw SQL/Dapper/`ExecuteUpdate`."
+     "explain": "Đúng. Load–sửa–`SaveChanges` một lần không cần **transaction tường minh**. Chỉ cần khi gọi `SaveChanges` nhiều lần hoặc trộn raw SQL/Dapper/`ExecuteUpdate`."
     },
     {
      "type": "mcq",
@@ -541,7 +541,7 @@
       "Tăng `CommandTimeout`"
      ],
      "answer": 2,
-     "explain": "Deadlock do hai bên khoá theo thứ tự ngược nhau. Khoá theo cùng thứ tự loại bỏ vòng chờ; retry để chịu được deadlock hiếm còn sót. Serializable còn khoá nhiều hơn, dễ deadlock hơn."
+     "explain": "Deadlock do hai bên khoá theo thứ tự ngược nhau. Khoá theo **cùng thứ tự** loại bỏ vòng chờ; retry để chịu được deadlock hiếm còn sót. Serializable còn khoá nhiều hơn, dễ deadlock hơn."
     },
     {
      "type": "mcq",
@@ -565,7 +565,7 @@
       "Publish trước rồi mới `SaveChanges`"
      ],
      "answer": 2,
-     "explain": "Broker không tham gia 2PC. Outbox đảm bảo hoặc cả hai được ghi, hoặc không; worker publish at-least-once nên consumer phải idempotent."
+     "explain": "Broker không tham gia **2PC**. **Outbox** đảm bảo hoặc cả hai được ghi, hoặc không; worker publish at-least-once nên consumer phải idempotent."
     },
     {
      "type": "fill",
@@ -578,7 +578,7 @@
       "Enabled"
      ],
      "answer": 3,
-     "explain": "Thiếu `TransactionScopeAsyncFlowOption.Enabled` thì transaction ambient không đi theo continuation sau `await`, gây lỗi khó hiểu."
+     "explain": "Thiếu **`TransactionScopeAsyncFlowOption.Enabled`** thì transaction ambient không đi theo continuation sau `await`, gây lỗi khó hiểu."
     },
     {
      "type": "fill",
@@ -591,7 +591,7 @@
       "Stock > 0"
      ],
      "answer": 1,
-     "explain": "Điều kiện nằm trong cùng câu UPDATE nên kiểm tra và trừ là một thao tác atomic. `Stock > 0` vẫn cho phép trừ âm khi `@qty` lớn hơn số còn lại."
+     "explain": "Điều kiện nằm trong cùng câu UPDATE nên kiểm tra và trừ là một thao tác **atomic**. `Stock > 0` vẫn cho phép trừ âm khi `@qty` lớn hơn số còn lại."
     },
     {
      "type": "output",
@@ -604,7 +604,7 @@
       "RepeatableRead"
      ],
      "answer": 0,
-     "explain": "`TransactionScope` mặc định dùng `Serializable` — dễ gây blocking/deadlock nếu quên chỉnh `TransactionOptions.IsolationLevel`. `BeginTransaction` của EF mặc định Read Committed."
+     "explain": "`TransactionScope` mặc định dùng **`Serializable`** — dễ gây blocking/deadlock nếu quên chỉnh `TransactionOptions.IsolationLevel`. `BeginTransaction` của EF mặc định Read Committed."
     }
    ]
   },
@@ -614,7 +614,7 @@
    "cards": [
     {
      "title": "Dapper là gì?",
-     "body": "**Micro-ORM**: extension method trên `IDbConnection` (`QueryAsync`, `ExecuteAsync`…) — chạy SQL bạn viết và map kết quả sang object rất nhanh. Không change tracking, không LINQ, không migration.\n\n```csharp\nvar rows = await conn.QueryAsync<OrderRow>(\n    \"SELECT Id, Total FROM dbo.Orders WHERE CustomerId = @cid\",\n    new { cid });\n```\n\nTham số qua object ẩn danh → luôn được tham số hoá, không SQL injection. `WHERE Id IN @ids` với mảng được Dapper tự mở rộng."
+     "body": "**Micro-ORM**: extension method trên `IDbConnection` (`QueryAsync`, `ExecuteAsync`…) — chạy SQL bạn viết và map kết quả sang object rất nhanh. **Không change tracking**, không LINQ, không migration.\n\n```csharp\nvar rows = await conn.QueryAsync<OrderRow>(\n    \"SELECT Id, Total FROM dbo.Orders WHERE CustomerId = @cid\",\n    new { cid });\n```\n\nTham số qua object ẩn danh → luôn được tham số hoá, **không SQL injection**. `WHERE Id IN @ids` với mảng được Dapper tự mở rộng."
     },
     {
      "title": "EF Core hay Dapper?",
@@ -626,7 +626,7 @@
     },
     {
      "title": "Chuẩn hoá vs phi chuẩn hoá",
-     "body": "**Chuẩn hoá (đến 3NF)**: mỗi sự kiện lưu một chỗ — không lưu `CustomerName` trong `Orders` khi đã có `CustomerId`. Ghi đơn giản, nhất quán; đọc cần JOIN.\n\n**Phi chuẩn hoá có chủ đích** để đọc nhanh: cột tổng hợp (`CommentCount`), read model riêng.\n\nLưu ý: `OrderItem.UnitPrice` là **giá tại thời điểm mua** — snapshot nghiệp vụ, không phải trùng lặp.\n\nNguyên tắc: mặc định 3NF; phi chuẩn hoá khi có số đo và cơ chế đồng bộ."
+     "body": "Chuẩn hoá (đến **3NF**): mỗi sự kiện lưu một chỗ — không lưu `CustomerName` trong `Orders` khi đã có `CustomerId`. Ghi đơn giản, nhất quán; đọc cần JOIN.\n\n**Phi chuẩn hoá** có chủ đích để đọc nhanh: cột tổng hợp (`CommentCount`), read model riêng.\n\nLưu ý: `OrderItem.UnitPrice` là **giá tại thời điểm mua** — snapshot nghiệp vụ, không phải trùng lặp.\n\nNguyên tắc: mặc định 3NF; phi chuẩn hoá khi có số đo và cơ chế đồng bộ."
     },
     {
      "title": "Soft delete & audit column",
@@ -638,11 +638,11 @@
     },
     {
      "title": "Migration không downtime: expand/contract",
-     "body": "Rolling deploy → code cũ và mới chạy **cùng lúc** trên cùng DB, nên schema phải hợp cả hai.\n\nĐổi tên `Name` → `FullName`:\n\n1. **Expand**: thêm cột mới (nullable).\n2. **Dual write**: ghi cả hai.\n3. **Backfill** theo lô (`UPDATE TOP (5000)`).\n4. **Switch read** sang cột mới.\n5. **Contract**: xoá cột cũ ở release sau.\n\nProduction: script `--idempotent` hoặc migration bundle trong pipeline; không `Migrate()` lúc startup, không dựa vào `Down()`."
+     "body": "Rolling deploy → code cũ và mới chạy cùng lúc trên cùng DB, nên schema phải hợp cả hai.\n\nĐổi tên `Name` → `FullName`:\n\n1. **Expand**: thêm cột mới (nullable).\n2. **Dual write**: ghi cả hai.\n3. **Backfill** theo lô (`UPDATE TOP (5000)`).\n4. **Switch read** sang cột mới.\n5. **Contract**: xoá cột cũ ở release sau.\n\nProduction: script `--idempotent` hoặc migration bundle trong pipeline; không `Migrate()` lúc startup, không dựa vào `Down()`."
     },
     {
      "title": "Nhớ nhanh",
-     "body": "- Dapper cho read/báo cáo, EF cho write.\n- 1–n multi-mapping: `splitOn` + `Dictionary`, hoặc `QueryMultiple`.\n- Mặc định 3NF; phi chuẩn hoá có đo đạc.\n- Soft delete: query filter + interceptor + filtered unique index.\n- Partitioning để quản lý dữ liệu; expand → backfill → contract."
+     "body": "- **Dapper** cho read/báo cáo, EF cho write.\n- 1–n multi-mapping: **`splitOn`** + `Dictionary`, hoặc `QueryMultiple`.\n- Mặc định **3NF**; phi chuẩn hoá có đo đạc.\n- Soft delete: **query filter** + interceptor + filtered unique index.\n- Partitioning để quản lý dữ liệu; **expand → backfill → contract**."
     }
    ],
    "questions": [
@@ -656,7 +656,7 @@
       "Map kết quả SQL sang object"
      ],
      "answer": 2,
-     "explain": "Dapper là micro-ORM: chỉ chạy SQL và map. Change tracking, Unit of Work và migration là phần của EF Core."
+     "explain": "Dapper là **micro-ORM**: chỉ chạy SQL và map. Change tracking, Unit of Work và migration là phần của EF Core."
     },
     {
      "type": "mcq",
@@ -668,19 +668,19 @@
       "Chỉ được chọn một trong hai"
      ],
      "answer": 1,
-     "explain": "Theo CQRS: write side cần tracking, transaction, migration → EF Core; read side cần SQL tối ưu trả DTO → Dapper hoặc `SqlQuery<T>`."
+     "explain": "Theo **CQRS**: write side cần tracking, transaction, migration → EF Core; read side cần SQL tối ưu trả DTO → Dapper hoặc `SqlQuery<T>`."
     },
     {
      "type": "tf",
      "q": "Lưu `OrderItem.UnitPrice` dù `Products.Price` đã có là vi phạm chuẩn hoá cần loại bỏ.",
      "answer": false,
-     "explain": "Sai. `UnitPrice` là giá tại thời điểm mua — dữ liệu khác về ngữ nghĩa so với giá hiện tại. JOIN sang `Products.Price` sẽ làm đơn cũ đổi tổng tiền khi giá thay đổi."
+     "explain": "Sai. `UnitPrice` là **giá tại thời điểm mua** — dữ liệu khác về ngữ nghĩa so với giá hiện tại. JOIN sang `Products.Price` sẽ làm đơn cũ đổi tổng tiền khi giá thay đổi."
     },
     {
      "type": "tf",
      "q": "Partitioning theo `CreatedAt` giúp query không lọc theo `CreatedAt` chạy nhanh hơn.",
      "answer": false,
-     "explain": "Sai. Chỉ query có lọc theo cột phân vùng mới được partition elimination; query không lọc phải chạm mọi phân vùng và có thể chậm hơn. Lợi ích chính là quản lý dữ liệu (xoá tháng cũ, rebuild từng phần)."
+     "explain": "Sai. Chỉ query có lọc theo cột phân vùng mới được **partition elimination**; query không lọc phải chạm mọi phân vùng và có thể chậm hơn. Lợi ích chính là quản lý dữ liệu (xoá tháng cũ, rebuild từng phần)."
     },
     {
      "type": "mcq",
@@ -692,7 +692,7 @@
       "Dùng filtered unique index `... ON Customers(Email) WHERE IsDeleted = 0`"
      ],
      "answer": 3,
-     "explain": "Filtered unique index chỉ áp ràng buộc cho bản ghi chưa xoá, vẫn giữ được tính duy nhất cho dữ liệu đang hoạt động."
+     "explain": "**Filtered unique index** chỉ áp ràng buộc cho bản ghi chưa xoá, vẫn giữ được tính duy nhất cho dữ liệu đang hoạt động."
     },
     {
      "type": "mcq",
@@ -704,7 +704,7 @@
       "`sp_rename` cột trong một migration"
      ],
      "answer": 0,
-     "explain": "Rename trực tiếp làm instance code cũ đang chạy lỗi ngay. Expand/contract: thêm cột mới → dual write → backfill → switch read → xoá cột cũ ở release sau."
+     "explain": "Rename trực tiếp làm instance code cũ đang chạy lỗi ngay. **Expand/contract**: thêm cột mới → dual write → backfill → switch read → xoá cột cũ ở release sau."
     },
     {
      "type": "fill",
@@ -717,7 +717,7 @@
       "mapOn"
      ],
      "answer": 1,
-     "explain": "`splitOn` chỉ tên cột mà từ đó Dapper bắt đầu map sang kiểu kế tiếp (mặc định `\"Id\"`). Đặt sai thì object con bị map thiếu cột."
+     "explain": "**`splitOn`** chỉ tên cột mà từ đó Dapper bắt đầu map sang kiểu kế tiếp (mặc định `\"Id\"`). Đặt sai thì object con bị map thiếu cột."
     },
     {
      "type": "fill",
@@ -730,7 +730,7 @@
       "--idempotent"
      ],
      "answer": 3,
-     "explain": "`--idempotent` sinh script kiểm tra `__EFMigrationsHistory` trước mỗi migration, nên chạy trên DB ở bất kỳ phiên bản nào cũng an toàn. Thay vì `Migrate()` lúc startup."
+     "explain": "**`--idempotent`** sinh script kiểm tra `__EFMigrationsHistory` trước mỗi migration, nên chạy trên DB ở bất kỳ phiên bản nào cũng an toàn. Thay vì `Migrate()` lúc startup."
     },
     {
      "type": "output",
@@ -743,7 +743,7 @@
       "1:1 1:1 2:0 3:1"
      ],
      "answer": 0,
-     "explain": "Dictionary gom các dòng lặp của order 1 thành một order có 2 item. Order 2 vẫn xuất hiện (LEFT JOIN) nhưng item `null` không được thêm, nên đếm 0."
+     "explain": "Dictionary gom các dòng lặp của order 1 thành một order có 2 item. Order 2 vẫn xuất hiện (**LEFT JOIN**) nhưng item `null` không được thêm, nên đếm 0."
     },
     {
      "type": "output",
@@ -756,7 +756,7 @@
       "1 1"
      ],
      "answer": 2,
-     "explain": "`HasQueryFilter` tự thêm `!IsDeleted` vào mọi query nên chỉ đếm được 1. `IgnoreQueryFilters()` bỏ filter, thấy cả bản ghi đã soft delete."
+     "explain": "**`HasQueryFilter`** tự thêm `!IsDeleted` vào mọi query nên chỉ đếm được 1. **`IgnoreQueryFilters()`** bỏ filter, thấy cả bản ghi đã soft delete."
     }
    ]
   },
@@ -766,11 +766,11 @@
    "cards": [
     {
      "title": "Khi nào nên cache?",
-     "body": "Cache = bản sao dữ liệu ở nơi đọc nhanh hơn (RAM process, Redis). Nên dùng khi:\n\n- **Đọc nhiều hơn ghi rất nhiều** (danh mục, cấu hình).\n- Tính toán/gọi API ngoài đắt.\n- Chấp nhận dữ liệu **cũ trong một khoảng**.\n\nKhông nên: dữ liệu phải chính xác tuyệt đối (số dư khi trừ tiền), hit ratio thấp, DB vốn đã đủ nhanh — cache thêm một \"nguồn sự thật\" thứ hai."
+     "body": "Cache = bản sao dữ liệu ở nơi đọc nhanh hơn (RAM process, Redis). Nên dùng khi:\n\n- **Đọc nhiều** hơn ghi rất nhiều (danh mục, cấu hình).\n- Tính toán/gọi API ngoài đắt.\n- Chấp nhận dữ liệu **cũ trong một khoảng**.\n\nKhông nên: dữ liệu phải **chính xác tuyệt đối** (số dư khi trừ tiền), hit ratio thấp, DB vốn đã đủ nhanh — cache thêm một \"nguồn sự thật\" thứ hai."
     },
     {
      "title": "Các chiến lược cache",
-     "body": "- **Cache-aside** (mặc định): đọc cache → miss → DB → SET kèm TTL; ghi DB → **xoá key**. Cache chết app vẫn chạy.\n- **Write-through**: ghi cache và DB đồng bộ — cache luôn mới, ghi chậm hơn.\n- **Write-behind**: ghi cache trước, flush xuống DB sau theo lô — cực nhanh (bộ đếm view) nhưng **mất dữ liệu** nếu cache chết.\n- **Refresh-ahead**: làm mới key nóng trước khi hết hạn."
+     "body": "- **Cache-aside** (mặc định): đọc cache → miss → DB → SET kèm TTL; ghi DB → xoá key. Cache chết app vẫn chạy.\n- **Write-through**: ghi cache và DB đồng bộ — cache luôn mới, ghi chậm hơn.\n- **Write-behind**: ghi cache trước, flush xuống DB sau theo lô — cực nhanh (bộ đếm view) nhưng **mất dữ liệu** nếu cache chết.\n- **Refresh-ahead**: làm mới key nóng trước khi hết hạn."
     },
     {
      "title": "TTL & invalidation",
@@ -790,11 +790,11 @@
     },
     {
      "title": "Redis data structures",
-     "body": "| Kiểu | Dùng cho |\n|---|---|\n| String | cache JSON, `INCR` bộ đếm, lock `SET NX PX` |\n| Hash | object nhiều field, giỏ hàng |\n| List | hàng đợi đơn giản, timeline |\n| Set | tập duy nhất: người đã like |\n| Sorted Set | bảng xếp hạng, rate limit |\n| Stream | log sự kiện, consumer group |\n\n`ConnectionMultiplexer` tạo **một lần** (Singleton). Tránh `KEYS *` ở production — dùng `SCAN`."
+     "body": "| Kiểu | Dùng cho |\n|---|---|\n| String | cache JSON, `INCR` bộ đếm, lock **`SET NX PX`** |\n| Hash | object nhiều field, giỏ hàng |\n| List | hàng đợi đơn giản, timeline |\n| Set | tập duy nhất: người đã like |\n| **Sorted Set** | bảng xếp hạng, rate limit |\n| Stream | log sự kiện, consumer group |\n\n`ConnectionMultiplexer` tạo **một lần** (Singleton). Tránh `KEYS *` ở production — dùng **`SCAN`**."
     },
     {
      "title": "Nhớ nhanh",
-     "body": "- Cache-aside + TTL + xoá key khi ghi.\n- Sliding luôn kèm absolute.\n- `IMemoryCache` không chống stampede, trả cùng instance.\n- `HybridCache`: L1 + L2, chống stampede, tag.\n- Stampede → single-flight + jitter; penetration → negative cache."
+     "body": "- **Cache-aside** + TTL + xoá key khi ghi.\n- Sliding luôn kèm **absolute**.\n- `IMemoryCache` **không chống stampede**, trả cùng instance.\n- **`HybridCache`**: L1 + L2, chống stampede, tag.\n- Stampede → single-flight + jitter; penetration → **negative cache**."
     }
    ],
    "questions": [
@@ -808,7 +808,7 @@
       "Không làm gì, chờ TTL"
      ],
      "answer": 2,
-     "explain": "Xoá key sau commit để lần đọc tiếp nạp bản mới. SET giá mới dễ race: hai request ghi đồng thời có thể SET theo thứ tự ngược với thứ tự commit."
+     "explain": "**Xoá key sau commit** để lần đọc tiếp nạp bản mới. SET giá mới dễ race: hai request ghi đồng thời có thể SET theo thứ tự ngược với thứ tự commit."
     },
     {
      "type": "mcq",
@@ -820,19 +820,19 @@
       "Write-through"
      ],
      "answer": 1,
-     "explain": "Write-behind ghi vào cache rồi flush xuống DB theo lô, gộp hàng nghìn lượt tăng. Đánh đổi là mất dữ liệu chưa flush nếu cache chết — chấp nhận được với lượt xem."
+     "explain": "**Write-behind** ghi vào cache rồi flush xuống DB theo lô, gộp hàng nghìn lượt tăng. Đánh đổi là mất dữ liệu chưa flush nếu cache chết — chấp nhận được với lượt xem."
     },
     {
      "type": "tf",
      "q": "Entry chỉ đặt sliding expiration mà được đọc liên tục sẽ không bao giờ hết hạn.",
      "answer": true,
-     "explain": "Đúng. Mỗi lần đọc gia hạn thêm, nên key nóng có thể giữ dữ liệu cũ mãi. Luôn kết hợp sliding với absolute expiration để giới hạn độ cũ tối đa."
+     "explain": "Đúng. Mỗi lần đọc gia hạn thêm, nên key nóng có thể giữ dữ liệu cũ mãi. Luôn kết hợp sliding với **absolute expiration** để giới hạn độ cũ tối đa."
     },
     {
      "type": "tf",
      "q": "`IMemoryCache.GetOrCreateAsync` đảm bảo factory chỉ chạy một lần khi 100 request cùng miss một key.",
      "answer": false,
-     "explain": "Sai. `IMemoryCache` không chống stampede — 100 request miss đồng thời có thể chạy factory 100 lần. `HybridCache` mới có single-flight sẵn trong mỗi instance."
+     "explain": "Sai. `IMemoryCache` **không chống stampede** — 100 request miss đồng thời có thể chạy factory 100 lần. `HybridCache` mới có single-flight sẵn trong mỗi instance."
     },
     {
      "type": "mcq",
@@ -844,7 +844,7 @@
       "Hot key — tăng TTL lên vô hạn"
      ],
      "answer": 0,
-     "explain": "Nhiều request cùng miss một key nóng vừa hết hạn là stampede. Chỉ cho một request nạp lại, số còn lại chờ; thêm jitter để các key không hết hạn cùng lúc."
+     "explain": "Nhiều request cùng miss một key nóng vừa hết hạn là **stampede**. Chỉ cho một request nạp lại, số còn lại chờ; thêm **jitter** để các key không hết hạn cùng lúc."
     },
     {
      "type": "mcq",
@@ -856,7 +856,7 @@
       "Negative caching: cache cả kết quả rỗng với TTL ngắn"
      ],
      "answer": 3,
-     "explain": "Đây là cache penetration: key không tồn tại nên không bao giờ có trong cache. Cache kết quả \"không có\" (kèm validate input, Bloom filter) chặn được lượt xuống DB lặp lại."
+     "explain": "Đây là **cache penetration**: key không tồn tại nên không bao giờ có trong cache. Cache kết quả \"không có\" (kèm validate input, Bloom filter) chặn được lượt xuống DB lặp lại."
     },
     {
      "type": "mcq",
@@ -868,7 +868,7 @@
       "List"
      ],
      "answer": 2,
-     "explain": "Sorted Set giữ phần tử kèm score, có `ZINCRBY` để cộng điểm và `ZREVRANGE` lấy top N đã sắp xếp. Set không có thứ tự; List không sắp theo điểm."
+     "explain": "**Sorted Set** giữ phần tử kèm score, có `ZINCRBY` để cộng điểm và `ZREVRANGE` lấy top N đã sắp xếp. Set không có thứ tự; List không sắp theo điểm."
     },
     {
      "type": "fill",
@@ -881,7 +881,7 @@
       "IMemoryCache"
      ],
      "answer": 1,
-     "explain": "`HybridCache` có L1 in-memory + L2 distributed, single-flight và tự serialize. `IDistributedCache` chỉ làm việc với `byte[]` và không chống stampede."
+     "explain": "**`HybridCache`** có L1 in-memory + L2 distributed, **single-flight** và tự serialize. `IDistributedCache` chỉ làm việc với `byte[]` và không chống stampede."
     },
     {
      "type": "output",
@@ -894,7 +894,7 @@
       "3"
      ],
      "answer": 0,
-     "explain": "Lần đầu miss → factory chạy (1); hai lần sau hit. `Remove` xoá key nên lần gọi cuối miss lại → 2. Đây chính là vòng đời cache-aside: invalidate rồi nạp lại."
+     "explain": "Lần đầu miss → factory chạy (1); hai lần sau hit. `Remove` xoá key nên lần gọi cuối miss lại → 2. Đây chính là vòng đời **cache-aside**: invalidate rồi nạp lại."
     },
     {
      "type": "output",
@@ -907,7 +907,7 @@
       "2"
      ],
      "answer": 3,
-     "explain": "`IMemoryCache` trả về cùng instance, không có bản sao. Caller sửa `List` là sửa luôn dữ liệu trong cache — vì vậy nên cache kiểu bất biến như `record` hay `IReadOnlyList<T>`."
+     "explain": "`IMemoryCache` trả về **cùng instance**, không có bản sao. Caller sửa `List` là sửa luôn dữ liệu trong cache — vì vậy nên cache kiểu **bất biến** như `record` hay `IReadOnlyList<T>`."
     }
    ]
   },
@@ -917,7 +917,7 @@
    "cards": [
     {
      "title": "Khung trả lời câu hỏi dữ liệu",
-     "body": "Ngày ôn tập: không học thêm, mà luyện **nói trôi chảy**. Mỗi câu trả lời theo khung:\n\n1. **Định nghĩa** ngắn gọn.\n2. **Cơ chế** bên dưới (ChangeTracker, B-tree, lock, version store…).\n3. **Ví dụ** thực tế.\n4. **Đánh đổi** — khi nào không dùng.\n\nLuôn kèm **số đo**: số câu SQL/request, logical reads, p95. \"Tôi đo trước và sau\" là câu phân biệt Senior với Junior."
+     "body": "Ngày ôn tập: không học thêm, mà luyện nói trôi chảy. Mỗi câu trả lời theo khung:\n\n1. **Định nghĩa** ngắn gọn.\n2. **Cơ chế** bên dưới (ChangeTracker, B-tree, lock, version store…).\n3. **Ví dụ** thực tế.\n4. **Đánh đổi** — khi nào không dùng.\n\nLuôn kèm **số đo**: số câu SQL/request, logical reads, p95. \"Tôi đo trước và sau\" là câu phân biệt Senior với Junior."
     },
     {
      "title": "API chậm: điều tra theo trình tự",
@@ -925,7 +925,7 @@
     },
     {
      "title": "Ôn EF Core",
-     "body": "- ChangeTracker = state + snapshot + identity map; đọc dùng projection hoặc `AsNoTracking`.\n- `DbContext` Scoped, ngắn hạn, không thread-safe; worker dùng `IDbContextFactory`.\n- N+1 → `Select` DTO; nhiều collection → `AsSplitQuery`.\n- `ExecuteUpdate/Delete` set-based, bỏ qua ChangeTracker và interceptor.\n- Hai người cùng sửa → RowVersion, client gửi lại version → 409/412."
+     "body": "- ChangeTracker = state + snapshot + **identity map**; đọc dùng projection hoặc `AsNoTracking`.\n- `DbContext` Scoped, ngắn hạn, không thread-safe; worker dùng **`IDbContextFactory`**.\n- **N+1** → `Select` DTO; nhiều collection → `AsSplitQuery`.\n- `ExecuteUpdate/Delete` **set-based**, bỏ qua ChangeTracker và interceptor.\n- Hai người cùng sửa → **RowVersion**, client gửi lại version → 409/412."
     },
     {
      "title": "Ôn SQL Server & transaction",
@@ -933,11 +933,11 @@
     },
     {
      "title": "Ôn thiết kế DB & cache",
-     "body": "- EF Core cho write, Dapper/`SqlQuery<T>` cho read phức tạp.\n- Đổi kiểu cột trên hệ 24/7 → expand/contract, backfill theo lô, migration là bước riêng của pipeline.\n- 20.000 req/s trang chủ → `HybridCache` (L1 ngắn + L2 Redis), single-flight, TTL jitter, tag, event xoá L1, negative cache.\n- TTL chọn theo \"dữ liệu được cũ tối đa bao lâu\"; xoá key chủ động khi ghi."
+     "body": "- EF Core cho write, **Dapper**/`SqlQuery<T>` cho read phức tạp.\n- Đổi kiểu cột trên hệ 24/7 → **expand/contract**, backfill theo lô, migration là bước riêng của pipeline.\n- 20.000 req/s trang chủ → **`HybridCache`** (L1 ngắn + L2 Redis), single-flight, **TTL** jitter, tag, event xoá L1, negative cache.\n- TTL chọn theo \"dữ liệu được cũ tối đa bao lâu\"; xoá key chủ động khi ghi."
     },
     {
      "title": "Nhớ nhanh",
-     "body": "- Định nghĩa → cơ chế → ví dụ → đánh đổi, luôn có số đo.\n- EF: projection + `AsNoTracking`, `DbContext` ngắn hạn, RowVersion.\n- SQL: covering index đúng thứ tự cột, SARGable, nghi sniffing.\n- Transaction: RCSI, khoá theo thứ tự + retry, outbox.\n- Cache: cache-aside + TTL + xoá key; `HybridCache` chống stampede."
+     "body": "- Định nghĩa → cơ chế → ví dụ → **đánh đổi**, luôn có số đo.\n- EF: projection + `AsNoTracking`, `DbContext` ngắn hạn, **RowVersion**.\n- SQL: covering index đúng thứ tự cột, **SARGable**, nghi sniffing.\n- Transaction: **RCSI**, khoá theo thứ tự + retry, outbox.\n- Cache: **cache-aside** + TTL + xoá key; `HybridCache` chống stampede."
     }
    ],
    "questions": [
@@ -951,7 +951,7 @@
       "Thêm index cho mọi cột trong WHERE"
      ],
      "answer": 2,
-     "explain": "Không đo thì không biết nút thắt ở SQL, N+1, serialize hay gọi ngoài. Cache hay index thêm vội có thể che lỗi N+1 hoặc chẳng giúp gì."
+     "explain": "**Không đo** thì không biết nút thắt ở SQL, N+1, serialize hay gọi ngoài. Cache hay index thêm vội có thể che lỗi N+1 hoặc chẳng giúp gì."
     },
     {
      "type": "mcq",
@@ -963,7 +963,7 @@
       "`(Status) INCLUDE (TenantId, CreatedAt)`"
      ],
      "answer": 0,
-     "explain": "Hai cột so sánh bằng đứng trước, cột khoảng/sắp xếp sau để seek và không phải Sort; `INCLUDE` các cột còn lại để covering, tránh key lookup."
+     "explain": "Hai cột **so sánh bằng đứng trước**, cột khoảng/sắp xếp sau để seek và không phải Sort; `INCLUDE` các cột còn lại để **covering**, tránh key lookup."
     },
     {
      "type": "mcq",
@@ -975,19 +975,19 @@
       "Tăng timeout kết nối"
      ],
      "answer": 1,
-     "explain": "RCSI cho đọc theo phiên bản nên đọc không chặn ghi. NOLOCK sai số liệu âm thầm (đọc trùng/sót dòng); Serializable còn tăng blocking."
+     "explain": "**RCSI** cho đọc theo phiên bản nên đọc không chặn ghi. NOLOCK sai số liệu âm thầm (đọc trùng/sót dòng); Serializable còn tăng blocking."
     },
     {
      "type": "tf",
      "q": "Projection `Select(o => new OrderDto(...))` cần thêm `AsNoTracking()` để không bị track.",
      "answer": false,
-     "explain": "Sai. Tracking chỉ áp dụng cho kiểu entity trong kết quả; DTO vốn không bị track nên `AsNoTracking` là thừa."
+     "explain": "Sai. Tracking chỉ áp dụng cho kiểu entity trong kết quả; **DTO vốn không bị track** nên `AsNoTracking` là thừa."
     },
     {
      "type": "tf",
      "q": "Với cache, TTL chỉ là lưới an toàn; khi ghi vẫn nên chủ động xoá key.",
      "answer": true,
-     "explain": "Đúng. Xoá key sau commit để dữ liệu mới được nạp ngay; TTL đảm bảo nếu lỡ quên xoá thì dữ liệu cũ cũng tự hết hạn."
+     "explain": "Đúng. **Xoá key sau commit** để dữ liệu mới được nạp ngay; **TTL** đảm bảo nếu lỡ quên xoá thì dữ liệu cũ cũng tự hết hạn."
     },
     {
      "type": "mcq",
@@ -999,7 +999,7 @@
       "Transactional outbox + worker publish + consumer idempotent"
      ],
      "answer": 3,
-     "explain": "Outbox ghi đơn và message trong cùng transaction local: rollback thì cả hai cùng mất, commit thì worker chắc chắn publish (at-least-once)."
+     "explain": "Outbox ghi đơn và message trong **cùng transaction local**: rollback thì cả hai cùng mất, commit thì worker chắc chắn publish (at-least-once)."
     },
     {
      "type": "mcq",
@@ -1011,7 +1011,7 @@
       "Tạo bảng mới và chuyển dữ liệu trong một transaction"
      ],
      "answer": 0,
-     "explain": "Expand/contract giữ mọi bước tương thích ngược để code cũ và mới cùng chạy, luôn rollback được. `ALTER COLUMN` bảng lớn khoá bảng lâu và phá code cũ."
+     "explain": "Expand/contract giữ mọi bước **tương thích ngược** để code cũ và mới cùng chạy, luôn rollback được. `ALTER COLUMN` bảng lớn khoá bảng lâu và phá code cũ."
     },
     {
      "type": "fill",
@@ -1024,7 +1024,7 @@
       "TrackAll"
      ],
      "answer": 2,
-     "explain": "`QueryTrackingBehavior.NoTracking` đặt mặc định cho cả context; khi cần ghi thì bật lại cho query cụ thể bằng `AsTracking()`."
+     "explain": "**`QueryTrackingBehavior.NoTracking`** đặt mặc định cho cả context; khi cần ghi thì bật lại cho query cụ thể bằng `AsTracking()`."
     },
     {
      "type": "fill",
@@ -1037,7 +1037,7 @@
       "SetProperty"
      ],
      "answer": 3,
-     "explain": "`SetProperty` nhận selector cột và biểu thức giá trị mới, dịch thành `SET Stock = Stock - @qty`. Điều kiện `Stock >= qty` nằm cùng câu nên trừ kho atomic."
+     "explain": "`SetProperty` nhận selector cột và biểu thức giá trị mới, dịch thành `SET Stock = Stock - @qty`. Điều kiện `Stock >= qty` nằm cùng câu nên trừ kho **atomic**."
     },
     {
      "type": "output",
@@ -1050,7 +1050,7 @@
       "3"
      ],
      "answer": 1,
-     "explain": "Lần đầu gặp 1, 2, 3 đều miss → 3 lần DB; các lần lặp lại đều hit. Sau `Remove(1)` (invalidate khi ghi), đọc 1 lại miss → tổng 4."
+     "explain": "Lần đầu gặp 1, 2, 3 đều miss → 3 lần DB; các lần lặp lại đều hit. Sau `Remove(1)` (**invalidate khi ghi**), đọc 1 lại miss → tổng 4."
     }
    ]
   }
