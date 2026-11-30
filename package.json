@@ -1,0 +1,17 @@
+{
+  "name": "senior-dotnet-roadmap",
+  "version": "1.0.0",
+  "description": "Lộ trình 8 tuần ôn tập Senior .NET",
+  "scripts": {
+    "dev": "vitepress dev docs",
+    "build": "vitepress build docs",
+    "preview": "vitepress preview docs"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "devDependencies": {
+    "vitepress": "^1.6.4"
+  },
+  "private": true
+}

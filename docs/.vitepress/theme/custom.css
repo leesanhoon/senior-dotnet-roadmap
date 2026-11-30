@@ -1,0 +1,11 @@
+:root {
+  --vp-c-brand-1: #512bd4;
+  --vp-c-brand-2: #6a45e0;
+  --vp-c-brand-3: #7b5cf0;
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(120deg, #512bd4 30%, #00a2ed);
+}
+.dark { --vp-c-brand-1: #a58bff; --vp-c-brand-2: #8f72ff; }
+.vp-doc details.qa { border: 1px solid var(--vp-c-divider); border-radius: 8px; padding: 8px 14px; margin: 10px 0; }
+.vp-doc details.qa summary { cursor: pointer; font-weight: 600; }
+.vp-doc details.qa[open] summary { margin-bottom: 8px; }

@@ -1,0 +1,2 @@
+// Tự sinh từ nội dung các tuần: số việc trong checklist mỗi tuần
+export const taskCounts: Record<string, number> = {"1": 21, "2": 21, "3": 21, "4": 21, "5": 21, "6": 21, "7": 21, "8": 21}
